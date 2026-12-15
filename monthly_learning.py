@@ -30,6 +30,7 @@ from config import (
     MIN_RISK_REWARD_RATIO,
     BENCHMARK_TICKER,
     VIX_TICKER,
+    get_regime_max_positions,
 )
 from database import (
     save_thesis_snapshot,
@@ -42,6 +43,7 @@ from database import (
     update_cash,
     add_position,
     remove_position,
+    update_position_stop_loss,
     log_trade,
     log_tax_deduction,
     sweep_cash_to_liquid_fund,
@@ -51,6 +53,7 @@ from database import (
 from tax_engine import compute_capital_gains_tax, get_financial_year, format_portfolio_tax_summary
 from paper_broker import compute_buy_charges, compute_sell_charges
 from backtest_simulation import compute_point_in_time_indicators
+from data_tools import get_yf_session
 from graph import run_investment_committee
 from reflection_engine import run_post_mortem_audit
 from ui import (
@@ -208,14 +211,15 @@ def run_monthly_agent_learning_simulation(
         console.print(f"[cyan]Cadence:[/cyan] 1st Monday of each month across past {num_months} months with [bold yellow]Zero Lookahead Bias[/bold yellow].\n")
 
     # 1. Download historical daily data for all symbols
+    sess = get_yf_session()
     if block_info:
         start_fetch = (pd.to_datetime(block_info["start"]) - pd.Timedelta(days=365)).strftime("%Y-%m-%d")
         end_fetch = (pd.to_datetime(block_info["end"]) + pd.Timedelta(days=15)).strftime("%Y-%m-%d")
         console.print(f"[dim]Downloading daily history for {block_title} ({start_fetch} to {end_fetch})...[/dim]")
-        raw_df = yf.download(all_symbols, start=start_fetch, end=end_fetch, interval="1d", group_by="ticker", progress=False)
+        raw_df = yf.download(all_symbols, start=start_fetch, end=end_fetch, interval="1d", group_by="ticker", session=sess, progress=False)
     else:
         console.print(f"[dim]Downloading 2-year daily history for indicators warmup...[/dim]")
-        raw_df = yf.download(all_symbols, period="2y", interval="1d", group_by="ticker", progress=False)
+        raw_df = yf.download(all_symbols, period="2y", interval="1d", group_by="ticker", session=sess, progress=False)
 
     data_by_ticker = {}
     for sym in all_symbols:
@@ -442,18 +446,19 @@ def run_monthly_agent_learning_simulation(
             console.print(Panel(rule_text, title="🧠 Active Institutional Memory (Learned Guardrails)", border_style="gold1"))
 
         # -------------------------------------------------------------
-        # Step E: Multi-Candidate Docket Evaluation (Up to Open Slots)
+        # Step E: Multi-Candidate Docket Evaluation (Regime-Dynamic Slots)
         # -------------------------------------------------------------
-        open_slots = MAX_ACTIVE_POSITIONS - len(positions)
+        regime_max_slots = get_regime_max_positions(regime)
+        open_slots = regime_max_slots - len(positions)
         new_trades_this_month = []
 
         total_deployable = cash + liquid_fund_swept
         if open_slots <= 0:
-            console.print(f"[yellow]Portfolio is at full capacity ({MAX_ACTIVE_POSITIONS}/{MAX_ACTIVE_POSITIONS} positions). No new buys evaluated this month.[/yellow]")
-        elif total_deployable < (portfolio_nav * 0.15):
-            console.print(f"[yellow]Available deployable capital (Cash ₹{cash:,.2f} + Liquid ₹{liquid_fund_swept:,.2f} = ₹{total_deployable:,.2f}) is below minimum threshold. No new buys evaluated.[/yellow]")
+            console.print(f"[yellow]Portfolio is at regime capacity ({len(positions)}/{regime_max_slots} positions in {regime}). No new buys evaluated this month.[/yellow]")
+        elif total_deployable < (portfolio_nav * 0.06):
+            console.print(f"[yellow]Available deployable capital (Cash ₹{cash:,.2f} + Liquid ₹{liquid_fund_swept:,.2f} = ₹{total_deployable:,.2f}) is below minimum 6% threshold. No new buys evaluated.[/yellow]")
         else:
-            console.print(f"[bold cyan]Portfolio has {open_slots} open slot(s). Evaluating top candidates from docket...[/bold cyan]")
+            console.print(f"[bold cyan]Portfolio has {open_slots} open slot(s) ({regime} capacity: {regime_max_slots}). Evaluating top candidates from docket...[/bold cyan]")
             
             # Evaluate docket candidates in rank order
             for cand in candidates_ranked:
@@ -578,6 +583,12 @@ def run_monthly_agent_learning_simulation(
                 action = decision.get("action", "HOLD")
 
                 if action == "BUY":
+                    # Honor committee allocation_pct up to MAX_SINGLE_STOCK_PCT (15%) & deployable cash
+                    dec_alloc = float(decision.get("allocation_pct") or 0.12)
+                    dec_alloc = min(MAX_SINGLE_STOCK_PCT, max(0.05, dec_alloc))
+                    qty_by_alloc = int((portfolio_nav * dec_alloc) // entry_price)
+                    allocated_qty = max(1, min(qty_by_alloc, int((total_deployable * 0.95) // entry_price)))
+                    gross_entry = allocated_qty * entry_price
                     buy_fees = compute_buy_charges(gross_entry)
                     total_entry_cost = gross_entry + buy_fees
                     
@@ -686,7 +697,7 @@ def run_monthly_agent_learning_simulation(
                     b_close = float(bar_row["Close"])
                     cur_d_str = bar_dt.strftime("%Y-%m-%d")
 
-                    # Check Stop Loss
+                    # Check Stop Loss (or Profit-Lock Trailing Stop)
                     if b_low <= pos["stop_loss"]:
                         exit_price = round(min(pos["stop_loss"], b_close), 2)
                         gross_sale = pos["qty"] * exit_price
@@ -717,6 +728,9 @@ def run_monthly_agent_learning_simulation(
                         cash += (net_proceeds - tax_deducted)
                         update_cash(cash)
                         remove_position(sym)
+
+                        is_profit_exit = net_pnl_after_tax > 0
+                        exit_reason_lbl = "TRAILING_STOP_PROFIT" if is_profit_exit else "STOP_LOSS_HIT"
                         log_trade(
                             ticker=sym,
                             action="SELL",
@@ -724,16 +738,22 @@ def run_monthly_agent_learning_simulation(
                             execution_price=exit_price,
                             stt_and_charges=sell_fees,
                             realized_pnl=net_pnl_after_tax,
-                            exit_reason="STOP_LOSS_HIT",
-                            rationale=f"Stop-loss triggered at ₹{exit_price:,.2f} on {cur_d_str}"
+                            exit_reason=exit_reason_lbl,
+                            rationale=f"{'Profit-locking trail' if is_profit_exit else 'Stop-loss'} triggered at ₹{exit_price:,.2f} on {cur_d_str}"
                         )
                         log_tax_deduction(tax_info, ticker=sym, timestamp=cur_d_str)
 
                         pnl_pct = round((net_pnl_after_tax / pos["total_cost"]) * 100.0, 2)
-                        console.print(
-                            f"\n[bold red]▼ STOP-LOSS TRIGGERED:[/] {sym} exited @ ₹{exit_price:,.2f} on {cur_d_str} "
-                            f"(Held: {tax_info['holding_days']}d | Tax: ₹{tax_deducted:,.2f} {tax_info['term_type']} | Net PnL: {pnl_pct:+.2f}%)"
-                        )
+                        if is_profit_exit:
+                            console.print(
+                                f"\n[bold green]▲ TRAILED PROFIT EXIT:[/] {sym} exited @ ₹{exit_price:,.2f} on {cur_d_str} "
+                                f"(Held: {tax_info['holding_days']}d | Tax: ₹{tax_deducted:,.2f} {tax_info['term_type']} | Net PnL: [bold green]{pnl_pct:+.2f}%[/bold green])"
+                            )
+                        else:
+                            console.print(
+                                f"\n[bold red]▼ STOP-LOSS TRIGGERED:[/] {sym} exited @ ₹{exit_price:,.2f} on {cur_d_str} "
+                                f"(Held: {tax_info['holding_days']}d | Tax: ₹{tax_deducted:,.2f} {tax_info['term_type']} | Net PnL: {pnl_pct:+.2f}%)"
+                            )
 
                         # Trigger Gemini Deep-Think Post-Mortem Reflection!
                         pos_dict = {
@@ -747,14 +767,14 @@ def run_monthly_agent_learning_simulation(
                         pm_result = run_post_mortem_audit(
                             position=pos_dict,
                             exit_price=exit_price,
-                            exit_reason="STOP_LOSS_HIT",
+                            exit_reason=exit_reason_lbl,
                             realized_pnl=net_pnl_after_tax,
                             closed_at=cur_d_str
                         )
 
                         if pm_result and pm_result.get("actionable_rule"):
                             console.print(Panel(
-                                f"New Guardrail Rule Formulated by Post-Mortem Auditor:\n[bold yellow]\"{pm_result['actionable_rule']}\"[/bold yellow]\n\n"
+                                f"New Rule Formulated by Post-Mortem Auditor:\n[bold yellow]\"{pm_result['actionable_rule']}\"[/bold yellow]\n\n"
                                 f"• Failing Agent: [bold red]{pm_result.get('failed_agent')}[/bold red]\n"
                                 f"• Accurate Agent: [bold green]{pm_result.get('accurate_agent')}[/bold green]",
                                 title="🧠 POST-MORTEM REFLECTION COMPLETE",
@@ -766,70 +786,25 @@ def run_monthly_agent_learning_simulation(
                         del positions[sym]
                         break
 
-                    # Check Profit Target
-                    if b_high >= pos["target_price"]:
-                        exit_price = pos["target_price"]
-                        gross_sale = pos["qty"] * exit_price
-                        sell_fees = compute_sell_charges(gross_sale)
-                        net_proceeds = gross_sale - sell_fees
-
-                        # Indian Capital Gains Tax calculation (STCG vs LTCG)
-                        cur_fy = get_financial_year(bar_dt)
-                        tax_info = compute_capital_gains_tax(
-                            buy_date=pos["entry_date"],
-                            sell_date=bar_dt,
-                            cost_basis=pos["total_cost"],
-                            net_proceeds=net_proceeds,
-                            fy_ltcg_exempt_used=cum_fy_exempt_used,
-                            fy_stcl_carryforward=cum_stcl_carryforward,
-                            current_fy=current_fy_tracker
-                        )
-                        current_fy_tracker = cur_fy
-                        tax_deducted = tax_info["tax_deducted"]
-                        net_pnl_after_tax = tax_info["net_pnl_after_tax"]
-                        cum_fy_exempt_used = tax_info["new_fy_exempt_used"]
-                        cum_stcl_carryforward = tax_info.get("new_fy_stcl", 0.0)
-                        if tax_info["term_type"] == "LTCG":
-                            cum_ltcg_paid += tax_deducted
-                        else:
-                            cum_stcg_paid += tax_deducted
-
-                        cash += (net_proceeds - tax_deducted)
-                        update_cash(cash)
-                        remove_position(sym)
-                        log_trade(
-                            ticker=sym,
-                            action="SELL",
-                            qty=pos["qty"],
-                            execution_price=exit_price,
-                            stt_and_charges=sell_fees,
-                            realized_pnl=net_pnl_after_tax,
-                            exit_reason="TARGET_HIT",
-                            rationale=f"Profit target hit at ₹{exit_price:,.2f} on {cur_d_str}"
-                        )
-                        log_tax_deduction(tax_info, ticker=sym, timestamp=cur_d_str)
-
-                        pnl_pct = round((net_pnl_after_tax / pos["total_cost"]) * 100.0, 2)
+                    # Compounder Mode: Convert target_price into a 1.5x ATR Trailing-Stop Tightener!
+                    if b_high >= pos["target_price"] and not pos.get("target_reached"):
+                        pos["target_reached"] = True
                         console.print(
-                            f"\n[bold green]▲ PROFIT TARGET HIT:[/] {sym} target ₹{exit_price:,.2f} reached on {cur_d_str}! "
-                            f"(Held: {tax_info['holding_days']}d | Tax: ₹{tax_deducted:,.2f} {tax_info['term_type']} | Net PnL: [bold green]{pnl_pct:+.2f}%[/bold green])"
+                            f"\n[bold green]🎯 TARGET CROSSED (RIDING COMPOUNDER):[/] {sym} crossed ₹{pos['target_price']:,.2f} on {cur_d_str}! "
+                            f"Tightening trailing stop to 1.5x ATR to let winner compound."
                         )
-                        pos_dict = {
-                            "ticker": sym,
-                            "snapshot_id": pos["snapshot_id"],
-                            "avg_price": pos["entry_price"],
-                            "opened_at": pos["entry_date_str"],
-                            "sector": pos["sector"]
-                        }
-                        run_post_mortem_audit(
-                            position=pos_dict,
-                            exit_price=exit_price,
-                            exit_reason="TARGET_HIT",
-                            realized_pnl=net_pnl_after_tax,
-                            closed_at=cur_d_str
-                        )
-                        del positions[sym]
-                        break
+
+                    # Daily Forward Dynamic Trailing Stop
+                    cur_atr = pos["indicators"].get("atr_14", pos["entry_price"] * 0.02)
+                    if pos.get("target_reached"):
+                        new_trail = round(max(pos["stop_loss"], b_close - (1.5 * cur_atr), pos["entry_price"] * 1.05), 2)
+                    elif (b_close - pos["entry_price"]) > cur_atr:
+                        new_trail = round(max(pos["stop_loss"], b_close - (2.5 * cur_atr)), 2)
+                    else:
+                        new_trail = pos["stop_loss"]
+                    if new_trail > pos["stop_loss"]:
+                        pos["stop_loss"] = new_trail
+                        update_position_stop_loss(sym, new_trail)
 
         # -------------------------------------------------------------
         # Step G: Liquid Fund Yield Accrual on Idle Cash between Review Dates

@@ -34,6 +34,7 @@ from data_tools import (
     calculate_risk_boundaries,
     fetch_fundamental_metrics,
     fetch_recent_stock_news,
+    fetch_global_macro_context_and_news,
 )
 from agents import (
     technical_analyst_node,
@@ -164,8 +165,12 @@ def data_and_memory_node(state: InvestmentFirmState) -> Dict[str, Any]:
 
     sector = state.get("sector") or fundamentals.get("sector", "Industrials")
 
-    # 5. News & Calendar (Preserve Point-In-Time if pre-hydrated)
+    # 5. News & Global World Macro Context (Preserve Point-In-Time if pre-hydrated)
     news = state.get("recent_news") or fetch_recent_stock_news(ticker)
+    if not ticker.startswith(("TEST_", "MOCK_")) and "WORLD & GEOPOLITICAL NEWS" not in news and "GLOBAL MACRO TELEMETRY" not in news:
+        global_news = fetch_global_macro_context_and_news(as_of_date=pit_date or None, lookback_days=3)
+        if global_news:
+            news = f"{news}\n\n{global_news}"
 
     # 6. Episodic Memory & Historical Scorecard (Balanced Dual-Polarity Retrieval)
     balanced_rules = get_regime_balanced_rules(sector=sector, market_regime=regime, limit=5)
@@ -187,8 +192,23 @@ def data_and_memory_node(state: InvestmentFirmState) -> Dict[str, Any]:
     has_strong_rs = rs_alpha >= 0.03 and float(fundamentals.get("operating_cash_flow", 0.0) or 0.0) > 0
 
     hard_veto_decision = None
+    # Hard Veto 0: Small-Account Whole-Share Concentration Guard (₹10k–₹50k budgets)
+    if total_nav > 0 and total_nav <= 50000 and latest_close > (total_nav * 0.22):
+        logger.info(f"[Zero-Token Short-Circuit] Granularity Veto for {ticker}: 1 share (₹{latest_close:,.2f}) exceeds 22% of ₹{total_nav:,.2f} NAV.")
+        hard_veto_decision = TradeDecision(
+            ticker=ticker,
+            action="HOLD",
+            conviction="LOW",
+            allocation_pct=0.0,
+            entry_price=latest_close,
+            stop_loss_price=hard_stop,
+            target_price=min_target,
+            holding_horizon_days=5,
+            rationale=f"Deterministic Granularity Guard: Single share price ₹{latest_close:,.2f} exceeds 22% of ₹{total_nav:,.2f} account NAV, preventing balanced sizing."
+        )
+
     # Hard Veto 1: Severe non-financial earnings collapse (< -20%)
-    if not is_financial and not (is_defensive and has_strong_rs) and earnings_growth < -0.20:
+    if not hard_veto_decision and not is_financial and not (is_defensive and has_strong_rs) and earnings_growth < -0.20:
         logger.info(f"[Zero-Token Short-Circuit] Hard Veto 1 triggered for {ticker}: Severe earnings contraction ({earnings_growth*100:.1f}% < -20%).")
         hard_veto_decision = TradeDecision(
             ticker=ticker,
@@ -240,6 +260,8 @@ def data_and_memory_node(state: InvestmentFirmState) -> Dict[str, Any]:
             "debate_round": 0,
             "bull_arguments": [],
             "bear_arguments": [],
+            "point_in_time_date": state.get("point_in_time_date"),
+            "horizon_mode": state.get("horizon_mode") or "SWING_5D",
             "hard_veto_triggered": True,
             "trade_decision": hard_veto_decision.model_dump(),
         }
@@ -261,6 +283,7 @@ def data_and_memory_node(state: InvestmentFirmState) -> Dict[str, Any]:
         "debate_round": 0,
         "bull_arguments": [],
         "bear_arguments": [],
+        "horizon_mode": state.get("horizon_mode") or "SWING_5D",
         "hard_veto_triggered": False,
     }
 
@@ -381,6 +404,7 @@ def run_investment_committee(
         "treasury_context": None,
         "trade_decision": None,
         "point_in_time_date": None,
+        "horizon_mode": "SWING_5D",
         "hard_veto_triggered": False,
     }
 

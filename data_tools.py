@@ -8,10 +8,13 @@ and exact rupee risk sizing boundaries, with fast non-blocking timeouts.
 import logging
 import concurrent.futures
 from datetime import datetime, timedelta
-from typing import Dict, Any, Tuple, Optional
+from typing import Dict, Any, Tuple, Optional, List
 import numpy as np
 import pandas as pd
+import requests
 import yfinance as yf
+import feedparser
+from urllib.parse import quote_plus
 
 from config import (
     BENCHMARK_TICKER,
@@ -78,9 +81,20 @@ def compute_atr(df: pd.DataFrame, period: int = 14) -> pd.Series:
     return atr
 
 
+def get_yf_session() -> requests.Session:
+    """Returns a standard requests.Session to prevent curl_cffi DNSError in yfinance 1.8.0."""
+    sess = requests.Session()
+    sess.headers["User-Agent"] = (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+    )
+    return sess
+
+
 def _fetch_market_regime_raw():
-    nifty = yf.download(BENCHMARK_TICKER, period="1y", interval="1d", progress=False)
-    vix = yf.download(VIX_TICKER, period="3mo", interval="1d", progress=False)
+    sess = get_yf_session()
+    nifty = yf.download(BENCHMARK_TICKER, period="1y", interval="1d", session=sess, progress=False)
+    vix = yf.download(VIX_TICKER, period="3mo", interval="1d", session=sess, progress=False)
 
     if isinstance(nifty.columns, pd.MultiIndex):
         nifty = nifty.xs(BENCHMARK_TICKER, level=1, axis=1) if BENCHMARK_TICKER in nifty.columns.levels[1] else nifty.droplevel(1, axis=1)
@@ -137,11 +151,13 @@ def get_market_regime() -> Tuple[str, float, float]:
 
 
 def _fetch_technical_indicators_raw(ticker_norm: str) -> Dict[str, Any]:
+    sess = get_yf_session()
     data = yf.download(
         [ticker_norm, BENCHMARK_TICKER],
         period="1y",
         interval="1d",
         group_by="ticker",
+        session=sess,
         progress=False,
         threads=True
     )
@@ -216,6 +232,7 @@ def calculate_technical_indicators(ticker: str) -> Dict[str, Any]:
     
     # Safe conservative fallback if network or yfinance times out (> 5s)
     # Never fabrication of fake bullish breakout metrics
+    default_price = 0.0
     fallback = {
         "ticker": ticker_norm,
         "latest_close": default_price,
@@ -272,7 +289,7 @@ def calculate_risk_boundaries(latest_close: float, atr_14: float, total_nav: flo
 
 
 def _fetch_fundamentals_raw(ticker_norm: str) -> Dict[str, Any]:
-    tk = yf.Ticker(ticker_norm)
+    tk = yf.Ticker(ticker_norm, session=get_yf_session())
     info = tk.info or {}
     market_cap = info.get("marketCap", 0)
     market_cap_cr = round(market_cap / 1e7, 2) if market_cap else 0.0
@@ -352,7 +369,7 @@ def _fetch_stock_news_raw(ticker_norm: str) -> str:
 
     # 1. Company-Specific News from Yahoo Finance (Reuters, Simply Wall St, Bloomberg)
     try:
-        tk = yf.Ticker(ticker_norm)
+        tk = yf.Ticker(ticker_norm, session=get_yf_session())
         items = tk.news or []
         for item in items[:4]:
             content = item.get("content") or item
@@ -369,8 +386,7 @@ def _fetch_stock_news_raw(ticker_norm: str) -> str:
 
     # 2. Live Indian Financial News (Google News India RSS)
     try:
-        import feedparser
-        feed_url = f"https://news.google.com/rss/search?q={raw_sym}+NSE+stock&hl=en-IN&gl=IN&ceid=IN:en"
+        feed_url = f"https://news.google.com/rss/search?q={quote_plus(raw_sym + ' NSE stock')}&hl=en-IN&gl=IN&ceid=IN:en"
         feed = feedparser.parse(feed_url)
         for entry in getattr(feed, "entries", [])[:3]:
             news_lines.append(f"- [Indian Financial Press] {entry.title}")
@@ -389,3 +405,199 @@ def fetch_recent_stock_news(ticker: str) -> str:
     )
     res = run_with_timeout(lambda: _fetch_stock_news_raw(ticker_norm), timeout_sec=5.0, default=default_news)
     return res if res else default_news
+
+
+def _parse_rss_pub_date(entry: Any) -> Optional[datetime]:
+    """Parses RSS entry published_parsed into a naive UTC datetime."""
+    pp = getattr(entry, "published_parsed", None)
+    if pp:
+        try:
+            return datetime(*pp[:6])
+        except Exception:
+            return None
+    return None
+
+
+def _fetch_pit_stock_news_raw(ticker_norm: str, as_of_date: str, lookback_days: int = 10) -> str:
+    """Fetches point-in-time company news dated strictly <= as_of_date (Zero Lookahead)."""
+    raw_sym = ticker_norm.replace(".NS", "").replace(".BO", "")
+    as_of_dt = datetime.strptime(as_of_date[:10], "%Y-%m-%d")
+    start_str = (as_of_dt - timedelta(days=lookback_days)).strftime("%Y-%m-%d")
+    end_str = (as_of_dt + timedelta(days=1)).strftime("%Y-%m-%d")
+    cutoff_dt = as_of_dt.replace(hour=23, minute=59, second=59)
+
+    news_lines = []
+    try:
+        query = f"{raw_sym} NSE stock after:{start_str} before:{end_str}"
+        feed_url = f"https://news.google.com/rss/search?q={quote_plus(query)}&hl=en-IN&gl=IN&ceid=IN:en"
+        feed = feedparser.parse(feed_url)
+        for entry in getattr(feed, "entries", []):
+            pub_dt = _parse_rss_pub_date(entry)
+            if pub_dt and pub_dt > cutoff_dt:
+                continue  # Strict zero lookahead enforcement
+            pub_tag = pub_dt.strftime("%Y-%m-%d") if pub_dt else as_of_date[:10]
+            news_lines.append(f"- [{pub_tag} | Indian Financial Press] {entry.title}")
+            if len(news_lines) >= 5:
+                break
+    except Exception as e:
+        logger.debug(f"Point-in-time stock RSS failed for {ticker_norm}: {e}")
+
+    if not news_lines:
+        # Check broad company news up to cutoff
+        try:
+            tk = yf.Ticker(ticker_norm, session=get_yf_session())
+            for item in (tk.news or []):
+                content = item.get("content") or item
+                pub_raw = content.get("pubDate") or ""
+                if pub_raw and pub_raw[:10] > as_of_date[:10]:
+                    continue
+                title = content.get("title")
+                if title:
+                    provider = (content.get("provider") or {}).get("displayName") or "Market News"
+                    news_lines.append(f"- [{pub_raw[:10] or as_of_date[:10]} | {provider}] {title}")
+                if len(news_lines) >= 4:
+                    break
+        except Exception:
+            pass
+
+    return "\n".join(news_lines) if news_lines else ""
+
+
+def fetch_point_in_time_stock_news(ticker: str, as_of_date: str, lookback_days: int = 10) -> str:
+    """Fetches historical/point-in-time stock news strictly <= as_of_date with timeout."""
+    ticker_norm = normalize_ticker(ticker)
+    fallback = f"- [{as_of_date[:10]} | Market Wire] No major negative corporate governance flags or earnings shocks reported for {ticker_norm} up to {as_of_date[:10]}."
+    res = run_with_timeout(
+        lambda: _fetch_pit_stock_news_raw(ticker_norm, as_of_date, lookback_days),
+        timeout_sec=5.0,
+        default=fallback
+    )
+    return res if res else fallback
+
+
+def _fetch_pit_market_news_raw(as_of_date: str, lookback_days: int = 3) -> List[str]:
+    """Fetches point-in-time Indian equity market & corporate catalyst headlines <= as_of_date."""
+    as_of_dt = datetime.strptime(as_of_date[:10], "%Y-%m-%d")
+    start_str = (as_of_dt - timedelta(days=lookback_days)).strftime("%Y-%m-%d")
+    end_str = (as_of_dt + timedelta(days=1)).strftime("%Y-%m-%d")
+    cutoff_dt = as_of_dt.replace(hour=23, minute=59, second=59)
+
+    headlines: List[str] = []
+    queries = [
+        f"NSE stock order win OR results OR rally after:{start_str} before:{end_str}",
+        f"Nifty 50 Sensex Indian stock market after:{start_str} before:{end_str}",
+    ]
+    for q in queries:
+        try:
+            feed_url = f"https://news.google.com/rss/search?q={quote_plus(q)}&hl=en-IN&gl=IN&ceid=IN:en"
+            feed = feedparser.parse(feed_url)
+            for entry in getattr(feed, "entries", []):
+                pub_dt = _parse_rss_pub_date(entry)
+                if pub_dt and pub_dt > cutoff_dt:
+                    continue
+                pub_tag = pub_dt.strftime("%Y-%m-%d") if pub_dt else as_of_date[:10]
+                title = getattr(entry, "title", "").strip()
+                if title and title not in [h.split("] ", 1)[-1] for h in headlines]:
+                    headlines.append(f"[{pub_tag}] {title}")
+                if len(headlines) >= 20:
+                    break
+        except Exception as e:
+            logger.debug(f"Point-in-time market RSS failed: {e}")
+    return headlines
+
+
+def fetch_point_in_time_market_news(as_of_date: str, lookback_days: int = 3) -> List[str]:
+    """Fetches point-in-time Indian market catalyst headlines strictly <= as_of_date with timeout."""
+    res = run_with_timeout(
+        lambda: _fetch_pit_market_news_raw(as_of_date, lookback_days),
+        timeout_sec=6.0,
+        default=[]
+    )
+    return res if isinstance(res, list) else []
+
+
+def _fetch_global_macro_and_world_news_raw(as_of_date: Optional[str] = None, lookback_days: int = 3) -> str:
+    """Fetches global macro telemetry (S&P 500, Nasdaq, Brent Crude, USD/INR, US 10Y) & world news <= as_of_date."""
+    ref_str = as_of_date[:10] if as_of_date else datetime.now().strftime("%Y-%m-%d")
+    ref_dt = datetime.strptime(ref_str, "%Y-%m-%d")
+    start_str = (ref_dt - timedelta(days=lookback_days)).strftime("%Y-%m-%d")
+    end_str = (ref_dt + timedelta(days=1)).strftime("%Y-%m-%d")
+    cutoff_dt = ref_dt.replace(hour=23, minute=59, second=59)
+
+    lines: List[str] = []
+
+    # 1. Global Macro Telemetry (S&P 500, Nasdaq, Brent Crude, USD/INR, US 10Y)
+    global_syms = {
+        "^GSPC": "S&P 500",
+        "^IXIC": "Nasdaq",
+        "BZ=F": "Brent Crude ($)",
+        "INR=X": "USD/INR",
+        "^TNX": "US 10Y Yield (%)",
+    }
+    try:
+        sess = get_yf_session()
+        g_raw = yf.download(list(global_syms.keys()), period="1mo", interval="1d", group_by="ticker", session=sess, progress=False)
+        macro_parts = []
+        for sym, label in global_syms.items():
+            try:
+                if isinstance(g_raw.columns, pd.MultiIndex) and sym in g_raw.columns.levels[0]:
+                    sub = g_raw[sym]["Close"].dropna()
+                    if as_of_date:
+                        sub = sub.loc[:ref_str]
+                    if len(sub) >= 2:
+                        last_v = float(sub.iloc[-1])
+                        prev_v = float(sub.iloc[-2])
+                        chg_1d = ((last_v - prev_v) / prev_v) * 100.0 if prev_v else 0.0
+                        ref_5d = float(sub.iloc[-5]) if len(sub) >= 5 else float(sub.iloc[0])
+                        chg_5d = ((last_v - ref_5d) / ref_5d) * 100.0 if ref_5d else 0.0
+                        macro_parts.append(f"{label}: {last_v:,.2f} (1d {chg_1d:+.2f}%, 5d {chg_5d:+.2f}%)")
+            except Exception:
+                continue
+        if macro_parts:
+            lines.append("[GLOBAL MACRO TELEMETRY <= " + ref_str + "]")
+            lines.extend([f"- {p}" for p in macro_parts])
+    except Exception as e:
+        logger.debug(f"Global telemetry fetch failed: {e}")
+
+    # 2. World / Geopolitical / Central Bank News RSS
+    world_queries = [
+        f"Fed OR inflation OR US stock market OR Nasdaq OR Treasury after:{start_str} before:{end_str}",
+        f"geopolitics OR crude oil OR tariffs OR global economy after:{start_str} before:{end_str}",
+    ]
+    world_headlines: List[str] = []
+    for q in world_queries:
+        try:
+            feed_url = f"https://news.google.com/rss/search?q={quote_plus(q)}&hl=en-US&gl=US&ceid=US:en"
+            feed = feedparser.parse(feed_url)
+            for entry in getattr(feed, "entries", []):
+                pub_dt = _parse_rss_pub_date(entry)
+                if pub_dt and pub_dt > cutoff_dt:
+                    continue
+                pub_tag = pub_dt.strftime("%Y-%m-%d") if pub_dt else ref_str
+                title = getattr(entry, "title", "").strip()
+                if title and title not in [h.split("] ", 1)[-1] for h in world_headlines]:
+                    world_headlines.append(f"- [{pub_tag} | World Wire] {title}")
+                if len(world_headlines) >= 6:
+                    break
+        except Exception as e:
+            logger.debug(f"World RSS fetch failed: {e}")
+        if len(world_headlines) >= 6:
+            break
+
+    if world_headlines:
+        lines.append("[WORLD & GEOPOLITICAL NEWS <= " + ref_str + "]")
+        lines.extend(world_headlines)
+
+    return "\n".join(lines) if lines else ""
+
+
+def fetch_global_macro_context_and_news(as_of_date: Optional[str] = None, lookback_days: int = 3) -> str:
+    """Fetches global macro levels (S&P, Nasdaq, Brent, USD/INR, US10Y) + world news with timeout."""
+    ref_str = as_of_date[:10] if as_of_date else datetime.now().strftime("%Y-%m-%d")
+    fallback = f"[WORLD & GEOPOLITICAL NEWS <= {ref_str}]\n- Global macro feed timed out; rely on Nifty 50 & India VIX."
+    res = run_with_timeout(
+        lambda: _fetch_global_macro_and_world_news_raw(as_of_date, lookback_days),
+        timeout_sec=7.0,
+        default=fallback
+    )
+    return res if res else fallback

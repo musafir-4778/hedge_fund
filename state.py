@@ -13,7 +13,7 @@ class TradeDecision(BaseModel):
     ticker: str = Field(description="NSE ticker with .NS suffix, e.g., BEL.NS")
     action: Literal["BUY", "SELL", "HOLD"] = Field(description="Execution decision")
     conviction: Literal["HIGH", "MEDIUM", "LOW"] = Field(description="Conviction level")
-    allocation_pct: float = Field(ge=0.0, le=0.12, description="0.04-0.06 in Bear/Recovery regimes; 0.08-0.12 in confirmed Bull Stage-2")
+    allocation_pct: float = Field(ge=0.0, le=0.15, description="0.05-0.06 in Bear; 0.08-0.15 in Recovery/Bull Stage-2")
     entry_price: float = Field(description="Latest close / recommended entry price in INR")
     stop_loss_price: float = Field(description="Must be <= pre-calculated beta-adaptive hard_stop_price (2.5x to 3.0x ATR_14)")
     target_price: float = Field(description="Must satisfy >= 2.5x risk-to-reward ratio over stop distance")
@@ -106,5 +106,6 @@ class InvestmentFirmState(TypedDict):
     
     # Point-in-time and Short-circuit State Flags
     point_in_time_date: Optional[str]
+    horizon_mode: Optional[str]         # "INTRADAY_O2C" | "SWING_5D" | "POSITIONAL_60D"
     hard_veto_triggered: Optional[bool]
 

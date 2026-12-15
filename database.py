@@ -9,7 +9,8 @@ import json
 import logging
 from datetime import datetime, timezone, timedelta
 from typing import Optional, List, Dict, Any
-from config import DB_PATH, INITIAL_CAPITAL_INR, CURRENCY, TIMEZONE
+import config
+from config import INITIAL_CAPITAL_INR, CURRENCY, TIMEZONE
 
 logger = logging.getLogger("wealth_agent_office.database")
 
@@ -22,7 +23,7 @@ def get_ist_now() -> str:
 
 def get_db_connection() -> sqlite3.Connection:
     """Creates a SQLite connection with WAL mode enabled and Row factory."""
-    conn = sqlite3.connect(DB_PATH, timeout=30.0)
+    conn = sqlite3.connect(config.DB_PATH, timeout=30.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL;")
     conn.execute("PRAGMA busy_timeout=5000;")

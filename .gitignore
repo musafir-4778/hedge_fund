@@ -1,8 +1,48 @@
+# Secrets & Environment
 .env
+.env.*
+!.env.example
+
+# Python Environments & Bytecode
 .venv/
+venv/
+env/
 __pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# SQLite Databases & Logs
 *.db
 *.db-wal
 *.db-shm
+*.sqlite
+*.sqlite3
+*.log
+
+# OS & Temp Artifacts
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+_tmp_*
+
+# Bundled / Generated Backtest, Curriculum & Debate Logs
 codebase_bundle.txt
 codebase_part2.txt
+curriculum_*_clean.txt
+curriculum_*_output.txt
+daily_planning_debate_*.txt
+daily_training_*.txt
+full_training_*.txt
+monthly_debate_*.txt
+monthly_debates/
+nifty50_deep_training_*.txt
+
+# Daily Generated Trade Plans & Order Tickets
+nifty50_10k_bet_*.json
+nifty50_10k_bet_*.md
+nifty50_open_close_*.json
+nifty50_open_close_*.md
+strategy_plan_*.md

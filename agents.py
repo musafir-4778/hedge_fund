@@ -174,22 +174,22 @@ def news_macro_analyst_node(state: InvestmentFirmState) -> Dict[str, Any]:
         f"India VIX: {vix}"
     )
 
-    prompt = f"""You are the Indian Macro & News Catalyst Analyst for an Indian Wealth Management Office.
-Analyze news flow and macroeconomic/benchmark context for {ticker}:
+    prompt = f"""You are the Indian & Global Macro News Catalyst Analyst for an Indian Wealth Management Office.
+Analyze both **WORLD/GLOBAL MACRO NEWS** and **INDIAN COMPANY/MARKET NEWS** for {ticker}:
 - Benchmark Macro Indicators: {bm_str}
-- Recent Headlines & Calendar Events:
+- Company News, Global Macro Telemetry & World Headlines:
 \"\"\"
 {news}
 \"\"\"
 
 Audit Requirements:
 1. Nuanced Regime Classification: Classify the macro environment into one of FOUR operational states based on Nifty 50 SMAs, 63d trend, and India VIX:
-   - CONFIRMED_BULL_STAGE2 (Nifty > 50-SMA > 200-SMA, VIX < 18): Full risk-on deployment.
-   - EARLY_RECOVERY_PIVOT (Nifty below 200-SMA or 50-SMA, but stabilizing or stock exhibits strong positive RS Alpha decoupling): Selective accumulation allowed at 50-60% position size.
+   - CONFIRMED_BULL_STAGE2 (Nifty > 50-SMA > 200-SMA, VIX < 18): Full risk-on deployment (up to 8 positions / 80–96% equity).
+   - EARLY_RECOVERY_PIVOT (Nifty > 50-SMA but <= 200-SMA, or stabilizing with strong RS Alpha decoupling): Selective accumulation allowed at 60–75% equity deployment.
    - CHOPPY_ROTATION (Rangebound index): Focus strictly on sector-specific relative strength leaders.
-   - ACTIVE_LIQUIDATION_BEAR (Sharp index breakdown with VIX > 22): Defensive posture + 6.75% Liquid Fund parking.
-2. Earnings Blackout Check: Flag caution only if quarterly results are confirmed within < 5 trading days.
-3. Domestic Tailwinds: Highlight PLI, defense/rail/infra capex, or defensive pharma export tailwinds. Keep concise and factual."""
+   - ACTIVE_LIQUIDATION_BEAR (Nifty < 50-SMA AND < 200-SMA with VIX > 22): Defensive posture + 6.75% Liquid Fund parking.
+2. Global World News & Spillover Audit: Explicitly judge how US Fed/10Y yields, S&P 500/Nasdaq risk tone, Brent Crude oil, USD/INR currency moves, and global geopolitics/tariffs impact {ticker} (e.g., IT exports benefit from Nasdaq risk-on/weak INR; Ports/Energy/Consumers react to crude, trade tariffs, and global freight).
+3. Earnings Blackout Check & Domestic Tailwinds: Flag caution only if quarterly results are within < 5 trading days, and highlight PLI, capex, or domestic sector catalysts. Keep concise and factual."""
 
     llm = get_quick_think_llm(temperature=0.1)
     response = paced_llm_invoke(llm, prompt)
@@ -304,8 +304,9 @@ Start with a base score of 50 and adjust:
 - +20 pts if 63-day RS Alpha vs Nifty 50 > +0.02 (decoupled leadership).
 - +15 pts if Stage-2 aligned OR reclaiming 50-SMA during an index pullback.
 - +15 pts if ROE >= 15% (or >= 14% for Financials) with positive OCF/earnings trajectory.
-- -15 pts (Soft Penalty, NOT a hard veto) if 20d Volume Ratio is between 0.80x and 1.15x.
-- -20 pts if benchmark is below 200-SMA (mitigated by sizing at 5-6% NAV rather than vetoing).
+- +10 pts if 63-day RS Alpha > +0.15 (elite institutional accumulation) OR 20d Volume Ratio >= 1.2x.
+- -10 pts (Soft Penalty, NOT a hard veto) if 20d Volume Ratio is between 0.75x and 1.05x.
+- -15 pts ONLY if Nifty 50 is below BOTH its 50-SMA AND 200-SMA (true bear liquidation; do NOT penalize when Nifty > 50-SMA).
 
 If Final Conviction Score >= 60: Recommend PROCEED (BUY with appropriate regime sizing).
 If Final Conviction Score < 60: Recommend VETO (HOLD).
@@ -369,34 +370,40 @@ def risk_committee_node(state: InvestmentFirmState) -> Dict[str, Any]:
 
     bm = state.get("benchmark_context") or {}
     bm_str = f"Nifty 50: ₹{bm.get('nifty_close', 'N/A')} | 50 SMA: ₹{bm.get('nifty_sma50', 'N/A')} | 200 SMA: ₹{bm.get('nifty_sma200', 'N/A')} | 63d Trend: {bm.get('nifty_trend_63d_pct', 0.0):+.1f}% | India VIX: {vix}"
+    horizon = state.get("horizon_mode") or "SWING_5D"
 
     prompt = f"""You are the Unified Risk Committee of an Indian Wealth Management Office.
-You must conduct a three-angle risk audit on the trade proposal for {ticker}:
+Active Trading Horizon: {horizon}
+You must conduct a rigorous, SELECTIVE three-angle risk audit on the trade proposal for {ticker}:
 
 1. Aggressive Risk View (Alpha Maximizer):
-   - Relative Strength: 63-Day RS Alpha = {tech.get('rs_alpha_63d')}
-   - Volume Confirmation: 20-Day Volume Ratio = {tech.get('volume_ratio_20d')}x
-   - Evaluate whether momentum, trend template, and sector tailwinds justify high conviction.
+   - Relative Strength: 21-Day RS Alpha = {tech.get('rs_alpha_21d', 'N/A')} | 63-Day RS Alpha = {tech.get('rs_alpha_63d')}
+   - 52W High Proximity: {tech.get('dist_52w_high', 'N/A')} | Wilder RSI(14): {tech.get('rsi_14')} | Fast RSI(2): {tech.get('rsi_2', 'N/A')}
+   - 20-Day Volume Ratio: {tech.get('volume_ratio_20d')}x | 5-Day Return: {tech.get('return_5d', 'N/A')}
+   - Evaluate whether edge cleanly matches {horizon} (for INTRADAY_O2C: bull-thrust volume >= 1.3x or oversold >200SMA pullback RSI(2)<25; for SWING_5D: Near 52W High >= 0.90 + fresh 21d RS).
 
 2. Neutral Risk View (Portfolio Structurer):
    - Sector: {sector} | Current Sector Exposure: {sector_exposure*100:.1f}% (Hard Cap: {MAX_SECTOR_EXPOSURE_PCT*100}%)
    - Active Positions: {len(p_ctx.get('active_positions', []))}
    - Available Cash: ₹{p_ctx.get('cash', 0):,.2f} | NAV: ₹{p_ctx.get('total_nav', 0):,.2f}
-   - Treasury & Sweep Status: {state.get('treasury_context', 'Standard liquidity')}
+   - Small-Account Whole-Share Check: 1 share = ₹{latest_close:,.2f} ({(latest_close/max(p_ctx.get('total_nav', 1), 1))*100:.1f}% of NAV). Reject if single share forces > 22% concentration.
    - Verify sector concentration compliance, liquidity preservation, and risk-free parking yield.
 
-3. Conservative CRO View (Capital Protector & Sizing Auditor):
+3. Conservative CRO View (Capital Protector & Selectivity Auditor):
    - Benchmark Indicators: {bm_str}
    - ANCHORED CURRENT MARKET PRICE (CMP): ₹{latest_close}
-   - ANCHORED HARD STOP-LOSS: ₹{hard_stop} (Pre-calculated beta-adaptive 2.5-3.0x ATR_14, exact risk per share = ₹{risk_per_share})
+   - ANCHORED HARD STOP-LOSS: ₹{hard_stop} (Exact risk per share = ₹{risk_per_share})
    - MINIMUM VALID TARGET: ₹{min_target} (Satisfies >= 2.5:1 Risk-to-Reward)
    - Circuit Warning: {tech.get('circuit_limit_warning')}
    - CRITICAL CRO INSTRUCTION: DO NOT recalculate or hallucinate new price numbers. You MUST use hard_stop_price = {hard_stop} and target_price >= {min_target}.
-   - ANTI-SCLEROSIS MANDATE: Your job is to price and size risk, NOT to paralyze the firm into 0% equity exposure during recoveries.
-   - If the stock has positive 63-day RS Alpha (> 0.0) and satisfies the 2.5:1 Risk-to-Reward ratio at ₹{hard_stop}, you MUST set risk_approved = True and recommended_action = "BUY".
-   - If the benchmark is below its 50-SMA or 200-SMA, manage risk by specifying a 50% reduced allocation (5%–6% NAV) in your conservative_view rather than vetoing the trade.
-   - Preventing Inaction Bias & Weighing Opportunity Cost: Actively weigh opportunity cost against capital preservation. A static post-mortem rule must NOT override an asymmetric setup satisfying a strong >= 2.5:1 risk-to-reward ratio and a decisive relative strength advantage (63-day RS Alpha > 0.03).
-   - Dynamic Overextension: Allow overextension ceilings above the 50-day SMA to expand from 20% up to 30–35% for proven multi-quarter compounders when market breadth indicators show expanding participation.
+   - GENUINE SELECTIVITY MANDATE (NO RUBBER-STAMPING): Never approve every candidate by default. Set recommended_action = "HOLD" and risk_approved = False whenever:
+     * INTRADAY_O2C setup is overextended (RSI_14 > 70 or 5D gain > +10% in a bull rally) or fights clear global macro risk (e.g., export IT on Nasdaq < -1.5% selloff, or low-beta defensives during risk-on V-rebounds).
+     * Breakout lacks institutional volume (< 1.0x) outside an oversold RSI(2)<25 mean-reversion bounce.
+     * SWING_5D setup sits far from 52W highs (< 0.88) or has negative 21-day RS Alpha.
+   - REGIME-PROPORTIONAL SIZING (When risk_approved = True):
+     * CONFIRMED_BULL_STAGE2 / EARLY_RECOVERY_PIVOT: Approve 12%–15% NAV for top 3-4 elite leaders rather than diluting across 8 marginal names.
+     * CHOPPY_ROTATION: Approve 8%–10% NAV only on sharp oversold dips (RSI(2) < 25 above 200-SMA) or exceptional leaders.
+     * ACTIVE_LIQUIDATION_BEAR: Approve 5%–6% NAV strictly for decoupled leaders; otherwise HOLD in 6.75% Liquid Fund.
 
 Research Proposal Under Review:
 \"\"\"
@@ -623,8 +630,10 @@ def portfolio_manager_node(state: InvestmentFirmState) -> Dict[str, Any]:
     lessons = state.get("episodic_lessons", "")
     risk_verdict = state.get("risk_committee_verdict") or {}
     verdict_summary = json.dumps(risk_verdict, indent=2) if risk_verdict else "Unified risk audit complete."
+    horizon = state.get("horizon_mode") or "SWING_5D"
 
     prompt = f"""You are the Lead Portfolio Manager of an Indian Wealth Management Office.
+Active Trading Horizon: {horizon}
 You have the final authority to issue an execution order for {ticker}.
 
 Mandatory Rules:
@@ -634,24 +643,26 @@ Mandatory Rules:
 \"\"\"
 {lessons}
 \"\"\"
-3. Capital Preservation Mandate & Regime-Adaptive Leeway:
-   - Opportunity Cost & Inaction Bias: Actively weigh opportunity cost against capital preservation. A static post-mortem rule must NOT override an asymmetric setup satisfying >= 2.5:1 Risk-to-Reward and strong relative strength alpha (> 0.03).
-   - Rule #136 vs Rule #137 Conflict Resolution: If the benchmark index is below its 50 or 200 SMA, do NOT freeze into complete inaction. Follow Rule #137: you MAY allocate to high-conviction decoupled leaders (positive 63d RS Alpha > 0.0) or defensive setups (Healthcare/Pharma/Defense) at 50% standard position size (allocation_pct between 0.04 and 0.06, max 6% NAV), while maintaining >= 50% cash/liquid fund preservation. Rule #137 supersedes Rule #136's blanket ban when an asset shows confirmed Stage-2 structure or positive RS Alpha.
-   - Early Rebound / Relief Leeway on Volume (Rule #138): In corrective markets or early V-shaped relief rebounds (Nifty below 200 SMA or RSI < 42), initial institutional accumulation occurs on light volume before broad participation. For top RS Alpha leaders, relax the volume threshold from 1.2x to 0.85x. Do NOT veto decoupled leaders simply because volume is between 0.85x and 1.2x during market turnarounds.
-   - Dynamic Overextension Leeway: For structural compounders with multi-quarter accumulation, permit up to 30–35% extension above 50-SMA if volume ratio >= 1.0x, rather than premature profit truncation at 20%.
-4. Hard Stops: NEVER set stop_loss_price above ₹{hard_stop} (Beta-adaptive 2.5-3.0x ATR_14).
+3. Selective Conviction & Alpha Discipline (Reject Marginal Setups!):
+   - Do NOT rubber-stamp every Stage-1 stock with BUY. Concentrating capital into the top 3-4 highest-edge setups (or holding 6.75% Liquid Fund) beats owning mediocre marginal candidates that lag Nifty 50.
+   - If the Risk Committee issued `risk_approved = False` or `recommended_action = "HOLD"` due to overextension (`RSI_14 > 70`), weak 21d RS momentum, low volume, or global macro mismatch, issue `action = "HOLD"` and `allocation_pct = 0.0`.
+   - Horizon Alignment ({horizon}):
+     * INTRADAY_O2C: Set holding_horizon_days = 1. Only BUY clean bull-thrust volume breakouts (`Vol >= 1.3x`, `RSI <= 70`) or sharp >200-SMA pullbacks (`RSI(2) < 25`); reject tired multi-day rallies or conflicting sector macro bets.
+     * SWING_5D: Set holding_horizon_days = 5. Prioritize near-52W-high (`>= 0.90`) leaders with positive 21d RS Alpha over stale slow movers.
+     * POSITIONAL_60D: Set holding_horizon_days = 30 to 90 for mid/large-cap structural compounders.
+4. Hard Stops: NEVER set stop_loss_price above ₹{hard_stop} (Pre-calculated boundary).
 5. Asymmetric Target: target_price MUST satisfy at least ₹{min_target} (>= 2.5:1 Risk-to-Reward).
-6. Sizing Tiers & Capital Allocation:
-   - Tier 1 (CONFIRMED_BULL_STAGE2 + High Conviction): allocation_pct = 0.09 to 0.12 (9%–12% NAV).
-   - Tier 2 (CHOPPY_RANGE / EARLY_RECOVERY_PIVOT / Nifty < 200-SMA + Decoupled RS Leader): allocation_pct = 0.05 to 0.06 (5%–6% NAV).
-   - Tier 3 (Low Conviction / Negative RS Alpha in Downtrend): action = "HOLD", allocation_pct = 0.0 (parked in 6.75% Liquid Fund).
+6. Sizing Tiers & Capital Allocation (Never issue 1%-4% micro-allocations when buying):
+   - Tier 1 (Highest Conviction + Clean Horizon Fit): allocation_pct = 0.12 to 0.15 (12%–15% NAV).
+   - Tier 2 (Standard Bull / Recovery Pivot): allocation_pct = 0.08 to 0.12 (8%–12% NAV).
+   - Tier 3 (CHOPPY_ROTATION): allocation_pct = 0.08 to 0.10.
+   - Tier 4 (ACTIVE_LIQUIDATION_BEAR): allocation_pct = 0.05 to 0.06 strictly for decoupled leaders, else HOLD (parked in 6.75% Liquid Fund).
 7. Tax & Treasury Awareness (Indian Union Budget Rules):
-   - Liquid Fund Yield: Unallocated cash in risk-off market conditions automatically sweeps into 6.75% Liquid Mutual Funds. Holding liquid yield beats chasing low-conviction setups, but high-alpha decoupled leaders should be captured to beat the market.
-   - Long-Term Compounding vs STCG Friction: Active positions approaching the 12-month boundary (>= 320 days) trigger 12.5% LTCG + ₹1.25L exemption if held, saving 7.5% in tax vs premature liquidation at 20% STCG.
+   - Unallocated cash earns 6.75% risk-free Liquid Fund yield. Avoid needless STCG churn (20%) when marginal expected edge does not beat holding Nifty 50 + friction.
 
 Inputs:
-- Ticker: {ticker}
-- Sector: {sector}
+- Ticker: {ticker} | Horizon Mode: {horizon} | Sector: {sector}
+- Key Metrics: Close=₹{latest_close}, 21d RS={tech.get('rs_alpha_21d', 'N/A')}, 63d RS={tech.get('rs_alpha_63d')}, Vol={tech.get('volume_ratio_20d')}x, RSI(14)={tech.get('rsi_14')}, RSI(2)={tech.get('rsi_2', 'N/A')}, 52W Prox={tech.get('dist_52w_high', 'N/A')}
 - Benchmark Indicators: Nifty 50: ₹{bm.get('nifty_close', 'N/A')} (50 SMA: ₹{bm.get('nifty_sma50', 'N/A')}, 200 SMA: ₹{bm.get('nifty_sma200', 'N/A')}, 63d Trend: {bm.get('nifty_trend_63d_pct', 0.0):+.1f}%) | India VIX: {state['india_vix']}
 - Pre-Calculated Risk Boundaries: Entry=₹{latest_close}, Stop=₹{hard_stop}, MinTarget=₹{min_target}
 - Research Proposal: {proposal}

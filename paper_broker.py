@@ -11,6 +11,7 @@ import yfinance as yf
 
 from config import (
     MAX_ACTIVE_POSITIONS,
+    MAX_SINGLE_STOCK_PCT,
     MAX_SECTOR_EXPOSURE_PCT,
     DEFAULT_HOLDING_DAYS,
     STT_PCT,
@@ -25,6 +26,7 @@ from database import (
     get_position,
     add_position,
     remove_position,
+    update_position_stop_loss,
     log_trade,
     save_thesis_snapshot,
     get_open_thesis_snapshot,
@@ -35,6 +37,7 @@ from database import (
     accrue_liquid_fund_interest,
     log_tax_deduction,
 )
+from data_tools import get_yf_session, calculate_technical_indicators
 from tax_engine import compute_capital_gains_tax
 from state import TradeDecision
 
@@ -90,7 +93,7 @@ def execute_buy_decision(
 
     # Sizing calculation
     tech = state.get("technicals", {})
-    recommended_max_qty = tech.get("recommended_max_qty", int((total_nav * 0.12) // current_price))
+    recommended_max_qty = tech.get("recommended_max_qty", int((total_nav * MAX_SINGLE_STOCK_PCT) // current_price))
     target_alloc_qty = int((total_nav * decision.allocation_pct) // current_price)
     qty = min(target_alloc_qty, recommended_max_qty)
 
@@ -366,7 +369,7 @@ def check_intraday_stops_and_targets() -> int:
     # Fetch latest quotes in pure Python (zero LLM calls)
     try:
         quotes = {}
-        data = yf.download(tickers, period="1d", interval="5m", progress=False, threads=True)
+        data = yf.download(tickers, period="1d", interval="5m", session=get_yf_session(), progress=False, threads=True)
         for t in tickers:
             try:
                 if len(tickers) == 1:
@@ -395,13 +398,22 @@ def check_intraday_stops_and_targets() -> int:
         max_hold = pos["max_hold_until"]
 
         if current_price <= stop_loss:
-            logger.warning(f"[Intraday Guard] STOP-LOSS HIT for {ticker}: Price ₹{current_price} <= Stop ₹{stop_loss}!")
-            execute_sell(ticker, current_price, "STOP_LOSS_HIT", f"Automated 2xATR Stop Hit at ₹{current_price}")
+            is_profit = current_price > pos["avg_price"]
+            reason = "TRAILING_STOP_PROFIT" if is_profit else "STOP_LOSS_HIT"
+            logger.warning(f"[Intraday Guard] {reason} for {ticker}: Price ₹{current_price} <= Stop ₹{stop_loss}!")
+            execute_sell(ticker, current_price, reason, f"Automated {'Profit-Lock' if is_profit else 'ATR'} Stop Triggered at ₹{current_price}")
             exits_executed += 1
         elif current_price >= target:
-            logger.info(f"[Intraday Guard] TARGET REACHED for {ticker}: Price ₹{current_price} >= Target ₹{target}!")
-            execute_sell(ticker, current_price, "TARGET_HIT", f"Automated Target Reached at ₹{current_price}")
-            exits_executed += 1
+            # Compounder Mode: Convert target_price into a tightened 1.5x ATR trailing stop rather than force-selling!
+            try:
+                tech = calculate_technical_indicators(ticker)
+                cur_atr = float(tech.get("atr_14") or (current_price * 0.02))
+            except Exception:
+                cur_atr = current_price * 0.02
+            tightened_stop = round(max(stop_loss, current_price - (1.5 * cur_atr), pos["avg_price"] * 1.02), 2)
+            if tightened_stop > stop_loss:
+                update_position_stop_loss(ticker, tightened_stop)
+                logger.info(f"[Intraday Guard] TARGET CROSSED for {ticker} (₹{current_price} >= ₹{target}): Ratcheted stop to ₹{tightened_stop} (1.5x ATR) to ride winner!")
         elif now_str >= max_hold:
             logger.info(f"[Intraday Guard] TIME STOP EXPIRED for {ticker}: Max hold date reached.")
             execute_sell(ticker, current_price, "TIME_STOP_EXPIRED", "30-Day Holding Horizon Expired")

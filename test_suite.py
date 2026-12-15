@@ -11,9 +11,17 @@ Validates:
 """
 
 import os
+import tempfile
 import unittest
 import numpy as np
 import pandas as pd
+
+# Isolate unit tests from production paper_portfolio_india.db so test fixtures never pollute live memory
+_TEST_TMP_DIR = tempfile.TemporaryDirectory(prefix="wealth_agent_test_", ignore_cleanup_errors=True)
+_TEST_DB_PATH = os.path.join(_TEST_TMP_DIR.name, "test_paper_portfolio.db")
+os.environ["WEALTH_AGENT_DB_PATH"] = _TEST_DB_PATH
+import config as _cfg
+_cfg.DB_PATH = _TEST_DB_PATH
 
 from state import TradeDecision, TradePostMortem, InvestmentFirmState
 from database import (
@@ -73,13 +81,13 @@ class TestWealthAgentOffice(unittest.TestCase):
         self.assertEqual(dec.ticker, "BEL.NS")
         self.assertEqual(dec.allocation_pct, 0.10)
 
-        # Exceeding allocation cap (> 12%) must raise validation error
+        # Exceeding allocation cap (> 15%) must raise validation error
         with self.assertRaises(Exception):
             TradeDecision(
                 ticker="BEL.NS",
                 action="BUY",
                 conviction="HIGH",
-                allocation_pct=0.15,  # Exceeds max 0.12
+                allocation_pct=0.20,  # Exceeds max 0.15
                 entry_price=300.0,
                 stop_loss_price=280.0,
                 target_price=350.0,
@@ -144,10 +152,10 @@ class TestWealthAgentOffice(unittest.TestCase):
         self.assertEqual(bounds["min_valid_target"], 1225.0)
         # risk budget = 1,000,000 * 0.015 = 15,000 -> 15000 // 90 = 166 shares
         self.assertEqual(bounds["risk_based_max_shares"], 166)
-        # cap budget = 1,000,000 * 0.12 = 120,000 -> 120000 // 1000 = 120 shares
-        self.assertEqual(bounds["cap_based_max_shares"], 120)
-        # recommended = min(166, 120) = 120
-        self.assertEqual(bounds["recommended_max_qty"], 120)
+        # cap budget = 1,000,000 * 0.15 = 150,000 -> 150000 // 1000 = 150 shares
+        self.assertEqual(bounds["cap_based_max_shares"], 150)
+        # recommended = min(166, 150) = 150
+        self.assertEqual(bounds["recommended_max_qty"], 150)
 
         # Defensive low-beta test (beta 0.8 -> 2.5x ATR)
         bounds_low_beta = calculate_risk_boundaries(latest_close=1000.0, atr_14=30.0, total_nav=1_000_000.0, beta=0.8)
@@ -491,6 +499,50 @@ class TestWealthAgentOffice(unittest.TestCase):
         self.assertEqual(rollover_res["stcl_offset_applied"], 0.0)
         self.assertEqual(rollover_res["taxable_pnl"], 30000.0)
         self.assertEqual(rollover_res["tax_deducted"], 6000.0)
+
+    def test_17_horizon_indicators_and_small_account_guard(self):
+        """Validates 21d RS, RSI(2), 52W-high proximity and small-account whole-share guard."""
+        from backtest_simulation import compute_point_in_time_indicators
+        from database import reset_portfolio_account
+        from graph import data_and_memory_node
+
+        dates = pd.date_range("2025-01-01", periods=100, freq="B")
+        stock_df = pd.DataFrame({
+            "Open": np.linspace(100, 140, 100),
+            "High": np.linspace(102, 142, 100),
+            "Low": np.linspace(99, 138, 100),
+            "Close": np.linspace(100, 140, 100),
+            "Volume": np.full(100, 1_000_000.0),
+        }, index=dates)
+        nifty_s = pd.Series(np.linspace(20000, 22000, 100), index=dates)
+
+        ind = compute_point_in_time_indicators(stock_df, nifty_s)
+        for key in ["rsi_2", "rs_alpha_21d", "dist_52w_high", "return_5d"]:
+            self.assertIn(key, ind)
+        self.assertGreater(ind["dist_52w_high"], 0.95)
+        self.assertGreater(ind["rs_alpha_21d"], 0.0)
+
+        # Verify small-account whole-share concentration guard triggers cleanly
+        reset_portfolio_account(clean_trades=False, initial_capital=10000.0)
+        out = data_and_memory_node({
+            "ticker": "TEST_EXPENSIVE.NS",
+            "sector": "Consumer Cyclical",
+            "market_regime": "CONFIRMED_BULL_STAGE2",
+            "india_vix": 14.5,
+            "horizon_mode": "SWING_5D",
+            "portfolio_context": {},
+            "technicals": {"latest_close": 3300.0, "atr_14": 80.0, "sma_50": 3100.0, "rs_alpha_63d": 0.05},
+            "fundamentals": {"roe": 0.25, "earnings_growth": 0.20, "operating_cash_flow": 1e9},
+            "recent_news": "No news",
+            "episodic_lessons": "",
+            "agent_scorecard": "",
+            "debate_round": 0,
+            "bull_arguments": [],
+            "bear_arguments": [],
+        })
+        self.assertTrue(out.get("hard_veto_triggered"))
+        self.assertEqual(out["trade_decision"]["action"], "HOLD")
+        reset_portfolio_account(clean_trades=False)
 
 
 

@@ -17,6 +17,7 @@ from config import (
     paced_llm_invoke,
     GOOGLE_API_KEY,
 )
+from data_tools import get_yf_session
 from database import (
     get_open_thesis_snapshot,
     close_thesis_snapshot,
@@ -41,7 +42,7 @@ def calculate_excursions(ticker: str, opened_at_str: str, closed_at_str: Optiona
         start_date = opened_dt.strftime("%Y-%m-%d")
         closed_dt = parse_datetime(closed_at_str) if closed_at_str else datetime.now()
         end_date = (closed_dt + timedelta(days=1)).strftime("%Y-%m-%d")
-        df = yf.download(ticker, start=start_date, end=end_date, interval="1d", progress=False)
+        df = yf.download(ticker, start=start_date, end=end_date, interval="1d", session=get_yf_session(), progress=False)
         if df.empty or "High" not in df:
             return 0.0, 0.0
 
@@ -170,17 +171,21 @@ Instructions:
 3. Identify the SINGLE agent whose analysis had the blind spot or failure.
 4. Formulate exactly ONE concrete, actionable rule for future committee meetings.
 
-CRITICAL GUARDRAIL FORMULATION RULES (NO STATIC BANS):
-1. FORBIDDEN: Never use absolute prohibition words like "Prohibit all", "Freeze all longs", "Automatically liquidate after X days", or "Strictly reject any stock below 200-SMA".
-2. MANDATORY FORMAT: Every actionable_rule MUST be phrased as a Regime-Conditional Sizing or Conviction Adjustment:
-   "In [Regime], when [Specific Condition A + Condition B] occur together, reduce position size to [5-6% NAV] (or require [Secondary Confirmation]), unless [Offsetting Strength like RS Alpha > +3%] is present."
-3. WINNING TRADE REFLECTION: When auditing a WIN (outcome == "WIN"), set rule_polarity = "OPPORTUNITY_LEEWAY" and formulate a rule that protects future winners from premature vetoing (e.g., "In early recoveries, approve high RS-Alpha breakouts even on moderate 0.85x-1.0x volume").
+CRITICAL GUARDRAIL FORMULATION RULES (NO STATIC BANS OR MICRO-SIZING):
+1. FORBIDDEN: Never use absolute prohibition words ("Prohibit all", "Freeze all longs") and NEVER prescribe tiny 1%-4% micro-allocations that cause cash drag vs Nifty.
+2. MANDATORY FORMAT: Every actionable_rule MUST be phrased as a Regime-Conditional Sizing or Stop-Width Adjustment:
+   "In [Regime], when [Specific Condition A + Condition B] occur together, use a 6-8% tactical allocation with a full 3.0x ATR volatility buffer, unless [Offsetting Strength like RS Alpha > +10%] justifies 10-12% sizing."
+3. WINNING TRADE REFLECTION: When auditing a WIN (outcome == "WIN" or Realized Net PnL > 0), set rule_polarity = "OPPORTUNITY_LEEWAY" and formulate a rule that gives winners room to compound (e.g., "Allow 2.5x-3.0x ATR trailing stops after +1 ATR gain rather than tightening prematurely").
 4. GENERALIZATION MANDATE: NEVER name specific company tickers or conglomerate group names (e.g. NEVER mention 'Adani', 'Tata', 'Reliance')."""
 
     llm = get_deep_think_llm(temperature=0.1)
     structured_llm = llm.with_structured_output(TradePostMortem)
     try:
         audit: TradePostMortem = paced_llm_invoke(structured_llm, prompt, is_deep_think=True, schema=TradePostMortem)
+        # Enforce deterministic outcome polarity against actual realized PnL
+        if realized_pnl > 0 and pnl_pct > 0.5:
+            audit.outcome = "WIN"
+            audit.rule_polarity = "OPPORTUNITY_LEEWAY"
         normalized_pnl = audit.pnl_pct / 100.0 if abs(audit.pnl_pct) > 1.0 else audit.pnl_pct
         app_regime = getattr(audit, "applicable_regime", "ALL_REGIMES")
         rule_pol = getattr(audit, "rule_polarity", "DEFENSIVE_GUARDRAIL")

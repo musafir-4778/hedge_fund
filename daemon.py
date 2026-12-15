@@ -732,6 +732,8 @@ def main():
     parser.add_argument("--audit-inaction", action="store_true", help="Run missed opportunity / inaction bias audit on vetoed candidates")
     parser.add_argument("--simulate-mistake", type=str, nargs="?", const="TATAMOTORS.NS", help="Simulate a trade loss and synthesize an institutional guardrail rule")
     parser.add_argument("--simulate-1y", action="store_true", help="Run 1-year walk-forward point-in-time simulated learning backtest (strict no lookahead bias)")
+    parser.add_argument("--full-training", action="store_true", help="Run complete end-to-end training for this month (Nifty 500 stock picking + News Scout + daily full debates)")
+    parser.add_argument("--start-date", type=str, default=None, help="Optional start date YYYY-MM-DD for training window")
     parser.add_argument("--daily-training", action="store_true", help="Run day-to-day walk-forward training & simulation across 20 stocks")
     parser.add_argument("--stocks", type=int, default=20, help="Number of stocks for simulation universe (default: 20)")
     parser.add_argument("--days", type=int, default=21, help="Number of trading days for daily training (default: 21 for ~1 month)")
@@ -752,6 +754,10 @@ def main():
     if args.log_file:
         enable_terminal_logging(args.log_file)
         print(f"[Logging] Saving all terminal output to: {args.log_file}")
+    elif args.full_training:
+        fname = "full_training_this_month.txt"
+        enable_terminal_logging(fname)
+        print(f"[Logging] Saving all terminal output to: {fname}")
     elif args.daily_training:
         fname = "daily_training_20stocks_1m.txt"
         enable_terminal_logging(fname)
@@ -761,7 +767,20 @@ def main():
         enable_terminal_logging(fname)
         print(f"[Logging] Saving all terminal output to: {fname}")
 
-    if args.daily_training:
+    if args.full_training:
+        from backtest_simulation import run_walkforward_simulation
+        start_dt_str = args.start_date or datetime.now().strftime("%Y-%m-01")
+        run_walkforward_simulation(
+            start_date=start_dt_str,
+            use_nifty500=True,
+            show_full_debate=True,
+            use_committee=not args.fast,
+            use_llm_reflection=True,
+            reset_db_first=args.reset,
+            max_positions=8,
+            full_training_mode=True,
+        )
+    elif args.daily_training:
         from backtest_simulation import run_walkforward_simulation, DEFAULT_20_STOCKS, DEFAULT_SIMULATION_UNIVERSE
         universe = DEFAULT_20_STOCKS if args.stocks >= 20 else DEFAULT_SIMULATION_UNIVERSE[:args.stocks]
         run_walkforward_simulation(

@@ -1,6 +1,7 @@
 import yfinance as yf
 import pandas as pd
 import sqlite3
+from data_tools import get_yf_session
 
 blocks = {
     "Block 1 (Post-COVID Recovery Bull)": ("2020-06-01", "2021-10-01", 9.77),
@@ -12,7 +13,7 @@ blocks = {
 }
 
 # Download full Nifty 50 history
-ticker = yf.Ticker("^NSEI")
+ticker = yf.Ticker("^NSEI", session=get_yf_session())
 hist = ticker.history(start="2020-05-25", end="2026-11-16")
 
 print(f"Nifty 50 Historical Data Loaded: {len(hist)} trading sessions\n")

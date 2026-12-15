@@ -103,12 +103,24 @@ MAX_DAILY_DOCKET_SIZE = 5            # Max 5 new stocks evaluated per day
 # Portfolio Concentration & Risk Guardrails
 # ---------------------------------------------------------
 MAX_ACTIVE_POSITIONS = 15
-MAX_SINGLE_STOCK_PCT = 0.12          # Max 12% in single stock
-MAX_SECTOR_EXPOSURE_PCT = 0.30       # Max 30% in single sector
+MAX_SINGLE_STOCK_PCT = 0.15          # Max 15% per leader in confirmed bull regimes
+MAX_SECTOR_EXPOSURE_PCT = 0.35       # Max 35% per sector to hold multiple sector leaders
 MAX_PORTFOLIO_RISK_PER_TRADE = 0.015 # Max 1.5% total NAV loss if stop-loss triggers
 ATR_STOP_MULTIPLIER = 3.0            # Hard stop = Entry - (3.0 * ATR_14) to prevent premature whipsaws on multi-month winners
 MIN_RISK_REWARD_RATIO = 2.5          # (Target - Entry) / (Entry - Stop) >= 2.5
 DEFAULT_HOLDING_DAYS = 30            # Time-stop review window
+
+
+def get_regime_max_positions(regime: str) -> int:
+    """Dynamically scales max concurrent equity holdings by market regime."""
+    if regime in ["CONFIRMED_BULL_STAGE2", "BULL_STAGE2"]:
+        return 8   # Up to 80%-96% equity deployment (8 x 12%-15%)
+    elif regime == "EARLY_RECOVERY_PIVOT":
+        return 6   # Up to 60%-75% equity deployment
+    elif regime in ["CHOPPY_ROTATION", "CHOPPY_RANGE"]:
+        return 4   # ~40%-48% equity deployment, ~52% in 6.75% liquid fund
+    else:  # ACTIVE_LIQUIDATION_BEAR / BEAR_RISK_OFF
+        return 3   # Max 15%-18% defensive deployment, >= 80% liquid fund preservation
 
 # ---------------------------------------------------------
 # Liquid Mutual Fund & Risk-Free Treasury Parameters
@@ -128,7 +140,7 @@ ESTIMATED_SLIPPAGE_PCT = 0.0005      # 0.05% market impact / bid-ask slippage
 # ---------------------------------------------------------
 # Database Path
 # ---------------------------------------------------------
-DB_PATH = os.path.join(os.path.dirname(__file__), "paper_portfolio_india.db")
+DB_PATH = os.getenv("WEALTH_AGENT_DB_PATH") or os.path.join(os.path.dirname(__file__), "paper_portfolio_india.db")
 NIFTY500_CSV_PATH = os.path.join(os.path.dirname(__file__), "data", "ind_nifty500list.csv")
 
 # ---------------------------------------------------------

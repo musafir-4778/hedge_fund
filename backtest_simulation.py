@@ -35,6 +35,7 @@ from config import (
     MIN_RISK_REWARD_RATIO,
     BENCHMARK_TICKER,
     VIX_TICKER,
+    get_regime_max_positions,
 )
 from database import (
     init_db,
@@ -58,6 +59,22 @@ from paper_broker import compute_buy_charges, compute_sell_charges
 from tax_engine import compute_capital_gains_tax, get_financial_year
 from reflection_engine import run_post_mortem_audit
 from graph import run_investment_committee
+from data_tools import (
+    get_yf_session,
+    fetch_point_in_time_stock_news,
+    fetch_fundamental_metrics,
+)
+from discovery_engine import (
+    load_nifty500_tickers,
+    run_point_in_time_docket,
+)
+from ui import (
+    print_market_regime_badge,
+    display_analyst_reports,
+    display_debate_and_synthesis,
+    display_risk_committee,
+    display_final_decision,
+)
 
 logger = logging.getLogger("wealth_agent_office.simulation")
 console = Console()
@@ -144,7 +161,7 @@ def compute_point_in_time_indicators(stock_series: pd.DataFrame, nifty_series: p
     sma_150 = float(close.rolling(150).mean().iloc[-1]) if n >= 150 else sma_50
     sma_200 = float(close.rolling(200).mean().iloc[-1]) if n >= 200 else sma_150
 
-    # Wilder's RSI (14)
+    # Wilder's RSI (14) and fast RSI (2)
     delta = close.diff()
     gain = delta.clip(lower=0)
     loss = -delta.clip(upper=0)
@@ -153,6 +170,12 @@ def compute_point_in_time_indicators(stock_series: pd.DataFrame, nifty_series: p
     rs = avg_gain / avg_loss.replace(0, np.nan)
     rsi_series = 100 - (100 / (1 + rs))
     rsi_14 = float(rsi_series.iloc[-1]) if not rsi_series.empty and not np.isnan(rsi_series.iloc[-1]) else 50.0
+
+    avg_gain2 = gain.ewm(alpha=1.0 / 2, min_periods=2, adjust=False).mean()
+    avg_loss2 = loss.ewm(alpha=1.0 / 2, min_periods=2, adjust=False).mean()
+    rs2 = avg_gain2 / avg_loss2.replace(0, np.nan)
+    rsi2_series = 100 - (100 / (1 + rs2))
+    rsi_2 = float(rsi2_series.iloc[-1]) if not rsi2_series.empty and not np.isnan(rsi2_series.iloc[-1]) else 50.0
 
     # Wilder's ATR (14)
     prev_close = close.shift(1)
@@ -167,11 +190,20 @@ def compute_point_in_time_indicators(stock_series: pd.DataFrame, nifty_series: p
     vol_sma20 = float(volume.rolling(20).mean().iloc[-1]) if n >= 20 else float(volume.iloc[-1])
     vol_ratio = round(float(volume.iloc[-1]) / vol_sma20, 2) if vol_sma20 > 0 else 1.0
 
-    # Minervini Stage-2 Uptrend
+    # Minervini Stage-2 Uptrend & 52W High Proximity
     high_52w = float(high.max())
+    dist_52w_high = round(latest_close / high_52w, 4) if high_52w > 0 else 0.0
     stage2_uptrend = (latest_close > sma_50 > sma_150 > sma_200) and (latest_close >= 0.75 * high_52w)
 
-    # 63-day RS Alpha vs Nifty 50
+    # 5-day return & 21-day / 63-day RS Alpha vs Nifty 50
+    return_5d = round((latest_close / float(close.iloc[-6])) - 1.0, 4) if n >= 6 else 0.0
+    if n >= 21 and len(nifty_series) >= 21:
+        stock_ret_21 = (latest_close / float(close.iloc[-21])) - 1.0
+        nifty_ret_21 = (float(nifty_series.iloc[-1]) / float(nifty_series.iloc[-21])) - 1.0
+        rs_alpha_21d = round(stock_ret_21 - nifty_ret_21, 4)
+    else:
+        rs_alpha_21d = 0.0
+
     if n >= 63 and len(nifty_series) >= 63:
         stock_ret_63 = (latest_close / float(close.iloc[-63])) - 1.0
         nifty_ret_63 = (float(nifty_series.iloc[-1]) / float(nifty_series.iloc[-63])) - 1.0
@@ -186,9 +218,13 @@ def compute_point_in_time_indicators(stock_series: pd.DataFrame, nifty_series: p
         "sma_150": sma_150,
         "sma_200": sma_200,
         "rsi_14": round(rsi_14, 2),
+        "rsi_2": round(rsi_2, 2),
         "atr_14": round(atr_14, 2),
         "volume_ratio": vol_ratio,
         "stage2_uptrend": stage2_uptrend,
+        "dist_52w_high": dist_52w_high,
+        "return_5d": return_5d,
+        "rs_alpha_21d": rs_alpha_21d,
         "rs_alpha_63d": rs_alpha_63d,
     }
 
@@ -200,7 +236,7 @@ def compute_point_in_time_indicators(stock_series: pd.DataFrame, nifty_series: p
 class SimulatedLearningEngine:
     """Manages post-mortem audits, rolling accuracy, and guardrail rule synthesis during walk-forward."""
 
-    def __init__(self, persist_to_db: bool = True):
+    def __init__(self, persist_to_db: bool = True, reset_memory: bool = True):
         self.persist_to_db = persist_to_db
         self.memory_bank: List[Dict[str, Any]] = []
         self.active_guardrails: List[Dict[str, Any]] = []
@@ -211,7 +247,7 @@ class SimulatedLearningEngine:
             "RISK_COMMITTEE": {"wins": 0, "losses": 0},
         }
         self.vetoed_trades_count = 0
-        if self.persist_to_db:
+        if self.persist_to_db and reset_memory:
             clear_post_mortems_and_snapshots()
 
     def record_win(
@@ -384,42 +420,94 @@ def run_walkforward_simulation(
     verbose: bool = True,
     persist_to_db: bool = True,
     reset_db_first: bool = True,
-    liquid_fund_yield: float = 0.0675
+    liquid_fund_yield: float = 0.0675,
+    use_nifty500: bool = False,
+    show_full_debate: bool = False,
+    max_positions: int = 3,
+    full_training_mode: bool = False,
+    horizon_mode: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Runs point-in-time day-to-day walk-forward simulation with zero lookahead bias.
     
     Supports:
-    - 20 liquid Indian equities across sectors
-    - Flexible duration (default 21 days for past 1 month, or 248 for 1 year)
+    - 20 liquid Indian equities OR full Nifty 500 universe discovery (use_nifty500 / full_training_mode)
+    - Point-in-time dated market & stock news catalyst checks (zero lookahead)
+    - Full 10-Agent Investment Committee debates rendered visually (show_full_debate)
     - Automated 6.75% Liquid Mutual Fund sweep on idle cash reserves
     - Statutory Indian equity taxation (STCG 20%, LTCG 12.5%, STCL carryforward offset)
-    - Closed-loop guardrail enforcement and post-mortem learning from mistakes
+    - Closed-loop guardrail enforcement with Regime-Adaptive Leeway and LLM post-mortems
     """
     init_db()
-    tickers = universe or DEFAULT_20_STOCKS
-    all_symbols = [BENCHMARK_TICKER, VIX_TICKER] + tickers
+    if full_training_mode:
+        if universe is None:
+            use_nifty500 = True
+        show_full_debate = True
+        use_committee = True
+        use_llm_reflection = True
+        max_positions = max(max_positions, 8)
+    effective_horizon = horizon_mode or ("POSITIONAL_60D" if use_nifty500 else "SWING_5D")
+
+    if use_nifty500:
+        universe_items = load_nifty500_tickers()
+        seen_t = {item["ticker"] for item in universe_items}
+        for t in DEFAULT_20_STOCKS:
+            if t not in seen_t:
+                universe_items.append({"symbol": t.replace(".NS", ""), "ticker": t, "industry": SECTOR_MAP.get(t, "General")})
+                seen_t.add(t)
+        tickers = [item["ticker"] for item in universe_items]
+    else:
+        tickers = universe or DEFAULT_20_STOCKS
+        nifty_meta = {item["ticker"]: item["industry"] for item in load_nifty500_tickers()}
+        universe_items = [
+            {"symbol": t.replace(".NS", ""), "ticker": t, "industry": SECTOR_MAP.get(t, nifty_meta.get(t, "Industrials"))}
+            for t in tickers
+        ]
+
+    sector_lookup = {item["ticker"]: item["industry"] for item in universe_items}
+    sector_lookup.update(SECTOR_MAP)
 
     if reset_db_first and persist_to_db:
         reset_portfolio_account(clean_trades=True, initial_capital=initial_capital)
         clear_post_mortems_and_snapshots()
 
-    time_desc = f"{duration_days} Trading Days (~1 Month)" if duration_days and duration_days <= 30 else f"{duration_days or '1-Year'} Trading Days"
     if verbose:
         console.print("\n" + "=" * 80, style="cyan")
-        console.print(f"  DAY-TO-DAY WALK-FORWARD TRAINING & SIMULATION ({len(tickers)} STOCKS)", style="bold cyan")
+        mode_lbl = "FULL END-TO-END NIFTY 500 TRAINING (NEWS + DISCOVERY + DEBATES)" if full_training_mode else f"DAY-TO-DAY WALK-FORWARD TRAINING & SIMULATION ({len(tickers)} STOCKS)"
+        console.print(f"  {mode_lbl}", style="bold cyan")
         console.print("=" * 80, style="cyan")
         console.print(f"[cyan]Universe: {', '.join(tickers[:10])}... ({len(tickers)} Liquid Equities)[/cyan]")
         console.print(f"[cyan]Downloading point-in-time daily bars for universe + Nifty 50 + India VIX...[/cyan]")
 
-    # Download daily bars
-    raw_df = yf.download(all_symbols, period="2y", interval="1d", group_by="ticker", progress=False)
+    # Download daily bars using standard requests.Session (chunked for Nifty 500 reliability)
+    sess = get_yf_session()
+    dl_period = "1y" if (full_training_mode or (duration_days and duration_days <= 90)) else "2y"
+    data_by_ticker: Dict[str, pd.DataFrame] = {}
 
-    data_by_ticker = {}
-    for sym in all_symbols:
-        if sym in raw_df.columns.levels[0]:
-            sub = raw_df[sym].dropna(how="all").copy()
+    bm_raw = yf.download([BENCHMARK_TICKER, VIX_TICKER], period=dl_period, interval="1d", group_by="ticker", session=sess, progress=False)
+    for sym in [BENCHMARK_TICKER, VIX_TICKER]:
+        if isinstance(bm_raw.columns, pd.MultiIndex) and sym in bm_raw.columns.levels[0]:
+            sub = bm_raw[sym].dropna(how="all").copy()
             if not sub.empty:
                 data_by_ticker[sym] = sub
+
+    chunk_size = 100
+    for idx in range(0, len(tickers), chunk_size):
+        chunk = tickers[idx:idx + chunk_size]
+        if verbose and len(tickers) > 50:
+            console.print(f"  [dim]Fetching historical OHLCV batch {idx // chunk_size + 1}/{(len(tickers) - 1) // chunk_size + 1} ({len(chunk)} tickers)...[/dim]")
+        try:
+            raw_df = yf.download(chunk, period=dl_period, interval="1d", group_by="ticker", session=sess, threads=True, progress=False)
+            if isinstance(raw_df.columns, pd.MultiIndex):
+                lvl0 = set(raw_df.columns.levels[0])
+                for sym in chunk:
+                    if sym in lvl0:
+                        sub = raw_df[sym].dropna(how="all").copy()
+                        if not sub.empty:
+                            data_by_ticker[sym] = sub
+            elif len(chunk) == 1 and not raw_df.empty:
+                data_by_ticker[chunk[0]] = raw_df.dropna(how="all").copy()
+        except Exception as e:
+            logger.warning(f"Chunk download failed ({idx}-{idx+chunk_size}): {e}")
 
     nifty_df = data_by_ticker.get(BENCHMARK_TICKER)
     vix_df = data_by_ticker.get(VIX_TICKER)
@@ -429,6 +517,8 @@ def run_walkforward_simulation(
     all_dates = nifty_df.index
     if start_date and end_date:
         sim_dates = all_dates[(all_dates >= start_date) & (all_dates <= end_date)]
+    elif start_date:
+        sim_dates = all_dates[all_dates >= start_date]
     elif duration_days:
         test_start_idx = max(65, len(all_dates) - duration_days)
         sim_dates = all_dates[test_start_idx:]
@@ -436,7 +526,10 @@ def run_walkforward_simulation(
         test_start_idx = max(65, len(all_dates) - 248)
         sim_dates = all_dates[test_start_idx:]
 
-    learning_engine = SimulatedLearningEngine(persist_to_db=persist_to_db)
+    if len(sim_dates) == 0:
+        raise ValueError(f"No trading dates found for window start={start_date}, end={end_date}, duration={duration_days}")
+
+    learning_engine = SimulatedLearningEngine(persist_to_db=persist_to_db, reset_memory=reset_db_first)
 
     cash = initial_capital
     liquid_bal = 0.0
@@ -449,13 +542,19 @@ def run_walkforward_simulation(
     closed_trades: List[Dict[str, Any]] = []
 
     if verbose:
+        console.print(f"[green]Downloaded OHLCV history for {len(data_by_ticker)} instruments.[/green]")
         console.print(f"[green]Simulation window: {sim_dates[0].strftime('%Y-%m-%d')} to {sim_dates[-1].strftime('%Y-%m-%d')} ({len(sim_dates)} trading sessions)[/green]")
-        console.print(f"[yellow]Enforcing strict point-in-time isolation: date > T is completely hidden from agents.[/yellow]")
-        console.print(f"[cyan]Mode: {'10-Agent Committee Evaluation' if use_committee else 'Fast Quantitative Sizing'} | Sizing Cap: Max 3 concurrent holdings (6-12% NAV each)[/cyan]\n")
+        console.print(f"[yellow]Enforcing strict point-in-time isolation: prices & news > T are completely hidden from agents.[/yellow]")
+        console.print(f"[cyan]Mode: {'Full Stock Picking + News + 10-Agent Daily Debates' if full_training_mode else ('10-Agent Committee Evaluation' if use_committee else 'Fast Quantitative Sizing')} | Max Holdings: {max_positions} (up to 12% NAV each)[/cyan]\n")
 
     # Day-by-Day Walk-Forward Simulation Loop
     for i, current_dt in enumerate(sim_dates):
         current_date_str = current_dt.strftime("%Y-%m-%d")
+
+        if verbose and full_training_mode:
+            console.print(f"\n{'━' * 80}", style="bright_blue")
+            console.print(f"  📅 [bold bright_white]DAY {i+1}/{len(sim_dates)} — SESSION DATE: {current_date_str}[/bold bright_white]", style="on blue")
+            console.print(f"{'━' * 80}", style="bright_blue")
 
         # -------------------------------------------------------------
         # STRICT POINT-IN-TIME SLICING: ONLY DATA UP TO current_dt
@@ -470,10 +569,13 @@ def run_walkforward_simulation(
         if vix_df is not None and not vix_df.loc[:current_dt].empty:
             current_vix = float(vix_df.loc[:current_dt]["Close"].iloc[-1])
 
-        # Market Regime on Date T
-        if nifty_close > nifty_sma50 > nifty_sma200:
-            regime = "CONFIRMED_BULL_STAGE2"
-        elif nifty_close > nifty_sma200 and nifty_close < nifty_sma50:
+        # Market Regime on Date T (Fixed: breakout above both 50 & 200 SMA is Bull/Recovery, never Bear)
+        if nifty_close > nifty_sma50 and nifty_close > nifty_sma200:
+            if nifty_sma50 > nifty_sma200 or nifty_63d_trend > 0.0:
+                regime = "CONFIRMED_BULL_STAGE2"
+            else:
+                regime = "EARLY_RECOVERY_PIVOT"
+        elif nifty_close > nifty_sma200 and nifty_close <= nifty_sma50:
             regime = "CHOPPY_ROTATION"
         elif nifty_close > nifty_sma50 and nifty_close <= nifty_sma200:
             regime = "EARLY_RECOVERY_PIVOT"
@@ -527,6 +629,9 @@ def run_walkforward_simulation(
                 realized_pnl = net_proceeds - pos["total_cost"]
                 pnl_pct = round((realized_pnl / pos["total_cost"]) * 100.0, 2)
 
+                is_profitable_trail = realized_pnl > 0
+                exit_label = "TRAILING_STOP_PROFIT" if is_profitable_trail else "STOP_LOSS_HIT"
+
                 if persist_to_db:
                     remove_position(sym)
                     log_trade(
@@ -536,8 +641,8 @@ def run_walkforward_simulation(
                         execution_price=exit_price,
                         stt_and_charges=sell_fees,
                         realized_pnl=net_pnl_after_tax,
-                        exit_reason="STOP_LOSS_HIT",
-                        rationale=f"Daily stop-loss hit @ ₹{exit_price:,.2f} on {current_date_str}"
+                        exit_reason=exit_label,
+                        rationale=f"Daily {'profit-locking trail' if is_profitable_trail else 'stop-loss'} hit @ ₹{exit_price:,.2f} on {current_date_str}"
                     )
                     log_tax_deduction(tax_info, ticker=sym, timestamp=current_date_str)
                     if pos.get("snapshot_id"):
@@ -557,7 +662,7 @@ def run_walkforward_simulation(
                         pm_res = run_post_mortem_audit(
                             position=pos_dict,
                             exit_price=exit_price,
-                            exit_reason="STOP_LOSS_HIT",
+                            exit_reason=exit_label,
                             realized_pnl=net_pnl_after_tax,
                             closed_at=current_date_str
                         )
@@ -566,104 +671,68 @@ def run_walkforward_simulation(
                     except Exception as e:
                         logger.warning(f"LLM post-mortem audit failed: {e}. Falling back to deterministic.")
 
-                if not rule_text:
-                    pm = learning_engine.run_post_mortem(
+                if is_profitable_trail:
+                    learning_engine.record_win(
                         ticker=sym,
+                        pnl_pct=pnl_pct,
+                        date_str=current_date_str,
+                        snapshot_id=pos.get("snapshot_id", 0),
                         entry_price=pos["entry_price"],
                         exit_price=exit_price,
-                        entry_date=pos["entry_date_str"],
-                        exit_date=current_date_str,
-                        holding_days=holding_days,
-                        entry_indicators=pos["indicators"],
-                        market_regime=regime,
-                        snapshot_id=pos.get("snapshot_id", 0)
+                        holding_days=holding_days
                     )
-                    rule_text = pm["actionable_rule"]
+                    closed_trades.append({
+                        "ticker": sym,
+                        "entry_date": pos["entry_date_str"],
+                        "exit_date": current_date_str,
+                        "outcome": "WIN",
+                        "pnl": realized_pnl,
+                        "pnl_pct": pnl_pct,
+                        "exit_reason": exit_label
+                    })
+                    if verbose:
+                        console.print(f"[{current_date_str}] [bold green]▲ TRAILED PROFIT EXIT:[/] {sym} exited @ ₹{exit_price:,.2f} ({pnl_pct:+.1f}%).")
+                else:
+                    if not rule_text:
+                        pm = learning_engine.run_post_mortem(
+                            ticker=sym,
+                            entry_price=pos["entry_price"],
+                            exit_price=exit_price,
+                            entry_date=pos["entry_date_str"],
+                            exit_date=current_date_str,
+                            holding_days=holding_days,
+                            entry_indicators=pos["indicators"],
+                            market_regime=regime,
+                            snapshot_id=pos.get("snapshot_id", 0)
+                        )
+                        rule_text = pm["actionable_rule"]
 
-                closed_trades.append({
-                    "ticker": sym,
-                    "entry_date": pos["entry_date_str"],
-                    "exit_date": current_date_str,
-                    "outcome": "LOSS",
-                    "pnl": realized_pnl,
-                    "pnl_pct": pnl_pct,
-                    "exit_reason": "STOP_LOSS_HIT",
-                    "rule": rule_text
-                })
+                    closed_trades.append({
+                        "ticker": sym,
+                        "entry_date": pos["entry_date_str"],
+                        "exit_date": current_date_str,
+                        "outcome": "LOSS",
+                        "pnl": realized_pnl,
+                        "pnl_pct": pnl_pct,
+                        "exit_reason": exit_label,
+                        "rule": rule_text
+                    })
 
-                if verbose:
-                    console.print(f"[{current_date_str}] [bold red]▼ STOP HIT:[/] {sym} exited @ ₹{exit_price:,.2f} ({pnl_pct:+.1f}%). "
-                                  f"Rule: [italic]{rule_text[:70]}...[/italic]")
+                    if verbose:
+                        console.print(f"[{current_date_str}] [bold red]▼ STOP HIT:[/] {sym} exited @ ₹{exit_price:,.2f} ({pnl_pct:+.1f}%). "
+                                      f"Rule: [italic]{rule_text[:70]}...[/italic]")
                 del positions[sym]
                 continue
 
-            # B. Check Target Hit
-            if high_today >= pos["target_price"]:
-                exit_price = pos["target_price"]
-                gross_val = pos["qty"] * exit_price
-                sell_fees = compute_sell_charges(gross_val)
-                net_proceeds = gross_val - sell_fees
-
-                tax_info = compute_capital_gains_tax(
-                    buy_date=pos["entry_date_str"],
-                    sell_date=current_date_str,
-                    cost_basis=pos["total_cost"],
-                    net_proceeds=net_proceeds,
-                    fy_ltcg_exempt_used=cum_fy_exempt_used,
-                    fy_stcl_carryforward=cum_stcl_carryforward,
-                    current_fy=current_fy_tracker
-                )
-                tax_deducted = tax_info["tax_deducted"]
-                net_pnl_after_tax = tax_info["net_pnl_after_tax"]
-                cum_fy_exempt_used = tax_info["new_fy_exempt_used"]
-                cash += (net_proceeds - tax_deducted)
-
-                realized_pnl = net_proceeds - pos["total_cost"]
-                pnl_pct = round((realized_pnl / pos["total_cost"]) * 100.0, 2)
-
-                if persist_to_db:
-                    remove_position(sym)
-                    log_trade(
-                        ticker=sym,
-                        action="SELL",
-                        qty=pos["qty"],
-                        execution_price=exit_price,
-                        stt_and_charges=sell_fees,
-                        realized_pnl=net_pnl_after_tax,
-                        exit_reason="TARGET_HIT",
-                        rationale=f"Target hit @ ₹{exit_price:,.2f} on {current_date_str}"
-                    )
-                    log_tax_deduction(tax_info, ticker=sym, timestamp=current_date_str)
-                    if pos.get("snapshot_id"):
-                        close_thesis_snapshot(pos["snapshot_id"])
-
-                learning_engine.record_win(
-                    ticker=sym,
-                    pnl_pct=pnl_pct,
-                    date_str=current_date_str,
-                    snapshot_id=pos.get("snapshot_id", 0),
-                    entry_price=pos["entry_price"],
-                    exit_price=exit_price,
-                    holding_days=holding_days
-                )
-
-                closed_trades.append({
-                    "ticker": sym,
-                    "entry_date": pos["entry_date_str"],
-                    "exit_date": current_date_str,
-                    "outcome": "WIN",
-                    "pnl": realized_pnl,
-                    "pnl_pct": pnl_pct,
-                    "exit_reason": "TARGET_HIT"
-                })
-
+            # B. Compounder Mode: Convert target_price into a 1.5x ATR Trailing-Stop Tightener!
+            if high_today >= pos["target_price"] and not pos.get("target_reached"):
+                pos["target_reached"] = True
                 if verbose:
-                    console.print(f"[{current_date_str}] [bold green]▲ TARGET HIT:[/] {sym} exited @ ₹{exit_price:,.2f} ({pnl_pct:+.1f}%)! R:R >= 2.5:1 satisfied.")
-                del positions[sym]
-                continue
+                    console.print(f"[{current_date_str}] [bold green]🎯 TARGET CROSSED (RIDING COMPOUNDER):[/] {sym} crossed ₹{pos['target_price']:,.2f}! Tightening trailing stop to 1.5x ATR.")
 
-            # C. Check 30-Day Holding Horizon Exit
-            if holding_days >= 30:
+            # C. Check Horizon-Matched Holding Expiry (skip forced exit if winner is riding >= target_reached)
+            horizon_days_cap = 1 if effective_horizon == "INTRADAY_O2C" else (7 if effective_horizon == "SWING_5D" else 30)
+            if holding_days >= horizon_days_cap and (horizon_days_cap <= 7 or not pos.get("target_reached")):
                 exit_price = close_today
                 gross_val = pos["qty"] * exit_price
                 sell_fees = compute_sell_charges(gross_val)
@@ -737,9 +806,17 @@ def run_walkforward_simulation(
                 del positions[sym]
                 continue
 
-            # D. Dynamic Trailing Stop (2x ATR)
+            # D. Dynamic Trailing Stop (1.5x ATR once target crossed, else 2.5x ATR after > +1.0x ATR gain)
             atr_val = pos["indicators"]["atr_14"]
-            trailing_stop = round(close_today - (2.0 * atr_val), 2)
+            unrealized_gain = close_today - pos["entry_price"]
+            if pos.get("target_reached"):
+                trailing_stop = round(max(pos["stop_loss"], close_today - (1.5 * atr_val), pos["entry_price"] * 1.05), 2)
+            elif unrealized_gain > atr_val:
+                trailing_stop = round(close_today - (2.5 * atr_val), 2)
+                if unrealized_gain > (2.0 * atr_val):
+                    trailing_stop = max(trailing_stop, round(pos["entry_price"] * 1.005, 2))
+            else:
+                trailing_stop = pos["stop_loss"]
             if trailing_stop > pos["stop_loss"]:
                 pos["stop_loss"] = trailing_stop
                 if persist_to_db:
@@ -759,11 +836,83 @@ def run_walkforward_simulation(
                 sweep_cash_to_liquid_fund(sweep_amt, timestamp=current_date_str)
 
         # -------------------------------------------------------------
-        # 3. POINT-IN-TIME DISCOVERY & SCREENING (Max 3 Concurrent Holdings)
+        # 3. POINT-IN-TIME DISCOVERY, NEWS CHECK & COMMITTEE DEBATES
         # -------------------------------------------------------------
-        max_positions = 3
-        if len(positions) < max_positions:
-            candidates_scored = []
+        if verbose and full_training_mode:
+            ui_reg = "BULL_STAGE2" if regime == "CONFIRMED_BULL_STAGE2" else ("CHOPPY_RANGE" if "CHOPPY" in regime or "RECOVERY" in regime else "BEAR_RISK_OFF")
+            print_market_regime_badge(ui_reg, nifty_close, current_vix)
+
+        debates_held_today = 0
+        candidates_scored = []
+        docket_for_scout = []
+
+        if full_training_mode:
+            docket_res = run_point_in_time_docket(
+                as_of_date=current_date_str,
+                current_dt=current_dt,
+                data_by_ticker=data_by_ticker,
+                nifty_pit=nifty_pit,
+                universe_items=universe_items,
+                active_positions=set(positions.keys()),
+                regime=regime,
+                use_llm_catalyst=use_committee,
+                max_docket_size=5,
+                horizon_mode=effective_horizon,
+                nifty_trend_63d=nifty_63d_trend,
+                max_share_price_inr=(total_nav * 0.18 if total_nav <= 50000 else None),
+            )
+            market_headlines = docket_res.get("market_headlines", [])
+            if verbose:
+                if market_headlines:
+                    news_panel_txt = "\n".join(market_headlines[:6])
+                else:
+                    news_panel_txt = f"[{current_date_str}] No new breaking Indian market catalyst headlines returned."
+                console.print(Panel(news_panel_txt, title=f"📰 Stage -1 Point-in-Time Indian Market News ({current_date_str})", border_style="magenta"))
+
+            raw_docket = docket_res.get("docket", [])
+            docket_for_scout = raw_docket
+            if verbose:
+                dk_tbl = Table(title=f"Stage -1 Nifty 500 Stock-Picking Docket ({docket_res.get('quant_count', 0)} Stage-2 Leaders Screened -> Top {len(raw_docket)})", title_style="bold cyan", expand=True)
+                dk_tbl.add_column("Ticker", style="bold yellow")
+                dk_tbl.add_column("Source", style="magenta")
+                dk_tbl.add_column("Sector", style="dim")
+                dk_tbl.add_column("Close (₹)", justify="right")
+                dk_tbl.add_column("Turn (Cr)", justify="right")
+                dk_tbl.add_column("RSI", justify="right")
+                dk_tbl.add_column("Vol", justify="right")
+                dk_tbl.add_column("63d RS Alpha", justify="right")
+                dk_tbl.add_column("Guardrail Check", style="bold")
+                for d_item in raw_docket:
+                    c_sym = d_item["ticker"]
+                    c_ind = d_item["indicators"]
+                    ok, g_reason, bent = learning_engine.check_candidate_against_guardrails(c_sym, c_ind, regime)
+                    g_lbl = "[yellow]BENT (Leeway)[/yellow]" if bent else ("[green]APPROVED[/green]" if ok else "[red]VETOED[/red]")
+                    dk_tbl.add_row(
+                        c_sym,
+                        d_item.get("source", "QUANT"),
+                        str(d_item.get("sector", "General"))[:20],
+                        f"₹{c_ind['latest_close']:,.2f}",
+                        f"₹{d_item.get('avg_turnover_cr', 0):.0f}Cr",
+                        f"{c_ind['rsi_14']:.1f}",
+                        f"{c_ind['volume_ratio']:.2f}x",
+                        f"{c_ind['rs_alpha_63d']*100:+.1f}%",
+                        g_lbl,
+                    )
+                console.print(dk_tbl)
+
+            for d_item in raw_docket:
+                c_sym = d_item["ticker"]
+                c_ind = dict(d_item["indicators"])
+                is_approved, veto_reason, rule_was_bent = learning_engine.check_candidate_against_guardrails(c_sym, c_ind, regime)
+                if not is_approved:
+                    continue
+                c_ind["rule_bent"] = rule_was_bent
+                c_ind["rule_bent_reason"] = veto_reason if rule_was_bent else ""
+                c_ind["_sector"] = d_item.get("sector") or sector_lookup.get(c_sym, "Industrials")
+                c_ind["_fundamentals"] = d_item.get("fundamentals")
+                c_ind["_catalyst_note"] = d_item.get("catalyst_note", "")
+                candidates_scored.append((c_sym, c_ind))
+        else:
             for cand_sym in tickers:
                 if cand_sym in positions:
                     continue
@@ -776,12 +925,44 @@ def run_walkforward_simulation(
                 if len(stock_pit) < 63:
                     continue
 
+                # Liquidity filter (Rs 10 Cr min daily turnover)
+                avg_turnover_inr = float((stock_pit["Volume"].tail(20) * stock_pit["Close"].tail(20)).mean())
+                if avg_turnover_inr < 1e8:
+                    continue
+
                 ind = compute_point_in_time_indicators(stock_pit, nifty_pit["Close"])
 
-                # Base Stage-2 filter (or RS Alpha > 0.03 during recovery)
-                is_recovery = regime in ["EARLY_RECOVERY_PIVOT", "CHOPPY_ROTATION"]
-                if not ind["stage2_uptrend"] and not (is_recovery and ind["rs_alpha_63d"] > 0.03):
-                    continue
+                # Horizon-calibrated quant filter (avoids stale late-cycle Stage-2 + 63d RS tops)
+                if effective_horizon == "INTRADAY_O2C":
+                    is_strong_bull = (nifty_close > nifty_sma50) and (nifty_63d_trend > 0.04)
+                    if is_strong_bull:
+                        if not (ind["latest_close"] > ind["sma_50"] and ind["volume_ratio"] >= 1.3 and ind["rs_alpha_21d"] > 0.0 and ind["rsi_14"] <= 70.0 and ind["return_5d"] <= 0.10):
+                            continue
+                        ind["rank_score"] = round(ind["rs_alpha_21d"] + (0.12 if ind["volume_ratio"] >= 1.5 else 0.05), 4)
+                    else:
+                        if not (ind["latest_close"] > ind["sma_200"] and ind["rsi_2"] < 25.0):
+                            continue
+                        ind["rank_score"] = round((25.0 - ind["rsi_2"]) / 25.0 + max(ind["rs_alpha_63d"], -0.10), 4)
+                elif effective_horizon == "SWING_5D":
+                    if not (ind["dist_52w_high"] >= 0.90 and ind["latest_close"] > ind["sma_20"] and ind["rs_alpha_21d"] > 0.0 and ind["rsi_14"] <= 72.0):
+                        continue
+                    vol_bonus = 0.08 if ind["volume_ratio"] >= 1.2 else 0.0
+                    ind["rank_score"] = round(0.60 * ind["rs_alpha_21d"] + 0.40 * (ind["dist_52w_high"] - 0.85) + vol_bonus, 4)
+                else:
+                    is_recovery = regime in ["EARLY_RECOVERY_PIVOT", "CHOPPY_ROTATION"]
+                    if not ind["stage2_uptrend"] and not (is_recovery and ind["rs_alpha_63d"] > 0.03):
+                        continue
+                    if ind["rs_alpha_63d"] <= 0.0 or ind["rsi_14"] > 74.0:
+                        continue
+                    if ind["volume_ratio"] < 0.80 and ind["rs_alpha_63d"] < 0.15:
+                        continue
+                    turn_cr = avg_turnover_inr / 1e7
+                    vol_bonus = 0.12 if ind["volume_ratio"] >= 1.2 else (0.05 if ind["volume_ratio"] >= 1.0 else -0.05)
+                    rsi_bonus = 0.10 if (48.0 <= ind["rsi_14"] <= 68.0) else (-0.08 if ind["rsi_14"] > 72.0 else 0.0)
+                    liq_bonus = 0.08 if turn_cr >= 100.0 else (0.04 if turn_cr >= 50.0 else 0.0)
+                    sma20_dist = (ind["latest_close"] / max(ind["sma_20"], 1.0)) - 1.0
+                    fresh_bonus = 0.08 if (0.0 < sma20_dist <= 0.08) else 0.0
+                    ind["rank_score"] = round(0.50 * ind["rs_alpha_21d"] + 0.50 * ind["rs_alpha_63d"] + vol_bonus + rsi_bonus + liq_bonus + fresh_bonus, 4)
 
                 # Closed-Loop Guardrail Check with Regime-Adaptive Leeway
                 is_approved, veto_reason, rule_was_bent = learning_engine.check_candidate_against_guardrails(cand_sym, ind, regime)
@@ -792,13 +973,73 @@ def run_walkforward_simulation(
                 ind["rule_bent_reason"] = veto_reason if rule_was_bent else ""
                 candidates_scored.append((cand_sym, ind))
 
-            # Rank by RS Alpha descending
-            candidates_scored.sort(key=lambda x: x[1]["rs_alpha_63d"], reverse=True)
+            # Rank by Composite Institutional Score descending
+            candidates_scored.sort(key=lambda x: x[1].get("rank_score", x[1]["rs_alpha_63d"]), reverse=True)
 
-            # Evaluate top candidates
-            slots_available = max_positions - len(positions)
-            for cand_sym, ind in candidates_scored[:slots_available]:
-                cand_sec = SECTOR_MAP.get(cand_sym, "Industrials")
+        def _build_pit_state(c_sym: str, c_sec: str, c_ind: Dict[str, Any]) -> Dict[str, Any]:
+            pit_bm = {
+                "nifty_close": round(nifty_close, 2),
+                "nifty_sma50": round(nifty_sma50, 2),
+                "nifty_sma200": round(nifty_sma200, 2),
+                "nifty_trend_63d_pct": round(nifty_63d_trend * 100.0, 2),
+                "india_vix": round(current_vix, 2),
+                "regime": regime,
+            }
+            pit_ind = dict(c_ind)
+            pit_ind.setdefault("volume_ratio_20d", pit_ind.get("volume_ratio", 1.0))
+            st: Dict[str, Any] = {
+                "market_regime": regime,
+                "india_vix": round(current_vix, 2),
+                "benchmark_context": pit_bm,
+                "technicals": pit_ind,
+                "sector": c_sec,
+                "point_in_time_date": current_date_str,
+                "horizon_mode": effective_horizon,
+            }
+            if full_training_mode:
+                stock_news_str = fetch_point_in_time_stock_news(c_sym, current_date_str, lookback_days=10)
+                cat_note = c_ind.get("_catalyst_note")
+                if cat_note:
+                    stock_news_str = f"- [Catalyst Scout on {current_date_str}] {cat_note}\n" + stock_news_str
+                st["recent_news"] = stock_news_str
+                if verbose:
+                    console.print(Panel(stock_news_str, title=f"📰 Point-in-Time Stock News Checked for {c_sym} (<= {current_date_str})", border_style="blue"))
+                if c_ind.get("_fundamentals"):
+                    st["fundamentals"] = c_ind["_fundamentals"]
+            if c_ind.get("rule_bent"):
+                st["rule_bent_guidance"] = (
+                    f"NOTICE: {c_ind['rule_bent_reason']}. The committee is authorized to bend this learned rule: "
+                    f"allow tactical entry if conviction is supported by decoupled RS Alpha, but calibrate sizing to 5-6%."
+                )
+            return st
+
+        def _render_committee_panels(res: Dict[str, Any], dec: Dict[str, Any]):
+            if not show_full_debate:
+                return
+            display_analyst_reports(
+                res.get("technical_report") or "N/A",
+                res.get("fundamental_report") or "N/A",
+                res.get("news_macro_report") or "N/A",
+            )
+            display_debate_and_synthesis(
+                res.get("bull_arguments", []),
+                res.get("bear_arguments", []),
+                res.get("research_proposal") or "N/A",
+            )
+            display_risk_committee(
+                res.get("aggressive_risk_view") or "N/A",
+                res.get("neutral_risk_view") or "N/A",
+                res.get("conservative_risk_view") or "N/A",
+            )
+            display_final_decision(dec)
+
+        regime_max_positions = get_regime_max_positions(regime) if full_training_mode else max_positions
+        if len(positions) < regime_max_positions:
+            # Evaluate top candidates (ramp up to 3/day during initial deployment, 2/day thereafter)
+            slots_available = regime_max_positions - len(positions)
+            eval_limit = (min(slots_available, 3) if i < 3 else min(slots_available, 2)) if full_training_mode else slots_available
+            for cand_sym, ind in candidates_scored[:eval_limit]:
+                cand_sec = ind.get("_sector") or sector_lookup.get(cand_sym, "Industrials")
                 entry_price = ind["latest_close"]
                 atr = ind["atr_14"]
                 stop_loss = round(entry_price - (ATR_STOP_MULTIPLIER * atr), 2)
@@ -808,40 +1049,36 @@ def run_walkforward_simulation(
                 target_price = round(entry_price + (MIN_RISK_REWARD_RATIO * risk_per_share), 2)
 
                 should_buy = True
-                alloc_pct = 0.06
+                if regime == "ACTIVE_LIQUIDATION_BEAR":
+                    alloc_pct = 0.06
+                elif regime in ["CHOPPY_ROTATION", "CHOPPY_RANGE"]:
+                    alloc_pct = 0.10
+                else:
+                    alloc_pct = min(MAX_SINGLE_STOCK_PCT, round(0.90 / max(regime_max_positions, 1), 4))
                 pm_rationale = "Point-in-time momentum entry"
                 comm_res = {}
+                decision = {}
 
                 if verbose and ind.get("rule_bent"):
                     console.print(f"  [{current_date_str}] [bold yellow]⚡ BENDING LEARNED SCAR for {cand_sym}:[/] {ind['rule_bent_reason']}")
 
                 if use_committee:
                     try:
-                        pit_state = {
-                            "market_regime": regime,
-                            "india_vix": round(current_vix, 2),
-                            "benchmark_metrics": {
-                                "nifty_close": round(nifty_close, 2),
-                                "nifty_sma50": round(nifty_sma50, 2),
-                                "nifty_sma200": round(nifty_sma200, 2),
-                                "nifty_rs_trend": round(nifty_63d_trend, 4),
-                            },
-                            "technicals": ind,
-                            "point_in_time_date": current_date_str,
-                        }
-                        if ind.get("rule_bent"):
-                            pit_state["rule_bent_guidance"] = (
-                                f"NOTICE: {ind['rule_bent_reason']}. The committee is authorized to bend this learned rule: "
-                                f"allow tactical entry if conviction is supported by decoupled RS Alpha, but calibrate sizing to 5-6%."
-                            )
+                        pit_state = _build_pit_state(cand_sym, cand_sec, ind)
                         comm_res = run_investment_committee(
                             ticker=cand_sym,
                             sector=cand_sec,
                             point_in_time_state=pit_state
                         )
+                        debates_held_today += 1
                         decision = comm_res.get("trade_decision") or {}
+                        _render_committee_panels(comm_res, decision)
                         should_buy = (decision.get("action") == "BUY")
-                        alloc_pct = float(decision.get("allocation_pct") or 0.06)
+                        alloc_pct = float(decision.get("allocation_pct") or (0.10 if regime != "ACTIVE_LIQUIDATION_BEAR" else 0.06))
+                        # Anti-micro-sizing floor: minimum 8% in recovery/bull, 5% in bear
+                        min_floor = 0.08 if regime != "ACTIVE_LIQUIDATION_BEAR" else 0.05
+                        if should_buy and alloc_pct < min_floor:
+                            alloc_pct = min_floor
                         if decision.get("stop_loss_price"):
                             stop_loss = float(decision["stop_loss_price"])
                         if decision.get("target_price"):
@@ -852,6 +1089,22 @@ def run_walkforward_simulation(
                         should_buy = True
 
                 if not should_buy:
+                    if persist_to_db and use_committee and comm_res:
+                        save_thesis_snapshot(
+                            ticker=cand_sym,
+                            sector=cand_sec,
+                            entry_price=entry_price,
+                            stop_loss=stop_loss,
+                            target_price=target_price,
+                            indicators=ind,
+                            technical_report=comm_res.get("technical_report") or "N/A",
+                            fundamental_report=comm_res.get("fundamental_report") or "N/A",
+                            news_macro_report=comm_res.get("news_macro_report") or "N/A",
+                            debate_summary=comm_res.get("research_proposal") or "Committee HOLD",
+                            risk_summary=comm_res.get("conservative_risk_view") or "Committee HOLD",
+                            pm_rationale=pm_rationale,
+                            status="VETOED",
+                        )
                     continue
 
                 # Size via allocation percentage
@@ -929,31 +1182,73 @@ def run_walkforward_simulation(
                         console.print(f"[{current_date_str}] [bold green]⚡ BOUGHT:[/] {cand_sym} {qty} shs @ ₹{entry_price:,.2f} "
                                       f"(Size: {alloc_pct*100:.1f}%, Stop: ₹{stop_loss:,.2f}, Target: ₹{target_price:,.2f})")
 
-                if len(positions) >= max_positions:
+                if len(positions) >= regime_max_positions:
                     break
-        else:
-            # Daily Strategic Forward-Planning Scout (Watchlist Preparation)
+
+        # Daily Strategic Forward-Planning Watchlist Debate / Scout when no committee ran today
+        if debates_held_today == 0 and (full_training_mode or len(positions) >= regime_max_positions):
             scout_list = []
-            for cand_sym in tickers:
-                if cand_sym in positions:
-                    continue
-                stock_hist = data_by_ticker.get(cand_sym)
-                if stock_hist is None:
-                    continue
-                stock_pit = stock_hist.loc[:current_dt]
-                if len(stock_pit) < 63:
-                    continue
-                ind = compute_point_in_time_indicators(stock_pit, nifty_pit["Close"])
-                scout_list.append((cand_sym, ind))
-            scout_list.sort(key=lambda x: x[1]["rs_alpha_63d"], reverse=True)
-            if scout_list and verbose:
+            if docket_for_scout:
+                for d_item in docket_for_scout:
+                    s_ind = dict(d_item["indicators"])
+                    s_ind["_sector"] = d_item.get("sector") or sector_lookup.get(d_item["ticker"], "Industrials")
+                    s_ind["_fundamentals"] = d_item.get("fundamentals")
+                    s_ind["_catalyst_note"] = d_item.get("catalyst_note", "")
+                    scout_list.append((d_item["ticker"], s_ind))
+            else:
+                for cand_sym in tickers:
+                    if cand_sym in positions:
+                        continue
+                    stock_hist = data_by_ticker.get(cand_sym)
+                    if stock_hist is None:
+                        continue
+                    stock_pit = stock_hist.loc[:current_dt]
+                    if len(stock_pit) < 63:
+                        continue
+                    ind = compute_point_in_time_indicators(stock_pit, nifty_pit["Close"])
+                    scout_list.append((cand_sym, ind))
+                scout_list.sort(key=lambda x: x[1]["rs_alpha_63d"], reverse=True)
+
+            if scout_list:
                 top_w_sym, top_w_ind = scout_list[0]
-                stage2_badge = "[green]STAGE-2[/green]" if top_w_ind["stage2_uptrend"] else "[yellow]BASE FORMING[/yellow]"
-                console.print(
-                    f"  [{current_date_str}] [dim]🔭 Daily Forward-Planning Scout:[/] "
-                    f"[bold yellow]{top_w_sym}[/] ({stage2_badge} | CMP: ₹{top_w_ind['latest_close']:,.2f} | "
-                    f"63d RS Alpha: {top_w_ind['rs_alpha_63d']*100:+.1f}% | RSI: {top_w_ind['rsi_14']:.1f})"
-                )
+                if full_training_mode and use_committee:
+                    top_w_sec = top_w_ind.get("_sector") or sector_lookup.get(top_w_sym, "Industrials")
+                    if verbose:
+                        console.print(f"\n[bold cyan]🔭 Daily Forward-Planning Watchlist Debate ({current_date_str}):[/] Evaluating top Nifty 500 leader [bold yellow]{top_w_sym}[/] for pipeline & rotation planning...")
+                    try:
+                        pit_state = _build_pit_state(top_w_sym, top_w_sec, top_w_ind)
+                        comm_res = run_investment_committee(
+                            ticker=top_w_sym,
+                            sector=top_w_sec,
+                            point_in_time_state=pit_state,
+                        )
+                        dec = comm_res.get("trade_decision") or {}
+                        _render_committee_panels(comm_res, dec)
+                        if persist_to_db:
+                            save_thesis_snapshot(
+                                ticker=top_w_sym,
+                                sector=top_w_sec,
+                                entry_price=top_w_ind["latest_close"],
+                                stop_loss=float(dec.get("stop_loss_price") or round(top_w_ind["latest_close"] * 0.94, 2)),
+                                target_price=float(dec.get("target_price") or round(top_w_ind["latest_close"] * 1.15, 2)),
+                                indicators=top_w_ind,
+                                technical_report=comm_res.get("technical_report") or "N/A",
+                                fundamental_report=comm_res.get("fundamental_report") or "N/A",
+                                news_macro_report=comm_res.get("news_macro_report") or "N/A",
+                                debate_summary=comm_res.get("research_proposal") or "Forward-planning scout",
+                                risk_summary=comm_res.get("conservative_risk_view") or "Watchlist audit",
+                                pm_rationale=dec.get("rationale") or "Forward-planning evaluation",
+                                status="SCOUT_PLANNING",
+                            )
+                    except Exception as e:
+                        logger.warning(f"Forward-planning committee failed for {top_w_sym}: {e}")
+                elif verbose:
+                    stage2_badge = "[green]STAGE-2[/green]" if top_w_ind["stage2_uptrend"] else "[yellow]BASE FORMING[/yellow]"
+                    console.print(
+                        f"  [{current_date_str}] [dim]🔭 Daily Forward-Planning Scout:[/] "
+                        f"[bold yellow]{top_w_sym}[/] ({stage2_badge} | CMP: ₹{top_w_ind['latest_close']:,.2f} | "
+                        f"63d RS Alpha: {top_w_ind['rs_alpha_63d']*100:+.1f}% | RSI: {top_w_ind['rsi_14']:.1f})"
+                    )
 
         # -------------------------------------------------------------
         # 4. MARK-TO-MARKET DAILY NAV ON DATE T
@@ -974,7 +1269,7 @@ def run_walkforward_simulation(
             console.print(
                 f"  [{current_date_str}] NAV: [bold]₹{current_nav:,.2f}[/] | "
                 f"Liquid Fund: ₹{liquid_bal:,.2f} (+₹{cum_interest:,.0f} yield) | "
-                f"Holdings: {len(positions)}/3 ({', '.join(positions.keys()) if positions else 'None'}) | "
+                f"Holdings: {len(positions)}/{max_positions} ({', '.join(positions.keys()) if positions else 'None'}) | "
                 f"Nifty: ₹{nifty_close:,.2f} ({regime})"
             )
 

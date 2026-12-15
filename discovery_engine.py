@@ -25,6 +25,8 @@ from data_tools import (
     normalize_ticker,
     compute_wilder_rsi,
     fetch_fundamental_metrics,
+    fetch_point_in_time_market_news,
+    get_yf_session,
 )
 
 logger = logging.getLogger("wealth_agent_office.discovery")
@@ -65,30 +67,31 @@ def load_nifty500_tickers(sample_limit: Optional[int] = None) -> List[Dict[str, 
         return [{"symbol": s, "ticker": f"{s}.NS", "industry": ind} for s, ind in default_syms]
 
 
-def run_quant_screener(universe_limit: Optional[int] = None) -> List[Dict[str, Any]]:
-    """Deterministic Nifty 500 Quantitative Funnel (0 LLM calls).
+def run_quant_screener(
+    universe_limit: Optional[int] = None,
+    horizon_mode: str = "SWING_5D",
+    max_share_price_inr: Optional[float] = None,
+) -> List[Dict[str, Any]]:
+    """Deterministic Quantitative Funnel (0 LLM calls), calibrated by horizon_mode.
 
-    Filters by:
-    1. Liquidity: 20-day avg daily turnover >= ₹10 Crores (10,00,00,000 INR)
-    2. Minervini Stage-2 Uptrend: Close > SMA50 > SMA150 > SMA200 and Close >= 0.75 * 52W_High
-    3. Relative Strength: RS_Alpha_63d > 0.0 vs Nifty 50
-    4. Quality Fundamentals:
-       - Non-Financials: ROE >= 0.15, Debt/Equity <= 100.0 (1.0x), Revenue Growth > 0.05, OCF > 0
-       - Financials: ROE >= 0.14, positive Earnings Growth
-
-    Returns Top 3 candidates ranked by RS_Alpha_63d descending.
+    Modes:
+    - "INTRADAY_O2C": Regime-Switch (Bull thrust -> Vol>=1.3x + >50SMA + RS21>0 + RSI<=70; Chop -> >200SMA + lowest RSI(2)<25)
+    - "SWING_5D": Near 52W High (>=0.90) + >20SMA + RS21>0 + RSI<=72 (avoids late-cycle mega-cap Stage-2 tops)
+    - "POSITIONAL_60D": Classic Minervini Stage-2 for Nifty 500 mid-caps blending 21d & 63d RS Alpha
     """
-    logger.info("Running Stage -1: Deterministic Nifty 500 Quant Screener...")
+    logger.info(f"Running Stage -1: Deterministic Quant Screener (mode={horizon_mode})...")
     universe = load_nifty500_tickers(sample_limit=universe_limit)
     ticker_map = {item["ticker"]: item for item in universe}
     symbols_to_download = list(ticker_map.keys()) + [BENCHMARK_TICKER]
 
     try:
+        sess = get_yf_session()
         data = yf.download(
             symbols_to_download,
             period="1y",
             interval="1d",
             group_by="ticker",
+            session=sess,
             threads=True,
             progress=False
         )
@@ -96,13 +99,19 @@ def run_quant_screener(universe_limit: Optional[int] = None) -> List[Dict[str, A
         logger.error(f"yfinance bulk download failed: {e}")
         return []
 
-    # Extract Nifty 50 benchmark close series
+    from backtest_simulation import compute_point_in_time_indicators
+
+    # Extract Nifty 50 benchmark close series & regime context
     try:
         nifty_series = data[BENCHMARK_TICKER]["Close"].dropna()
-        nifty_ret_63 = (float(nifty_series.iloc[-1]) / float(nifty_series.iloc[-63])) - 1.0 if len(nifty_series) >= 63 else 0.0
+        nc = float(nifty_series.iloc[-1])
+        n50 = float(nifty_series.rolling(50).mean().iloc[-1]) if len(nifty_series) >= 50 else nc
+        nifty_ret_63 = (nc / float(nifty_series.iloc[-63])) - 1.0 if len(nifty_series) >= 63 else 0.0
     except Exception:
-        nifty_ret_63 = 0.0
+        nifty_series = pd.Series(dtype=float)
+        nc, n50, nifty_ret_63 = 0.0, 0.0, 0.0
 
+    is_strong_bull = (nc > n50) and (nifty_ret_63 > 0.04)
     candidates = []
 
     for item in universe:
@@ -120,37 +129,48 @@ def run_quant_screener(universe_limit: Optional[int] = None) -> List[Dict[str, A
                 continue
 
             latest_close = float(close.iloc[-1])
-            latest_volume = float(volume.iloc[-1])
+            if max_share_price_inr and latest_close > max_share_price_inr:
+                continue
 
             # 1. Liquidity Filter: 20-day average turnover >= ₹10 Crores (1e8 INR)
-            vol_20 = volume.tail(20)
-            close_20 = close.tail(20)
-            avg_daily_turnover_inr = float((vol_20 * close_20).mean())
+            avg_daily_turnover_inr = float((volume.tail(20) * close.tail(20)).mean())
             if avg_daily_turnover_inr < 1e8:  # 10 Crores
                 continue
 
-            # 2. Minervini Stage-2 Uptrend Filter
-            sma_50 = float(close.rolling(50).mean().iloc[-1])
-            sma_150 = float(close.rolling(150).mean().iloc[-1]) if len(close) >= 150 else sma_50
-            sma_200 = float(close.rolling(200).mean().iloc[-1]) if len(close) >= 200 else sma_150
-            high_52w = float(df["High"].max())
+            ind = compute_point_in_time_indicators(df, nifty_series)
+            turn_cr = avg_daily_turnover_inr / 1e7
 
-            if not (latest_close > sma_50 > sma_150 > sma_200 and latest_close >= (0.75 * high_52w)):
-                continue
-
-            # 3. Relative Strength Filter: RS_Alpha_63d > 0.0
-            stock_ret_63 = (latest_close / float(close.iloc[-63])) - 1.0
-            rs_alpha_63d = stock_ret_63 - nifty_ret_63
-            if rs_alpha_63d <= 0.0:
-                continue
+            if horizon_mode == "INTRADAY_O2C":
+                if is_strong_bull:
+                    if not (latest_close > ind["sma_50"] and ind["volume_ratio"] >= 1.3 and ind["rs_alpha_21d"] > 0.0 and ind["rsi_14"] <= 70.0 and ind["return_5d"] <= 0.10):
+                        continue
+                    rank_score = round(ind["rs_alpha_21d"] + (0.12 if ind["volume_ratio"] >= 1.5 else 0.05), 4)
+                else:
+                    if not (latest_close > ind["sma_200"] and ind["rsi_2"] < 25.0):
+                        continue
+                    rank_score = round((25.0 - ind["rsi_2"]) / 25.0 + max(ind["rs_alpha_63d"], -0.10), 4)
+            elif horizon_mode == "SWING_5D":
+                if not (ind["dist_52w_high"] >= 0.90 and latest_close > ind["sma_20"] and ind["rs_alpha_21d"] > 0.0 and ind["rsi_14"] <= 72.0):
+                    continue
+                vol_bonus = 0.08 if ind["volume_ratio"] >= 1.2 else 0.0
+                rank_score = round(0.60 * ind["rs_alpha_21d"] + 0.40 * (ind["dist_52w_high"] - 0.85) + vol_bonus, 4)
+            else:
+                if not (ind["stage2_uptrend"] and ind["rs_alpha_63d"] > 0.0 and ind["rsi_14"] <= 74.0):
+                    continue
+                rank_score = round(0.50 * ind["rs_alpha_21d"] + 0.50 * ind["rs_alpha_63d"] + (0.08 if ind["volume_ratio"] >= 1.2 else 0.0), 4)
 
             candidates.append({
                 "ticker": sym,
                 "symbol": item["symbol"],
                 "industry": item.get("industry", "General"),
                 "latest_close": round(latest_close, 2),
-                "rs_alpha_63d": round(rs_alpha_63d, 4),
-                "avg_turnover_cr": round(avg_daily_turnover_inr / 1e7, 2),
+                "rs_alpha_63d": ind["rs_alpha_63d"],
+                "rs_alpha_21d": ind["rs_alpha_21d"],
+                "rsi_2": ind["rsi_2"],
+                "rsi_14": ind["rsi_14"],
+                "dist_52w_high": ind["dist_52w_high"],
+                "rank_score": rank_score,
+                "avg_turnover_cr": round(turn_cr, 2),
                 "source": "QUANT_SCREENER"
             })
 
@@ -158,8 +178,8 @@ def run_quant_screener(universe_limit: Optional[int] = None) -> List[Dict[str, A
             logger.debug(f"Screener check skipped for {sym}: {e}")
             continue
 
-    # Rank technical leaders by RS_Alpha_63d descending first
-    candidates.sort(key=lambda x: x["rs_alpha_63d"], reverse=True)
+    # Rank technical leaders by composite horizon rank_score descending
+    candidates.sort(key=lambda x: x["rank_score"], reverse=True)
     top_technical_leaders = candidates[:12]
 
     # Only run fundamental audits on the top 12 technical leaders until 3 pass quality checks
@@ -258,7 +278,7 @@ If none qualify, return []."""
             ticker = normalize_ticker(raw_sym)
             # Validate ticker with fast_info
             try:
-                tk = yf.Ticker(ticker)
+                tk = yf.Ticker(ticker, session=get_yf_session())
                 fi = tk.fast_info
                 last_price = getattr(fi, "last_price", None)
                 if last_price and last_price > 0:
@@ -306,4 +326,207 @@ def get_daily_docket(universe_limit: Optional[int] = None) -> List[Dict[str, Any
 
     logger.info(f"Final Daily Committee Docket ({len(docket)} tickers): {[d['ticker'] for d in docket]}")
     return docket
+
+
+def run_point_in_time_docket(
+    as_of_date: str,
+    current_dt: pd.Timestamp,
+    data_by_ticker: Dict[str, pd.DataFrame],
+    nifty_pit: pd.DataFrame,
+    universe_items: List[Dict[str, str]],
+    active_positions: set,
+    regime: str,
+    use_llm_catalyst: bool = True,
+    max_docket_size: int = 5,
+    horizon_mode: str = "SWING_5D",
+    nifty_trend_63d: float = 0.0,
+    max_share_price_inr: Optional[float] = None,
+) -> Dict[str, Any]:
+    """Full Stage -1 Point-in-Time Stock Picking + News Catalyst Scout strictly up to date T.
+
+    1. Quantitative Funnel calibrated by horizon_mode:
+       - "INTRADAY_O2C": Regime-Switch (Bull thrust -> Vol>=1.3x + >50SMA + RS21>0 + RSI<=70; Chop -> >200SMA + lowest RSI(2)<25)
+       - "SWING_5D": Near 52W High (>=0.90) + >20SMA + RS21>0 + RSI<=72
+       - "POSITIONAL_60D": Classic Stage-2 uptrend (blends 21d & 63d RS Alpha)
+    2. Point-in-Time Market News & Catalyst Scout strictly <= as_of_date.
+    """
+    from backtest_simulation import compute_point_in_time_indicators
+
+    nifty_close_series = nifty_pit["Close"].dropna()
+    n_close = float(nifty_close_series.iloc[-1]) if not nifty_close_series.empty else 0.0
+    n_sma50 = float(nifty_close_series.rolling(50).mean().iloc[-1]) if len(nifty_close_series) >= 50 else n_close
+    is_strong_bull = (n_close > n_sma50) and (nifty_trend_63d > 0.04)
+    is_recovery = regime in ["EARLY_RECOVERY_PIVOT", "CHOPPY_ROTATION"]
+
+    tech_candidates = []
+    for item in universe_items:
+        sym = item["ticker"]
+        if sym in active_positions:
+            continue
+        hist_df = data_by_ticker.get(sym)
+        if hist_df is None:
+            continue
+        pit_df = hist_df.loc[:current_dt]
+        if len(pit_df) < 63:
+            continue
+
+        try:
+            close = pit_df["Close"].dropna()
+            volume = pit_df["Volume"].dropna()
+            if len(close) < 63 or len(volume) < 20:
+                continue
+
+            avg_turnover_inr = float((volume.tail(20) * close.tail(20)).mean())
+            if avg_turnover_inr < 1e8:  # Rs 10 Crores minimum daily liquidity
+                continue
+
+            ind = compute_point_in_time_indicators(pit_df, nifty_close_series)
+            if max_share_price_inr and ind["latest_close"] > max_share_price_inr:
+                continue
+
+            vol_ratio = ind["volume_ratio"]
+            rsi_val = ind["rsi_14"]
+            turn_cr = avg_turnover_inr / 1e7
+
+            if horizon_mode == "INTRADAY_O2C":
+                if is_strong_bull:
+                    if not (ind["latest_close"] > ind["sma_50"] and vol_ratio >= 1.3 and ind["rs_alpha_21d"] > 0.0 and rsi_val <= 70.0 and ind["return_5d"] <= 0.10):
+                        continue
+                    rank_score = round(ind["rs_alpha_21d"] + (0.12 if vol_ratio >= 1.5 else 0.05), 4)
+                else:
+                    if not (ind["latest_close"] > ind["sma_200"] and ind["rsi_2"] < 25.0):
+                        continue
+                    rank_score = round((25.0 - ind["rsi_2"]) / 25.0 + max(ind["rs_alpha_63d"], -0.10), 4)
+            elif horizon_mode == "SWING_5D":
+                if not (ind["dist_52w_high"] >= 0.90 and ind["latest_close"] > ind["sma_20"] and ind["rs_alpha_21d"] > 0.0 and rsi_val <= 72.0):
+                    continue
+                vol_bonus = 0.08 if vol_ratio >= 1.2 else 0.0
+                rank_score = round(0.60 * ind["rs_alpha_21d"] + 0.40 * (ind["dist_52w_high"] - 0.85) + vol_bonus, 4)
+            else:
+                stage2_ok = ind["stage2_uptrend"]
+                recovery_ok = is_recovery and (ind["rs_alpha_63d"] > 0.03) and (ind["latest_close"] > ind["sma_50"])
+                if not stage2_ok and not recovery_ok:
+                    continue
+                if ind["rs_alpha_63d"] <= 0.0:
+                    continue
+                if vol_ratio < 0.80 and ind["rs_alpha_63d"] < 0.15:
+                    continue
+                if rsi_val > 74.0:
+                    continue
+                vol_bonus = 0.12 if vol_ratio >= 1.2 else (0.05 if vol_ratio >= 1.0 else -0.05)
+                rsi_bonus = 0.10 if (48.0 <= rsi_val <= 68.0) else (-0.08 if rsi_val > 72.0 else 0.0)
+                liq_bonus = 0.08 if turn_cr >= 100.0 else (0.04 if turn_cr >= 50.0 else 0.0)
+                sma20_dist = (ind["latest_close"] / max(ind["sma_20"], 1.0)) - 1.0
+                fresh_bonus = 0.08 if (0.0 < sma20_dist <= 0.08) else 0.0
+                rank_score = round(0.50 * ind["rs_alpha_21d"] + 0.50 * ind["rs_alpha_63d"] + vol_bonus + rsi_bonus + liq_bonus + fresh_bonus, 4)
+
+            tech_candidates.append({
+                "ticker": sym,
+                "symbol": item.get("symbol", sym.replace(".NS", "")),
+                "sector": item.get("industry", "General"),
+                "indicators": ind,
+                "latest_close": ind["latest_close"],
+                "rs_alpha_63d": ind["rs_alpha_63d"],
+                "rank_score": rank_score,
+                "avg_turnover_cr": round(turn_cr, 2),
+                "source": "QUANT_SCREENER",
+                "catalyst_note": "",
+            })
+        except Exception:
+            continue
+
+    tech_candidates.sort(key=lambda x: x["rank_score"], reverse=True)
+
+    # Fundamental Quality Audit on top 18 technical leaders until 5 pass
+    quant_picks = []
+    for cand in tech_candidates[:18]:
+        sym = cand["ticker"]
+        try:
+            fund = fetch_fundamental_metrics(sym)
+            sec = fund.get("sector", cand["sector"])
+            is_fin = any(k in (sec or "").lower() for k in ["bank", "financial", "nbfc", "insurance"])
+            if is_fin:
+                if fund.get("roe", 0.0) < 0.12 or fund.get("earnings_growth", 0.0) < -0.05:
+                    continue
+            else:
+                if fund.get("roe", 0.0) < 0.12 or fund.get("debt_to_equity", 0.0) > 150.0 or fund.get("operating_cash_flow", 0.0) <= 0:
+                    continue
+            cand["sector"] = sec
+            cand["fundamentals"] = fund
+            quant_picks.append(cand)
+            if len(quant_picks) >= 5:
+                break
+        except Exception:
+            # Keep candidate if fundamental network check times out; committee will audit
+            quant_picks.append(cand)
+            if len(quant_picks) >= 5:
+                break
+
+    # Point-in-Time Market News & Catalyst Scout
+    market_headlines = fetch_point_in_time_market_news(as_of_date, lookback_days=3) if use_llm_catalyst else []
+    catalyst_picks = []
+    if use_llm_catalyst and market_headlines:
+        combined = "\n".join(market_headlines[:18])
+        prompt = f"""You are the Indian Financial Catalyst Scout for a Wealth Management Investment Office on {as_of_date}.
+Analyze these dated Indian market headlines (strictly up to {as_of_date}):
+\"\"\"
+{combined}
+\"\"\"
+
+Identify up to 2 NSE-listed Indian companies mentioned with CONCRETE positive catalysts (order wins, earnings beat, capex/PLI approval, rating upgrade, or strong institutional momentum).
+Respond ONLY in valid raw JSON array (no markdown fences):
+[
+  {{"symbol": "NSE_SYMBOL_WITHOUT_SUFFIX", "catalyst": "Brief 1-sentence catalyst summary"}}
+]
+If none qualify, return []."""
+        try:
+            llm = get_quick_think_llm(temperature=0.1)
+            response = paced_llm_invoke(llm, prompt)
+            txt = extract_text_content(response).strip()
+            if txt.startswith("```"):
+                lines = txt.splitlines()
+                txt = "\n".join(lines[1:-1] if lines[-1].strip() == "```" else lines[1:])
+            parsed = json.loads(txt)
+            for item in (parsed or [])[:2]:
+                raw_sym = str(item.get("symbol", "")).strip().upper()
+                if not raw_sym:
+                    continue
+                t_norm = normalize_ticker(raw_sym)
+                if t_norm in active_positions or t_norm not in data_by_ticker:
+                    continue
+                pit_df = data_by_ticker[t_norm].loc[:current_dt]
+                if len(pit_df) < 63:
+                    continue
+                ind = compute_point_in_time_indicators(pit_df, nifty_close_series)
+                fund = fetch_fundamental_metrics(t_norm)
+                catalyst_picks.append({
+                    "ticker": t_norm,
+                    "symbol": raw_sym,
+                    "sector": fund.get("sector", "Industrials"),
+                    "indicators": ind,
+                    "fundamentals": fund,
+                    "latest_close": ind["latest_close"],
+                    "rs_alpha_63d": ind["rs_alpha_63d"],
+                    "avg_turnover_cr": round(float((pit_df["Volume"].tail(20) * pit_df["Close"].tail(20)).mean()) / 1e7, 2),
+                    "source": "CATALYST_SCOUT",
+                    "catalyst_note": item.get("catalyst", ""),
+                })
+        except Exception as e:
+            logger.debug(f"PIT Catalyst scout skipped/failed on {as_of_date}: {e}")
+
+    # Combine into final Docket (max_docket_size)
+    docket = []
+    seen = set()
+    for p in quant_picks + catalyst_picks:
+        if p["ticker"] not in seen and len(docket) < max_docket_size:
+            docket.append(p)
+            seen.add(p["ticker"])
+
+    return {
+        "docket": docket,
+        "quant_count": len(tech_candidates),
+        "quant_picks": quant_picks,
+        "catalyst_picks": catalyst_picks,
+        "market_headlines": market_headlines,
+    }
 
