@@ -70,12 +70,19 @@ logger = logging.getLogger("wealth_agent_office.daemon")
 _today_docket = []
 
 
-def job_daily_discovery():
-    """Runs at 08:30 AM IST before market open."""
+def job_daily_discovery(horizon_mode: str = "SWING_5D"):
+    """Runs before/at market open to build the horizon-calibrated daily docket."""
     global _today_docket
-    logger.info("=== [08:30 AM IST] Executing Stage -1 Discovery Engine ===")
+    logger.info(f"=== [09:00 AM IST] Executing Stage -1 Discovery Engine (mode={horizon_mode}) ===")
     try:
-        _today_docket = get_daily_docket()
+        acc = get_portfolio_account()
+        holdings = get_all_positions()
+        liquid_bal = float(acc.get("liquid_fund_balance", 0.0) or 0.0)
+        total_nav = float(acc.get("cash", 0.0) or 0.0) + liquid_bal + sum(
+            int(p["qty"]) * float(p["avg_price"]) for p in holdings
+        )
+        max_price_cap = round(total_nav * 0.22, 2) if 0 < total_nav <= 50000.0 else None
+        _today_docket = get_daily_docket(horizon_mode=horizon_mode, max_share_price_inr=max_price_cap)
         logger.info(f"Today's docket prepared with {len(_today_docket)} tickers: {[d['ticker'] for d in _today_docket]}")
         from data_tools import get_market_regime
         from notifier import notify_morning_docket
@@ -85,17 +92,21 @@ def job_daily_discovery():
         logger.error(f"Daily discovery job failed: {e}")
 
 
-def job_daily_committee():
-    """Runs at 09:30 AM IST (15 mins after NSE market open)."""
+def job_daily_committee(horizon_mode: str = "SWING_5D"):
+    """Runs LangGraph Multi-Agent Committee Review & executes qualified orders."""
     global _today_docket
-    logger.info("=== [09:30 AM IST] Executing LangGraph Committee Review ===")
+    logger.info(f"=== Executing LangGraph Committee Review (mode={horizon_mode}) ===")
     try:
         # 1. Review existing holdings for potential sell/trim signals
         holdings = get_all_positions()
         for pos in holdings:
             t = pos["ticker"]
             logger.info(f"Committee reviewing active holding: {t}")
-            result = run_investment_committee(ticker=t, sector=pos.get("sector"))
+            result = run_investment_committee(
+                ticker=t,
+                sector=pos.get("sector"),
+                point_in_time_state={"horizon_mode": horizon_mode},
+            )
             decision_data = result.get("trade_decision")
             if decision_data and decision_data.get("action") == "SELL":
                 price = result["technicals"].get("latest_close", pos["avg_price"])
@@ -104,12 +115,16 @@ def job_daily_committee():
 
         # 2. Evaluate today's discovered docket
         if not _today_docket:
-            _today_docket = get_daily_docket()
+            job_daily_discovery(horizon_mode=horizon_mode)
 
         for item in _today_docket:
             t = item["ticker"]
             logger.info(f"Committee evaluating docket pick: {t}")
-            result = run_investment_committee(ticker=t, sector=item.get("sector"))
+            result = run_investment_committee(
+                ticker=t,
+                sector=item.get("sector"),
+                point_in_time_state={"horizon_mode": horizon_mode},
+            )
             decision_data = result.get("trade_decision")
             if decision_data:
                 decision = TradeDecision(**decision_data)
@@ -173,15 +188,16 @@ def job_daily_close():
 
 
 def handle_morning_run():
-    """Runs 08:30 discovery + 09:30 committee review in sequence (for cloud serverless triggers)."""
+    """Runs 09:00 AM IST discovery + committee review in sequence (cloud serverless trigger)."""
     init_db()
-    job_daily_discovery()
-    job_daily_committee()
+    job_daily_discovery(horizon_mode="SWING_5D")
+    job_daily_committee(horizon_mode="SWING_5D")
 
 
 def handle_close_run():
-    """Runs 03:15 trailing stop audit + 03:45 close settlement in sequence (for cloud serverless triggers)."""
+    """Runs 03:00 PM IST stop/target exits + trailing stop audit + EOD NAV settlement (cloud trigger)."""
     init_db()
+    job_intraday_guard()
     job_trailing_stops_check()
     job_daily_close()
 

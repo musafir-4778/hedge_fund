@@ -4,8 +4,8 @@ on:
   schedule:
     # 03:30 UTC = 09:00 AM IST (Monday to Friday) - Morning Discovery & Committee
     - cron: '30 3 * * 1-5'
-    # 09:45 UTC = 03:15 PM IST (Monday to Friday) - Pre-Close Trailing Stop & EOD Close
-    - cron: '45 9 * * 1-5'
+    # 09:30 UTC = 03:00 PM IST (Monday to Friday) - Pre-Close Stops, Trailing Stops & EOD Close
+    - cron: '30 9 * * 1-5'
   workflow_dispatch:
     inputs:
       job_type:
@@ -61,13 +61,14 @@ jobs:
               python daemon.py --check-stops
             fi
           else
-            # Determine whether morning or afternoon based on current UTC hour
+            # Determine whether morning (09:00 IST = 03:30 UTC) or afternoon (15:00 IST = 09:30 UTC)
+            # Cutoff at 09:00 UTC (14:30 IST) handles free-tier GitHub Actions cron queue delays
             UTC_HOUR=$(date -u +%H)
-            if [ "$UTC_HOUR" -lt 6 ]; then
+            if [ "$UTC_HOUR" -lt 9 ]; then
               echo "=== Executing Morning Market Cycle (09:00 AM IST) ==="
               python daemon.py --morning-run
             else
-              echo "=== Executing Market Close Cycle (03:15 PM IST) ==="
+              echo "=== Executing Market Close Cycle (03:00 PM IST) ==="
               python daemon.py --close-run
             fi
           fi
@@ -76,12 +77,13 @@ jobs:
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action [Wealth Agent]"
-          sqlite3 paper_portfolio_india.db "PRAGMA wal_checkpoint(TRUNCATE);" || true
+          python -c "import sqlite3; c=sqlite3.connect('paper_portfolio_india.db'); c.execute('PRAGMA wal_checkpoint(TRUNCATE);'); c.close()" || true
           git add -f paper_portfolio_india.db || true
           if git diff --staged --quiet; then
             echo "No database changes to commit."
           else
             git commit -m "Auto-sync portfolio state & episodic memory [skip ci]"
+            git pull --rebase origin main || true
             git push
           fi
 

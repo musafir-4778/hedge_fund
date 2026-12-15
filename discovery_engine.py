@@ -302,13 +302,21 @@ If none qualify, return []."""
         return []
 
 
-def get_daily_docket(universe_limit: Optional[int] = None) -> List[Dict[str, Any]]:
+def get_daily_docket(
+    universe_limit: Optional[int] = None,
+    horizon_mode: str = "SWING_5D",
+    max_share_price_inr: Optional[float] = None,
+) -> List[Dict[str, Any]]:
     """Builds the final Committee Docket (Max 5 tickers) for the trading day.
 
     Combines Top 3 Quant Screener picks + Top 2 Catalyst Scout picks,
-    ensuring no duplicate tickers.
+    ensuring no duplicate tickers and respecting optional share-price granularity caps.
     """
-    quant_picks = run_quant_screener(universe_limit=universe_limit)
+    quant_picks = run_quant_screener(
+        universe_limit=universe_limit,
+        horizon_mode=horizon_mode,
+        max_share_price_inr=max_share_price_inr,
+    )
     scout_picks = run_catalyst_scout()
 
     docket = []
@@ -320,6 +328,8 @@ def get_daily_docket(universe_limit: Optional[int] = None) -> List[Dict[str, Any
             seen_tickers.add(p["ticker"])
 
     for p in scout_picks:
+        if max_share_price_inr and float(p.get("latest_close", 0.0) or 0.0) > max_share_price_inr:
+            continue
         if p["ticker"] not in seen_tickers and len(docket) < MAX_DAILY_DOCKET_SIZE:
             docket.append(p)
             seen_tickers.add(p["ticker"])
