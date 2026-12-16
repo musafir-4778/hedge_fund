@@ -2,18 +2,17 @@ name: Autonomous Indian Wealth Management Runner
 
 on:
   schedule:
-    # 03:30 UTC = 09:00 AM IST (Monday to Friday) - Morning Discovery & Committee
-    - cron: '30 3 * * 1-5'
-    # 09:30 UTC = 03:00 PM IST (Monday to Friday) - Pre-Close Stops, Trailing Stops & EOD Close
-    - cron: '30 9 * * 1-5'
+    # Every hour from 09:00 AM IST (03:30 UTC) to 03:00 PM IST (09:30 UTC), Monday to Friday
+    - cron: '30 3-9 * * 1-5'
   workflow_dispatch:
     inputs:
       job_type:
         description: 'Job execution type'
         required: true
-        default: 'morning'
+        default: 'hourly'
         type: choice
         options:
+          - hourly
           - morning
           - close
           - report
@@ -51,7 +50,9 @@ jobs:
         run: |
           # Determine execution path based on trigger or manual input
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            if [ "${{ github.event.inputs.job_type }}" = "morning" ]; then
+            if [ "${{ github.event.inputs.job_type }}" = "hourly" ]; then
+              python daemon.py --hourly-run
+            elif [ "${{ github.event.inputs.job_type }}" = "morning" ]; then
               python daemon.py --morning-run
             elif [ "${{ github.event.inputs.job_type }}" = "close" ]; then
               python daemon.py --close-run
@@ -61,16 +62,8 @@ jobs:
               python daemon.py --check-stops
             fi
           else
-            # Determine whether morning (09:00 IST = 03:30 UTC) or afternoon (15:00 IST = 09:30 UTC)
-            # Cutoff at 09:00 UTC (14:30 IST) handles free-tier GitHub Actions cron queue delays
-            UTC_HOUR=$(date -u +%H)
-            if [ "$UTC_HOUR" -lt 9 ]; then
-              echo "=== Executing Morning Market Cycle (09:00 AM IST) ==="
-              python daemon.py --morning-run
-            else
-              echo "=== Executing Market Close Cycle (03:00 PM IST) ==="
-              python daemon.py --close-run
-            fi
+            echo "=== Executing Hourly Autonomous Decision Cycle (IST) ==="
+            python daemon.py --hourly-run
           fi
 
       - name: Commit & Push Updated SQLite Database & Logs

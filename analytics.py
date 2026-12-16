@@ -52,21 +52,27 @@ def record_daily_nav() -> Dict[str, Any]:
     trade_date = datetime.now().strftime("%Y-%m-%d")
 
     # Fetch benchmarks
+    from data_tools import get_yf_session
+    nifty_close, nifty500_close, india_vix = 24000.0, 22000.0, 15.0
     try:
+        sess = get_yf_session()
         data = yf.download(
             [BENCHMARK_TICKER, BROAD_BENCHMARK_TICKER, VIX_TICKER],
             period="5d",
             interval="1d",
+            group_by="ticker",
+            session=sess,
             progress=False
         )
-        nifty_close = float(data[BENCHMARK_TICKER]["Close"].dropna().iloc[-1])
-        nifty500_close = float(data[BROAD_BENCHMARK_TICKER]["Close"].dropna().iloc[-1])
-        india_vix = float(data[VIX_TICKER]["Close"].dropna().iloc[-1])
+        lvl0 = set(data.columns.get_level_values(0)) if isinstance(data.columns, pd.MultiIndex) else set()
+        if BENCHMARK_TICKER in lvl0 and not data[BENCHMARK_TICKER]["Close"].dropna().empty:
+            nifty_close = float(data[BENCHMARK_TICKER]["Close"].dropna().iloc[-1])
+        if BROAD_BENCHMARK_TICKER in lvl0 and not data[BROAD_BENCHMARK_TICKER]["Close"].dropna().empty:
+            nifty500_close = float(data[BROAD_BENCHMARK_TICKER]["Close"].dropna().iloc[-1])
+        if VIX_TICKER in lvl0 and not data[VIX_TICKER]["Close"].dropna().empty:
+            india_vix = float(data[VIX_TICKER]["Close"].dropna().iloc[-1])
     except Exception as e:
         logger.warning(f"Failed to fetch daily benchmark closes: {e}")
-        nifty_close = 24000.0
-        nifty500_close = 22000.0
-        india_vix = 15.0
 
     log_daily_nav(
         trade_date=trade_date,

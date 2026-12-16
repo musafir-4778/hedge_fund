@@ -223,6 +223,124 @@ def handle_close_run():
     job_daily_close()
 
 
+def handle_hourly_run(force: bool = False, horizon_mode: str = "SWING_5D"):
+    """Runs an hourly autonomous market surveillance and decision cycle during IST session.
+
+    1. Pure-Python stop/target exits + trailing-stop elevation every hour (0 tokens).
+    2. Reviews open holdings via Committee at key hours (9, 12, 15 IST) or when stressed (>1% drawdown).
+    3. Runs cash-aware Stage -1 discovery & Committee BUY review (max 3 new candidates/hour)
+       only when open slots and deployable capital exist (>= max(500, 8% NAV)).
+    4. Settles EOD NAV, scorecard, counterfactual veto audit, and rule deprecation when hour >= 15 IST.
+    """
+    global _today_docket
+    init_db()
+    ist = pytz.timezone(TIMEZONE)
+    now_ist = datetime.now(ist)
+    hour_ist = now_ist.hour
+    logger.info(f"=== [HOURLY DECISION CYCLE] {now_ist.strftime('%Y-%m-%d %H:%M IST')} (mode={horizon_mode}) ===")
+
+    if not force and (now_ist.weekday() >= 5 or hour_ist < 8 or hour_ist > 20):
+        logger.info("Outside active NSE decision window. Skipping LLM committee calls.")
+        return
+
+    # 1. Deterministic Intraday Stops/Targets & Trailing Stop Ratchet (0 LLM calls)
+    job_intraday_guard()
+    job_trailing_stops_check()
+
+    # 2. Holdings Committee Audit (re-evaluate at key hours or if holding is under pressure)
+    holdings = get_all_positions()
+    for pos in holdings:
+        t = pos["ticker"]
+        avg_p = float(pos["avg_price"])
+        stop_p = float(pos["stop_loss"])
+        try:
+            tech = calculate_technical_indicators(t)
+            cmp = float(tech.get("latest_close", avg_p) or avg_p)
+            atr = float(tech.get("atr_14", cmp * 0.02) or (cmp * 0.02))
+        except Exception:
+            cmp, atr = avg_p, avg_p * 0.02
+
+        stressed = (cmp < avg_p * 0.99) or ((cmp - stop_p) <= 1.0 * atr)
+        key_review_hour = hour_ist in (9, 12, 15)
+        if not (force or stressed or key_review_hour):
+            continue
+
+        logger.info(f"[Hourly Cycle] Committee reviewing active holding {t} (CMP ₹{cmp:,.2f} vs Entry ₹{avg_p:,.2f})...")
+        result = run_investment_committee(
+            ticker=t,
+            sector=pos.get("sector"),
+            point_in_time_state={"horizon_mode": horizon_mode},
+        )
+        decision_data = result.get("trade_decision") or {}
+        if decision_data.get("action") == "SELL":
+            price = (result.get("technicals") or {}).get("latest_close", cmp)
+            logger.info(f"[Hourly Cycle] Committee signaled SELL for active holding {t} @ ₹{price:,.2f}.")
+            execute_sell(t, float(price), "PM_SIGNAL", decision_data.get("rationale", ""))
+
+    # 3. Cash-Aware Stage -1 Discovery & Committee Allocation
+    acc = get_portfolio_account()
+    holdings = get_all_positions()
+    held_tickers = {p["ticker"] for p in holdings}
+    deployable = float(acc.get("cash", 0.0) or 0.0) + float(acc.get("liquid_fund_balance", 0.0) or 0.0)
+    total_nav = deployable + sum(int(p["qty"]) * float(p["avg_price"]) for p in holdings)
+
+    from config import get_regime_max_positions
+    from data_tools import get_market_regime
+    reg, n_close, vix = get_market_regime()
+    max_pos = get_regime_max_positions(reg)
+
+    if len(holdings) < max_pos and deployable >= max(500.0, total_nav * 0.08):
+        max_price_cap = round(total_nav * 0.22, 2) if 0 < total_nav <= 50000.0 else None
+        _today_docket = get_daily_docket(horizon_mode=horizon_mode, max_share_price_inr=max_price_cap)
+        fresh_candidates = [d for d in _today_docket if d["ticker"] not in held_tickers][:3]
+        logger.info(f"[Hourly Cycle] Evaluating {len(fresh_candidates)} fresh candidates (Deployable ₹{deployable:,.2f}, Regime {reg}).")
+        for item in fresh_candidates:
+            t = item["ticker"]
+            result = run_investment_committee(
+                ticker=t,
+                sector=item.get("sector"),
+                point_in_time_state={"horizon_mode": horizon_mode},
+            )
+            decision_data = result.get("trade_decision")
+            if decision_data:
+                decision = TradeDecision(**decision_data)
+                if decision.action == "BUY" and decision.conviction in ["HIGH", "MEDIUM"]:
+                    execute_buy_decision(decision, result)
+                elif decision.action in ["HOLD", "SELL"]:
+                    tech = result.get("technicals") or {}
+                    rs_val = float(tech.get("rs_alpha_63d", 0.0) or 0.0)
+                    if rs_val > 0.0:
+                        risk_v = result.get("risk_committee_verdict") or {}
+                        v_stage = (
+                            "HARD_VETO" if result.get("hard_veto_triggered")
+                            else ("RISK_COMMITTEE" if (risk_v and not risk_v.get("risk_approved", True)) else "BULL_BEAR_DEBATE")
+                        )
+                        log_vetoed_candidate(
+                            veto_date=now_ist.strftime("%Y-%m-%d"),
+                            ticker=t,
+                            sector=result.get("sector") or item.get("sector", "General"),
+                            market_regime=result.get("market_regime", reg),
+                            price_at_veto=float(tech.get("latest_close", decision.entry_price) or decision.entry_price),
+                            stop_at_veto=float(decision.stop_loss_price),
+                            rs_alpha_at_veto=rs_val,
+                            vetoing_stage=v_stage,
+                            rationale=decision.rationale,
+                        )
+    else:
+        logger.info(f"[Hourly Cycle] Skipping new buys (Positions: {len(holdings)}/{max_pos}, Deployable: ₹{deployable:,.2f}).")
+
+    # 4. EOD Settlement & Counterfactual Audit (3:00 PM+ IST)
+    if hour_ist >= 15 or force:
+        job_daily_close()
+        try:
+            from reflection_engine import audit_vetoed_opportunities
+            from database import prune_stale_or_invalid_rules
+            audit_vetoed_opportunities()
+            prune_stale_or_invalid_rules(max_age_days=180, max_false_vetoes=3)
+        except Exception as e:
+            logger.debug(f"[Hourly Cycle] EOD audit/prune skipped: {e}")
+
+
 def run_daemon():
     """Starts APScheduler in Asia/Kolkata timezone."""
     init_db()
@@ -250,7 +368,14 @@ def run_daemon():
         name="intraday_guard"
     )
 
-    # 4. 03:15 PM IST Mon-Fri: Pre-Close Trailing Stop Elevation
+    # 4. Every hour on the hour (09:00 AM - 03:00 PM IST Mon-Fri): Autonomous Decision Cycle
+    scheduler.add_job(
+        handle_hourly_run,
+        CronTrigger(minute=0, hour="9-15", day_of_week="mon-fri", timezone=ist),
+        name="hourly_decisions"
+    )
+
+    # 5. 03:15 PM IST Mon-Fri: Pre-Close Trailing Stop Elevation
     scheduler.add_job(
         job_trailing_stops_check,
         CronTrigger(hour=15, minute=15, day_of_week="mon-fri", timezone=ist),
@@ -782,6 +907,7 @@ def main():
     parser.add_argument("--log-file", type=str, default=None, help="Save all terminal output to a txt file (default: monthly_debate_output.txt)")
     parser.add_argument("--morning-run", action="store_true", help="Run 08:30 discovery + 09:30 committee review in sequence")
     parser.add_argument("--close-run", action="store_true", help="Run 03:15 trailing stop audit + 03:45 close settlement in sequence")
+    parser.add_argument("--hourly-run", action="store_true", help="Run hourly market surveillance, committee review, and EOD close")
     parser.add_argument("--view-debate", type=str, nargs="?", const="ALL", help="Inspect verbatim investment committee debate transcripts from database (e.g. ADANIPORTS.NS)")
     parser.add_argument("--daemon", action="store_true", help="Start unattended IST market hours daemon")
 
@@ -866,6 +992,8 @@ def main():
         handle_morning_run()
     elif args.close_run:
         handle_close_run()
+    elif args.hourly_run:
+        handle_hourly_run()
     elif args.audit_inaction:
         from reflection_engine import audit_vetoed_opportunities
         init_db()
