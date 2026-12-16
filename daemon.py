@@ -31,6 +31,7 @@ from database import (
     get_portfolio_account,
     get_all_post_mortems,
     reset_portfolio_account,
+    log_vetoed_candidate,
 )
 from data_tools import (
     normalize_ticker,
@@ -130,6 +131,26 @@ def job_daily_committee(horizon_mode: str = "SWING_5D"):
                 decision = TradeDecision(**decision_data)
                 if decision.action == "BUY" and decision.conviction in ["HIGH", "MEDIUM"]:
                     execute_buy_decision(decision, result)
+                elif decision.action in ["HOLD", "SELL"]:
+                    tech = result.get("technicals") or {}
+                    rs_val = float(tech.get("rs_alpha_63d", 0.0) or 0.0)
+                    if rs_val > 0.0:
+                        risk_v = result.get("risk_committee_verdict") or {}
+                        v_stage = (
+                            "HARD_VETO" if result.get("hard_veto_triggered")
+                            else ("RISK_COMMITTEE" if (risk_v and not risk_v.get("risk_approved", True)) else "BULL_BEAR_DEBATE")
+                        )
+                        log_vetoed_candidate(
+                            veto_date=datetime.now().strftime("%Y-%m-%d"),
+                            ticker=t,
+                            sector=result.get("sector") or item.get("sector", "General"),
+                            market_regime=result.get("market_regime", "CHOPPY_RANGE"),
+                            price_at_veto=float(tech.get("latest_close", decision.entry_price) or decision.entry_price),
+                            stop_at_veto=float(decision.stop_loss_price),
+                            rs_alpha_at_veto=rs_val,
+                            vetoing_stage=v_stage,
+                            rationale=decision.rationale,
+                        )
 
     except Exception as e:
         logger.error(f"Daily committee job failed: {e}")

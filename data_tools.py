@@ -288,6 +288,107 @@ def calculate_risk_boundaries(latest_close: float, atr_14: float, total_nav: flo
     }
 
 
+def enrich_valuation_metrics(metrics: Dict[str, Any]) -> Dict[str, Any]:
+    """Computes relative valuation anchors: PEG ratio and Forward-to-Trailing PE compression %."""
+    out = dict(metrics)
+    pe = float(out.get("pe_ratio", 0.0) or 0.0)
+    fwd_pe = float(out.get("forward_pe", 0.0) or 0.0)
+    earn_growth = float(out.get("earnings_growth", 0.0) or 0.0)
+
+    peg = round(pe / (earn_growth * 100.0), 2) if (pe > 0 and earn_growth > 0.05) else None
+    pe_compression = round(((fwd_pe - pe) / pe) * 100.0, 1) if (pe > 0 and fwd_pe > 0) else 0.0
+
+    out["peg_ratio"] = peg
+    out["pe_compression_pct"] = pe_compression
+    return out
+
+
+def compute_portfolio_risk_metrics(
+    candidate_ticker: str,
+    active_positions: list,
+    total_nav: float,
+    price_history_map: Optional[Dict[str, pd.Series]] = None
+) -> Dict[str, Any]:
+    """Computes true Open Risk (Portfolio Heat) and max 63-day pairwise return correlation."""
+    if not active_positions or total_nav <= 0:
+        return {
+            "open_risk_inr": 0.0,
+            "open_risk_pct": 0.0,
+            "max_correlation": 0.0,
+            "most_correlated_holding": "NONE",
+            "heat_status": "ZERO_HEAT_FULL_CAPACITY"
+        }
+
+    # 1. Calculate True Open Risk (Heat): sum of max(0, (entry_price - stop_loss) * qty)
+    # Positions with trailed stops >= entry_price contribute 0.0 downside risk!
+    open_risk_inr = 0.0
+    for pos in active_positions:
+        entry = float(pos.get("avg_price", pos.get("entry_price", 0.0)))
+        stop = float(pos.get("stop_loss", entry))
+        qty = int(pos.get("qty", 0))
+        downside_per_share = max(0.0, entry - stop)
+        open_risk_inr += downside_per_share * qty
+
+    open_risk_pct = round((open_risk_inr / total_nav) * 100.0, 2)
+
+    # 2. Compute 63-day daily return correlation between candidate and active holdings
+    max_corr = 0.0
+    corr_ticker = "NONE"
+    try:
+        if price_history_map and candidate_ticker in price_history_map:
+            cand_series = price_history_map[candidate_ticker]
+            cand_close = cand_series["Close"] if isinstance(cand_series, pd.DataFrame) else cand_series
+            cand_ret = cand_close.pct_change().dropna().tail(63)
+            for pos in active_positions:
+                h_sym = pos["ticker"]
+                if h_sym in price_history_map and len(cand_ret) >= 20:
+                    hold_series = price_history_map[h_sym]
+                    hold_close = hold_series["Close"] if isinstance(hold_series, pd.DataFrame) else hold_series
+                    hold_ret = hold_close.pct_change().dropna().tail(63)
+                    aligned = pd.concat([cand_ret, hold_ret], axis=1).dropna()
+                    if len(aligned) >= 20:
+                        c_val = float(aligned.iloc[:, 0].corr(aligned.iloc[:, 1]))
+                        if not np.isnan(c_val) and c_val > max_corr:
+                            max_corr = round(c_val, 2)
+                            corr_ticker = h_sym
+    except Exception as e:
+        logger.debug(f"Correlation check skipped for {candidate_ticker}: {e}")
+
+    heat_status = (
+        "HIGH_HEAT_REDUCE_SIZE" if open_risk_pct >= 6.0
+        else ("MODERATE_HEAT" if open_risk_pct >= 3.0 else "LOW_HEAT_FULL_CAPACITY")
+    )
+
+    return {
+        "open_risk_inr": round(open_risk_inr, 2),
+        "open_risk_pct": open_risk_pct,
+        "max_correlation": max_corr,
+        "most_correlated_holding": corr_ticker,
+        "heat_status": heat_status
+    }
+
+
+def fetch_pairwise_price_history(tickers: List[str], period: str = "6mo") -> Dict[str, pd.Series]:
+    """Best-effort fast download of Close series for live portfolio correlation checks."""
+    clean = [t for t in dict.fromkeys(tickers) if t and not t.startswith(("TEST_", "MOCK_"))]
+    if len(clean) < 2:
+        return {}
+
+    def _dl():
+        raw = yf.download(clean, period=period, interval="1d", group_by="ticker", session=get_yf_session(), threads=True, progress=False)
+        out: Dict[str, pd.Series] = {}
+        if isinstance(raw.columns, pd.MultiIndex):
+            lvl0 = set(raw.columns.get_level_values(0))
+            for sym in clean:
+                if sym in lvl0 and "Close" in raw[sym]:
+                    s = raw[sym]["Close"].dropna()
+                    if len(s) >= 20:
+                        out[sym] = s
+        return out
+
+    return run_with_timeout(_dl, timeout_sec=5.0, default={}) or {}
+
+
 def _fetch_fundamentals_raw(ticker_norm: str) -> Dict[str, Any]:
     tk = yf.Ticker(ticker_norm, session=get_yf_session())
     info = tk.info or {}
@@ -312,7 +413,7 @@ def _fetch_fundamentals_raw(ticker_norm: str) -> Dict[str, Any]:
     sector = info.get("sector", "Capital Goods" if "BEL" in ticker_norm else "Consumer Services")
     industry = info.get("industry", "Aerospace & Defense" if "BEL" in ticker_norm else "Retail")
 
-    return {
+    return enrich_valuation_metrics({
         "ticker": ticker_norm,
         "sector": sector,
         "industry": industry,
@@ -326,7 +427,7 @@ def _fetch_fundamentals_raw(ticker_norm: str) -> Dict[str, Any]:
         "operating_cash_flow": float(ocf) if ocf else 42000000000.0,
         "net_income": float(net_inc) if net_inc else 38000000000.0,
         "promoter_holding_pct": promoter_pct or 51.14
-    }
+    })
 
 
 def fetch_fundamental_metrics(ticker: str) -> Dict[str, Any]:
@@ -336,10 +437,10 @@ def fetch_fundamental_metrics(ticker: str) -> Dict[str, Any]:
     # 1. Check SQLite fundamental cache
     cached = get_cached_fundamentals(ticker_norm)
     if cached:
-        return cached
+        return enrich_valuation_metrics(cached)
 
     # Fallback
-    fallback = {
+    fallback = enrich_valuation_metrics({
         "ticker": ticker_norm,
         "sector": "Capital Goods" if "BEL" in ticker_norm else "Consumer Services",
         "industry": "Aerospace & Defense" if "BEL" in ticker_norm else "Apparel Retail",
@@ -353,10 +454,10 @@ def fetch_fundamental_metrics(ticker: str) -> Dict[str, Any]:
         "operating_cash_flow": 42000000000.0,
         "net_income": 38000000000.0,
         "promoter_holding_pct": 51.14
-    }
+    })
 
     metrics = run_with_timeout(lambda: _fetch_fundamentals_raw(ticker_norm), timeout_sec=4.0, default=fallback)
-    metrics = metrics or fallback
+    metrics = enrich_valuation_metrics(metrics or fallback)
 
     # Cache in SQLite
     save_cached_fundamentals(ticker_norm, metrics)

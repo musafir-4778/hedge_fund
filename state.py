@@ -9,20 +9,28 @@ from pydantic import BaseModel, Field
 
 
 class TradeDecision(BaseModel):
-    """Structured output contract for the Lead Portfolio Manager."""
+    """Structured output contract for the Lead Portfolio Manager (CoT-first ordering)."""
+    step_by_step_synthesis: str = Field(
+        default="",
+        description="1) Regime & Open Risk Heat check, 2) Scorecard-weighted Bull vs Bear edge, 3) Tax/Treasury impact, 4) Final sizing justification."
+    )
     ticker: str = Field(description="NSE ticker with .NS suffix, e.g., BEL.NS")
-    action: Literal["BUY", "SELL", "HOLD"] = Field(description="Execution decision")
+    action: Literal["BUY", "SELL", "HOLD"] = Field(description="Execution decision derived from step_by_step_synthesis")
     conviction: Literal["HIGH", "MEDIUM", "LOW"] = Field(description="Conviction level")
     allocation_pct: float = Field(ge=0.0, le=0.15, description="0.05-0.06 in Bear; 0.08-0.15 in Recovery/Bull Stage-2")
     entry_price: float = Field(description="Latest close / recommended entry price in INR")
     stop_loss_price: float = Field(description="Must be <= pre-calculated beta-adaptive hard_stop_price (2.5x to 3.0x ATR_14)")
     target_price: float = Field(description="Must satisfy >= 2.5x risk-to-reward ratio over stop distance")
     holding_horizon_days: int = Field(default=30, description="Review horizon in trading days (winners trailed via ATR)")
-    rationale: str = Field(description="Concise 3-sentence executive summary citing conviction score and regime leeway")
+    rationale: str = Field(description="Concise 2-sentence executive summary for trade logs and Telegram alerts")
 
 
 class TradePostMortem(BaseModel):
-    """Structured output contract for the Post-Mortem Reflection Auditor."""
+    """Structured output contract for the Post-Mortem Reflection Auditor (CoT-first ordering)."""
+    root_cause_analysis: str = Field(
+        default="",
+        description="2-sentence diagnosis of why the thesis succeeded, failed, or missed upside."
+    )
     outcome: Literal["WIN", "LOSS", "BREAKEVEN", "MISSED_WINNER", "MISSED_OPPORTUNITY"] = Field(description="Trade or veto outcome category")
     pnl_pct: float = Field(description="Net realized percentage gain/loss (or missed rally %)")
     applicable_regime: Literal["BULL_STAGE2", "CHOPPY_RANGE", "BEAR_RISK_OFF", "ALL_REGIMES"] = Field(
@@ -49,18 +57,17 @@ class TradePostMortem(BaseModel):
     failed_agent: Literal[
         "TECHNICAL", "FUNDAMENTAL", "NEWS_MACRO", "BULL_BEAR_DEBATE", "RISK_COMMITTEE", "NONE"
     ] = Field(description="Agent whose thesis had the fatal blindspot")
-    root_cause_analysis: str = Field(description="2-sentence diagnosis of why the thesis succeeded, failed, or missed upside.")
     actionable_rule: str = Field(description="Concrete 1-sentence conditional scoring rule (e.g., 'In [Regime], if [Condition], adjust conviction by [X] rather than issuing a blanket veto').")
     market_regime: Optional[str] = Field(default="ALL", description="Alias for applicable_regime for backward compatibility")
     rule_type: Optional[str] = Field(default="RISK_GUARDRAIL", description="Alias for rule_polarity for backward compatibility")
 
 
 class RiskCommitteeVerdict(BaseModel):
-    """Structured output contract for the Unified Risk Committee."""
+    """Structured output contract for the Unified Risk Committee (CoT-first ordering)."""
     aggressive_view: str = Field(description="Aggressive risk critique evaluating alpha potential, RS momentum, and upside runway")
-    neutral_view: str = Field(description="Neutral risk critique auditing sector concentration cap (30%) and cash liquidity")
-    conservative_view: str = Field(description="Conservative CRO critique auditing 3xATR stop loss, 2.5:1 R:R, and bear market veto")
-    recommended_action: Literal["BUY", "HOLD", "VETO"] = Field(description="Consensus risk recommendation")
+    neutral_view: str = Field(description="Neutral risk critique auditing sector concentration cap (35%), pairwise correlation, and portfolio heat")
+    conservative_view: str = Field(description="Conservative CRO critique auditing ATR stop loss, 2.5:1 R:R, and regime sizing bounds")
+    recommended_action: Literal["BUY", "HOLD", "VETO"] = Field(description="Consensus risk recommendation derived from the three views above")
     risk_approved: bool = Field(description="True if risk parameters satisfy institutional standards")
     hard_stop_price: float = Field(description="Exact verified hard stop-loss in INR")
     target_price: float = Field(description="Exact verified target price in INR")
@@ -108,4 +115,6 @@ class InvestmentFirmState(TypedDict):
     point_in_time_date: Optional[str]
     horizon_mode: Optional[str]         # "INTRADAY_O2C" | "SWING_5D" | "POSITIONAL_60D"
     hard_veto_triggered: Optional[bool]
+    price_history_map: Optional[Dict[str, Any]]
+    injected_rule_ids: Optional[List[int]]
 

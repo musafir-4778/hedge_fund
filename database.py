@@ -184,6 +184,23 @@ def init_db():
         );
         """)
 
+        # 10. Counterfactual Veto Log (Missed Winner Auditing)
+        cursor.execute("""
+        CREATE TABLE IF NOT EXISTS veto_log (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            veto_date TEXT NOT NULL,
+            ticker TEXT NOT NULL,
+            sector TEXT NOT NULL,
+            market_regime TEXT NOT NULL,
+            price_at_veto REAL NOT NULL,
+            stop_at_veto REAL NOT NULL,
+            rs_alpha_at_veto REAL NOT NULL,
+            vetoing_stage TEXT NOT NULL,
+            rationale TEXT NOT NULL,
+            audited INTEGER NOT NULL DEFAULT 0
+        );
+        """)
+
         # Auto-migration of portfolio_account for liquid fund & tax tracking
         cursor.execute("PRAGMA table_info(portfolio_account);")
         columns = [c[1] for c in cursor.fetchall()]
@@ -233,6 +250,12 @@ def init_db():
             cursor.execute("ALTER TABLE trade_post_mortems ADD COLUMN rule_polarity TEXT DEFAULT 'DEFENSIVE_GUARDRAIL';")
         if "veto_count" not in pm_columns:
             cursor.execute("ALTER TABLE trade_post_mortems ADD COLUMN veto_count INTEGER DEFAULT 0;")
+        if "times_injected" not in pm_columns:
+            cursor.execute("ALTER TABLE trade_post_mortems ADD COLUMN times_injected INTEGER DEFAULT 0;")
+        if "post_injection_wins" not in pm_columns:
+            cursor.execute("ALTER TABLE trade_post_mortems ADD COLUMN post_injection_wins INTEGER DEFAULT 0;")
+        if "post_injection_losses" not in pm_columns:
+            cursor.execute("ALTER TABLE trade_post_mortems ADD COLUMN post_injection_losses INTEGER DEFAULT 0;")
 
         conn.commit()
 
@@ -907,8 +930,22 @@ def get_top_actionable_rules(limit: int = 5, market_regime: Optional[str] = None
         return _deduplicate_rules(raw_rules, limit=limit, threshold=0.65)
 
 
-def get_regime_balanced_rules(sector: str, market_regime: str, limit: int = 5) -> List[str]:
-    """Retrieves a balanced 5-rule context (Max 2 Regime-Matching Defensive, Max 2 Sector, Min 1 Opportunity Leeway)."""
+def _deduplicate_rule_records(records: List[Dict[str, Any]], limit: int, threshold: float = 0.65) -> List[Dict[str, Any]]:
+    """Deduplicates rule dicts ({id, actionable_rule}) via Jaccard token similarity."""
+    unique: List[Dict[str, Any]] = []
+    for rec in records:
+        r_txt = rec.get("actionable_rule", "")
+        if not r_txt or not r_txt.strip():
+            continue
+        if not any(_jaccard_similarity(r_txt, u["actionable_rule"]) >= threshold for u in unique):
+            unique.append(rec)
+            if len(unique) >= limit:
+                break
+    return unique
+
+
+def get_regime_balanced_rule_records(sector: str, market_regime: str, limit: int = 5) -> List[Dict[str, Any]]:
+    """Retrieves balanced 5-rule dicts ({id, actionable_rule}) for tracking post-injection efficacy."""
     with get_db_connection() as conn:
         cursor = conn.cursor()
         cursor.execute("PRAGMA table_info(trade_post_mortems);")
@@ -918,7 +955,7 @@ def get_regime_balanced_rules(sector: str, market_regime: str, limit: int = 5) -
         has_applicable = "applicable_regime" in cols
 
         # 1. Max 2 Regime-Matching Defensive Guardrails
-        q1 = "SELECT actionable_rule FROM trade_post_mortems WHERE actionable_rule != ''"
+        q1 = "SELECT id, actionable_rule FROM trade_post_mortems WHERE actionable_rule != ''"
         p1: List[Any] = []
         if has_active:
             q1 += " AND (is_active = 1 OR is_active IS NULL)"
@@ -926,7 +963,7 @@ def get_regime_balanced_rules(sector: str, market_regime: str, limit: int = 5) -
             q1 += " AND (rule_polarity = 'DEFENSIVE_GUARDRAIL' OR outcome = 'LOSS')"
         else:
             q1 += " AND outcome = 'LOSS'"
-        
+
         if has_applicable:
             q1 += " AND (applicable_regime IN (?, 'ALL_REGIMES', 'ALL') OR applicable_regime IS NULL)"
             p1.append(market_regime)
@@ -934,20 +971,20 @@ def get_regime_balanced_rules(sector: str, market_regime: str, limit: int = 5) -
             q1 += " AND (market_regime IN (?, 'ALL', '') OR market_regime IS NULL)"
             p1.append(market_regime)
         q1 += " ORDER BY id DESC LIMIT 15;"
-        rows1 = conn.execute(q1, tuple(p1)).fetchall()
-        regime_rules = _deduplicate_rules([r["actionable_rule"] for r in rows1], limit=2)
+        rows1 = [dict(r) for r in conn.execute(q1, tuple(p1)).fetchall()]
+        regime_recs = _deduplicate_rule_records(rows1, limit=2)
 
         # 2. Max 2 Sector-Specific Guardrails
-        q2 = "SELECT actionable_rule FROM trade_post_mortems WHERE sector = ? AND actionable_rule != ''"
+        q2 = "SELECT id, actionable_rule FROM trade_post_mortems WHERE sector = ? AND actionable_rule != ''"
         p2: List[Any] = [sector]
         if has_active:
             q2 += " AND (is_active = 1 OR is_active IS NULL)"
         q2 += " ORDER BY id DESC LIMIT 15;"
-        rows2 = conn.execute(q2, tuple(p2)).fetchall()
-        sector_rules = _deduplicate_rules([r["actionable_rule"] for r in rows2], limit=2)
+        rows2 = [dict(r) for r in conn.execute(q2, tuple(p2)).fetchall()]
+        sector_recs = _deduplicate_rule_records(rows2, limit=2)
 
         # 3. Min 1 Opportunity / Profit-Capture Rule
-        q3 = "SELECT actionable_rule FROM trade_post_mortems WHERE actionable_rule != ''"
+        q3 = "SELECT id, actionable_rule FROM trade_post_mortems WHERE actionable_rule != ''"
         if has_active:
             q3 += " AND (is_active = 1 OR is_active IS NULL)"
         if has_polarity:
@@ -955,23 +992,119 @@ def get_regime_balanced_rules(sector: str, market_regime: str, limit: int = 5) -
         else:
             q3 += " AND (outcome IN ('WIN', 'MISSED_WINNER', 'MISSED_OPPORTUNITY') OR rule_type = 'RELAXATION_RULE')"
         q3 += " ORDER BY id DESC LIMIT 15;"
-        rows3 = conn.execute(q3).fetchall()
-        opp_rules = _deduplicate_rules([r["actionable_rule"] for r in rows3], limit=2)
+        rows3 = [dict(r) for r in conn.execute(q3).fetchall()]
+        opp_recs = _deduplicate_rule_records(rows3, limit=2)
 
-        # Combine balanced list ensuring at least 1 opportunity rule when available
-        combined = []
-        for r in regime_rules[:2]:
-            if r not in combined:
-                combined.append(r)
-        for r in sector_rules[:2]:
-            if r not in combined and len(combined) < 4:
-                combined.append(r)
-        for r in opp_rules:
-            if r not in combined:
-                combined.append(r)
+        combined: List[Dict[str, Any]] = []
+        seen_txt = set()
+        for rec in regime_recs[:2]:
+            if rec["actionable_rule"] not in seen_txt:
+                combined.append(rec)
+                seen_txt.add(rec["actionable_rule"])
+        for rec in sector_recs[:2]:
+            if rec["actionable_rule"] not in seen_txt and len(combined) < 4:
+                combined.append(rec)
+                seen_txt.add(rec["actionable_rule"])
+        for rec in opp_recs:
+            if rec["actionable_rule"] not in seen_txt:
+                combined.append(rec)
                 break
 
         return combined[:limit]
+
+
+def get_regime_balanced_rules(sector: str, market_regime: str, limit: int = 5) -> List[str]:
+    """Retrieves a balanced 5-rule context (Max 2 Regime-Matching Defensive, Max 2 Sector, Min 1 Opportunity Leeway)."""
+    return [r["actionable_rule"] for r in get_regime_balanced_rule_records(sector=sector, market_regime=market_regime, limit=limit)]
+
+
+def record_rules_injected(rule_ids: List[int]):
+    """Increments times_injected whenever a learned rule is supplied to the committee."""
+    clean_ids = [int(i) for i in dict.fromkeys(rule_ids or []) if i]
+    if not clean_ids:
+        return
+    with get_db_connection() as conn:
+        cols = [c[1] for c in conn.execute("PRAGMA table_info(trade_post_mortems);").fetchall()]
+        if "times_injected" not in cols:
+            return
+        placeholders = ",".join("?" for _ in clean_ids)
+        conn.execute(
+            f"UPDATE trade_post_mortems SET times_injected = COALESCE(times_injected, 0) + 1 WHERE id IN ({placeholders});",
+            tuple(clean_ids),
+        )
+        conn.commit()
+
+
+def record_rule_injection_outcome(rule_ids: List[int], outcome_win: bool):
+    """Updates post_injection_wins / post_injection_losses after a trade closes."""
+    clean_ids = [int(i) for i in dict.fromkeys(rule_ids or []) if i]
+    if not clean_ids:
+        return
+    with get_db_connection() as conn:
+        cols = [c[1] for c in conn.execute("PRAGMA table_info(trade_post_mortems);").fetchall()]
+        col = "post_injection_wins" if outcome_win else "post_injection_losses"
+        if col not in cols:
+            return
+        placeholders = ",".join("?" for _ in clean_ids)
+        conn.execute(
+            f"UPDATE trade_post_mortems SET {col} = COALESCE({col}, 0) + 1 WHERE id IN ({placeholders});",
+            tuple(clean_ids),
+        )
+        conn.commit()
+
+
+def log_vetoed_candidate(
+    veto_date: str,
+    ticker: str,
+    sector: str,
+    market_regime: str,
+    price_at_veto: float,
+    stop_at_veto: float,
+    rs_alpha_at_veto: float,
+    vetoing_stage: str,
+    rationale: str,
+) -> int:
+    """Records a committee-vetoed positive-RS candidate for counterfactual Missed-Winner auditing."""
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            INSERT INTO veto_log
+            (veto_date, ticker, sector, market_regime, price_at_veto, stop_at_veto,
+             rs_alpha_at_veto, vetoing_stage, rationale, audited)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0);
+            """,
+            (
+                veto_date[:10],
+                ticker,
+                sector or "General",
+                market_regime or "CHOPPY_RANGE",
+                float(price_at_veto),
+                float(stop_at_veto),
+                float(rs_alpha_at_veto),
+                vetoing_stage,
+                rationale or "",
+            ),
+        )
+        conn.commit()
+        return cursor.lastrowid
+
+
+def get_unaudited_vetoes(limit: int = 50) -> List[Dict[str, Any]]:
+    """Fetches unaudited veto_log rows for counterfactual inspection."""
+    with get_db_connection() as conn:
+        rows = conn.execute(
+            "SELECT * FROM veto_log WHERE audited = 0 ORDER BY id DESC LIMIT ?;",
+            (limit,),
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+
+def mark_veto_audited(veto_id: int):
+    """Marks a veto_log entry as audited."""
+    with get_db_connection() as conn:
+        conn.execute("UPDATE veto_log SET audited = 1 WHERE id = ?;", (veto_id,))
+        conn.commit()
 
 
 
@@ -1038,14 +1171,58 @@ def record_rule_veto_outcome(rule_id: int, stock_dropped: bool):
         conn.commit()
 
 
+def prune_obsolete_rules(
+    min_injections: int = 5,
+    min_win_rate: float = 0.35,
+    max_trade_age: int = 90
+) -> Dict[str, int]:
+    """Archives DEFENSIVE_GUARDRAIL rules with <35% post-injection win rate (>=5 injections) or older than 90 trades."""
+    with get_db_connection() as conn:
+        cursor = conn.cursor()
+        cols = [c[1] for c in cursor.execute("PRAGMA table_info(trade_post_mortems);").fetchall()]
+        if "is_active" not in cols:
+            return {"pruned_low_efficacy": 0, "pruned_aged": 0}
+
+        pruned_efficacy = 0
+        if "times_injected" in cols and "post_injection_wins" in cols and "post_injection_losses" in cols:
+            cursor.execute(
+                """
+                UPDATE trade_post_mortems
+                SET is_active = 0
+                WHERE COALESCE(is_active, 1) = 1
+                  AND COALESCE(rule_polarity, 'DEFENSIVE_GUARDRAIL') = 'DEFENSIVE_GUARDRAIL'
+                  AND COALESCE(times_injected, 0) >= ?
+                  AND (COALESCE(post_injection_wins, 0) + COALESCE(post_injection_losses, 0)) > 0
+                  AND (1.0 * COALESCE(post_injection_wins, 0) / (COALESCE(post_injection_wins, 0) + COALESCE(post_injection_losses, 0))) < ?;
+                """,
+                (min_injections, min_win_rate),
+            )
+            pruned_efficacy = cursor.rowcount
+
+        pruned_aged = 0
+        max_id = cursor.execute("SELECT COALESCE(MAX(id), 0) FROM trade_post_mortems;").fetchone()[0]
+        if max_trade_age > 0 and max_id > max_trade_age:
+            cutoff_id = max_id - max_trade_age
+            cursor.execute(
+                "UPDATE trade_post_mortems SET is_active = 0 WHERE COALESCE(is_active, 1) = 1 AND id <= ?;",
+                (cutoff_id,),
+            )
+            pruned_aged = cursor.rowcount
+
+        conn.commit()
+        if pruned_efficacy or pruned_aged:
+            logger.info(f"[Rule Deprecation] Archived {pruned_efficacy} low-efficacy guardrails (<{min_win_rate*100:.0f}% WR) and {pruned_aged} rules older than {max_trade_age} trades.")
+        return {"pruned_low_efficacy": pruned_efficacy, "pruned_aged": pruned_aged}
+
+
 def prune_stale_or_invalid_rules(max_age_days: int = 180, max_false_vetoes: int = 3) -> Dict[str, int]:
-    """Deactivates rules exceeding false-veto threshold or stagnant beyond max_age_days without validation."""
+    """Deactivates rules exceeding false-veto threshold, low post-injection win rate, or trade age."""
     with get_db_connection() as conn:
         cursor = conn.cursor()
         cursor.execute("PRAGMA table_info(trade_post_mortems);")
         cols = [c[1] for c in cursor.fetchall()]
         if "is_active" not in cols:
-            return {"pruned_false_vetoes": 0, "pruned_stale": 0}
+            return {"pruned_false_vetoes": 0, "pruned_stale": 0, "pruned_low_efficacy": 0, "pruned_aged": 0}
 
         # 1. Prune rules with >= max_false_vetoes
         cursor.execute(
@@ -1054,7 +1231,7 @@ def prune_stale_or_invalid_rules(max_age_days: int = 180, max_false_vetoes: int 
         )
         pruned_false = cursor.rowcount
 
-        # 2. Deactivate obsolete blanket bans (e.g. Rule #136 if conflicting with #137)
+        # 2. Deactivate obsolete blanket bans
         cursor.execute(
             """
             UPDATE trade_post_mortems
@@ -1067,8 +1244,18 @@ def prune_stale_or_invalid_rules(max_age_days: int = 180, max_false_vetoes: int 
         )
         pruned_stale = cursor.rowcount
         conn.commit()
-        logger.info(f"[Rule Pruning] Deactivated {pruned_false} false-veto rules and {pruned_stale} obsolete blanket rules.")
-        return {"pruned_false_vetoes": pruned_false, "pruned_stale": pruned_stale}
+
+    obs = prune_obsolete_rules()
+    logger.info(
+        f"[Rule Pruning] Deactivated {pruned_false} false-veto, {pruned_stale} blanket, "
+        f"{obs['pruned_low_efficacy']} low-efficacy, and {obs['pruned_aged']} aged rules."
+    )
+    return {
+        "pruned_false_vetoes": pruned_false,
+        "pruned_stale": pruned_stale,
+        "pruned_low_efficacy": obs["pruned_low_efficacy"],
+        "pruned_aged": obs["pruned_aged"],
+    }
 
 
 def get_all_post_mortems(limit: int = 50) -> List[Dict[str, Any]]:

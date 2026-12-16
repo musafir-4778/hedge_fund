@@ -36,6 +36,7 @@ from database import (
     save_thesis_snapshot,
     close_thesis_snapshot,
     save_trade_post_mortem,
+    log_vetoed_candidate,
     get_top_actionable_rules,
     format_agent_scorecard_str,
     get_portfolio_account,
@@ -233,6 +234,68 @@ def run_monthly_agent_learning_simulation(
         raise ValueError("Insufficient historical benchmark data for Nifty 50.")
 
     # 2. Get monthly review trading days
+    q_fund_cache: Dict[str, Any] = {}
+
+    def _get_pit_quarterly_fundamentals(sym: str, as_of_dt: pd.Timestamp, sec_name: str) -> Optional[Dict[str, Any]]:
+        """Slices yfinance quarterly statements strictly col_date <= as_of_dt (zero lookahead)."""
+        try:
+            if sym not in q_fund_cache:
+                tk = yf.Ticker(sym, session=sess)
+                q_fund_cache[sym] = (getattr(tk, "quarterly_income_stmt", None), getattr(tk, "quarterly_cashflow", None))
+            inc, cf = q_fund_cache[sym]
+            if inc is None or inc.empty:
+                return None
+            valid_cols = [c for c in inc.columns if pd.to_datetime(c).tz_localize(None) <= as_of_dt.tz_localize(None)]
+            if len(valid_cols) < 2:
+                return None
+            valid_cols = sorted(valid_cols, key=lambda x: pd.to_datetime(x), reverse=True)
+            inc_pit = inc[valid_cols]
+
+            def _pick_row(df_stmt, names):
+                for nm in names:
+                    if df_stmt is not None and nm in df_stmt.index:
+                        return df_stmt.loc[nm]
+                return None
+
+            rev_row = _pick_row(inc_pit, ["Total Revenue", "Operating Revenue", "Revenue"])
+            ni_row = _pick_row(inc_pit, ["Net Income", "Net Income Common Stockholders"])
+            rev_g, earn_g, net_inc = 0.12, 0.15, 0.0
+            comp_idx = 4 if len(valid_cols) >= 5 else 1
+            if rev_row is not None and pd.notna(rev_row.iloc[0]) and pd.notna(rev_row.iloc[comp_idx]) and float(rev_row.iloc[comp_idx]) != 0:
+                rev_g = round((float(rev_row.iloc[0]) - float(rev_row.iloc[comp_idx])) / abs(float(rev_row.iloc[comp_idx])), 4)
+            if ni_row is not None and pd.notna(ni_row.iloc[0]):
+                net_inc = float(ni_row.iloc[0])
+                if pd.notna(ni_row.iloc[comp_idx]) and float(ni_row.iloc[comp_idx]) != 0:
+                    earn_g = round((net_inc - float(ni_row.iloc[comp_idx])) / abs(float(ni_row.iloc[comp_idx])), 4)
+
+            ocf_val = net_inc
+            if cf is not None and not cf.empty:
+                cf_cols = sorted([c for c in cf.columns if pd.to_datetime(c).tz_localize(None) <= as_of_dt.tz_localize(None)], key=lambda x: pd.to_datetime(x), reverse=True)
+                if cf_cols:
+                    ocf_row = _pick_row(cf[cf_cols], ["Operating Cash Flow", "Cash Flow From Continuing Operating Activities"])
+                    if ocf_row is not None and pd.notna(ocf_row.iloc[0]):
+                        ocf_val = float(ocf_row.iloc[0])
+
+            from data_tools import enrich_valuation_metrics
+            return enrich_valuation_metrics({
+                "ticker": sym,
+                "sector": sec_name,
+                "industry": "General",
+                "market_cap_cr": 50000.0,
+                "roe": 0.165,
+                "debt_to_equity": 30.0,
+                "revenue_growth": rev_g,
+                "earnings_growth": earn_g,
+                "pe_ratio": 22.0,
+                "forward_pe": 18.0,
+                "operating_cash_flow": ocf_val,
+                "net_income": net_inc,
+                "promoter_holding_pct": 55.0,
+                "pit_quarterly_quarters": len(valid_cols),
+            })
+        except Exception:
+            return None
+
     if block_info:
         monthly_dates = get_first_trading_days_in_window(nifty_df.index, block_info["start"], block_info["end"])
     else:
@@ -542,6 +605,12 @@ def run_monthly_agent_learning_simulation(
                     f"- Instruction: The committee must independently deduce the prevailing market regime and macro risk posture."
                 )
 
+                pit_q_fund = _get_pit_quarterly_fundamentals(cand_sym, current_monday, cand_sec)
+                pit_price_map = {
+                    s: df["Close"].loc[:current_monday].dropna()
+                    for s, df in data_by_ticker.items()
+                    if "Close" in df
+                }
                 pit_state = {
                     "market_regime": regime,
                     "india_vix": india_vix,
@@ -550,7 +619,10 @@ def run_monthly_agent_learning_simulation(
                     "sector": cand_sec,
                     "recent_news": historical_macro_summary,
                     "point_in_time_date": monday_str,
+                    "price_history_map": pit_price_map,
                 }
+                if pit_q_fund:
+                    pit_state["fundamentals"] = pit_q_fund
 
                 # Convene LangGraph multi-agent committee!
                 committee_result = run_investment_committee(
@@ -605,14 +677,17 @@ def run_monthly_agent_learning_simulation(
 
                     console.print(f"[bold green]✔ EXECUTED BUY ORDER:[/] {allocated_qty} shares of {cand_sym} @ ₹{entry_price:,.2f} (Total Cost: ₹{total_entry_cost:,.2f})")
 
-                    # Snapshot thesis for post-mortem reflection
+                    # Snapshot thesis for post-mortem reflection (including injected_rule_ids)
+                    snap_ind = dict(cand_ind)
+                    if committee_result.get("injected_rule_ids"):
+                        snap_ind["injected_rule_ids"] = committee_result["injected_rule_ids"]
                     snap_id = save_thesis_snapshot(
                         ticker=cand_sym,
                         sector=cand_sec,
                         entry_price=entry_price,
                         stop_loss=stop_loss,
                         target_price=target_price,
-                        indicators=cand_ind,
+                        indicators=snap_ind,
                         technical_report=committee_result.get("technical_report") or "N/A",
                         fundamental_report=committee_result.get("fundamental_report") or "N/A",
                         news_macro_report=committee_result.get("news_macro_report") or "N/A",
@@ -673,6 +748,23 @@ def run_monthly_agent_learning_simulation(
                         status="VETOED"
                     )
                     console.print(f"[yellow]Committee decided to {action} for {cand_sym}. Candidate recorded for False Negative / Inaction Bias audit.[/yellow]")
+                    if float(cand_ind.get("rs_alpha_63d", 0.0) or 0.0) > 0.0:
+                        risk_v = committee_result.get("risk_committee_verdict") or {}
+                        v_stage = (
+                            "HARD_VETO" if committee_result.get("hard_veto_triggered")
+                            else ("RISK_COMMITTEE" if (risk_v and not risk_v.get("risk_approved", True)) else "BULL_BEAR_DEBATE")
+                        )
+                        log_vetoed_candidate(
+                            veto_date=monday_str,
+                            ticker=cand_sym,
+                            sector=cand_sec,
+                            market_regime=regime,
+                            price_at_veto=entry_price,
+                            stop_at_veto=stop_loss,
+                            rs_alpha_at_veto=float(cand_ind.get("rs_alpha_63d", 0.0) or 0.0),
+                            vetoing_stage=v_stage,
+                            rationale=decision.get("rationale") or f"Committee {action}",
+                        )
 
         # -------------------------------------------------------------
         # Step F: Forward Surveillance Between Monthly Review Dates

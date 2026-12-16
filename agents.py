@@ -129,6 +129,7 @@ Analyze {ticker} ({sector}) using these deterministic fundamental metrics:
 - Revenue Growth: {round(fund.get('revenue_growth', 0.0) * 100, 2)}%
 - Earnings Growth: {round(fund.get('earnings_growth', 0.0) * 100, 2)}%
 - PE Ratio: {fund.get('pe_ratio')} | Forward PE: {fund.get('forward_pe')}
+- PEG Ratio: {fund.get('peg_ratio', 'N/A')} | Forward PE Compression: {fund.get('pe_compression_pct', 0.0)}%
 - Operating Cash Flow: ₹{fund.get('operating_cash_flow'):,.0f}
 - Net Income: ₹{fund.get('net_income'):,.0f}
 - Promoter Holding: {fund.get('promoter_holding_pct')}%
@@ -215,19 +216,20 @@ def bull_researcher_node(state: InvestmentFirmState) -> Dict[str, Any]:
         args = list(state.get("bull_arguments", [])) + [arg]
         return {"bull_arguments": args, "debate_round": state.get("debate_round", 0) + 1}
 
+    tech = state.get("technicals") or {}
+    sma_20 = tech.get("sma_20", "N/A")
+
     prompt = f"""You are the Bull Equity Researcher in a high-conviction Indian Wealth Management Office.
-Build the highest-conviction bullish case for {ticker} based strictly on these analyst reports:
+Build a falsifiable, probability-weighted bullish case for {ticker} based strictly on these analyst reports:
 - Technical Report: {tech_rep}
 - Fundamental Report: {fund_rep}
 - News/Macro Report: {news_rep}
 - Previous Bear Rebuttals (if any): {past_bears}
 
-ANTI-PARALYSIS MANDATE:
-- Challenge any Bear argument that relies on lagging moving-average filters or rigid volume gates during market recoveries.
-- Emphasize the Opportunity Cost of sitting in 6.75% liquid funds when a stock demonstrates positive 63-day RS Alpha and asymmetric >= 2.5:1 reward-to-risk.
-- If the stock exhibits confirmed Stage-2 trend alignment, healthy cash generation, and positive RS Alpha, argue vigorously against capping runners or enforcing premature liquidation.
-
-Deliver a compelling 3-point thesis detailing catalyst drivers, growth acceleration, and upside runway."""
+FALSIFIABLE THESIS MANDATE:
+1. Catalyst & Acceleration: State the exact fundamental/technical driver (RS Alpha, earnings acceleration / PE compression, or order book).
+2. Opportunity Cost vs 6.75% Liquid Fund: Quantify why deploying capital here beats sitting in overnight liquid yield given >= 2.5:1 R:R.
+3. Explicit Invalidation Trigger: State the exact price level or metric that would falsify your bullish thesis within 15 trading days (e.g., "Invalidated on a daily close below 20-SMA ₹{sma_20} or volume dry-up below 0.7x")."""
 
     llm = get_quick_think_llm(temperature=0.1)
     response = paced_llm_invoke(llm, prompt)
@@ -244,6 +246,11 @@ def bear_researcher_node(state: InvestmentFirmState) -> Dict[str, Any]:
     lessons = state.get("episodic_lessons", "")
     fund_rep = state.get("fundamental_report", "")
     tech_rep = state.get("technical_report", "")
+    tech = state.get("technicals") or {}
+    fund = state.get("fundamentals") or {}
+    risk_m = (state.get("portfolio_context") or {}).get("risk_metrics") or {}
+    hard_stop = tech.get("hard_stop_price", "N/A")
+    min_target = tech.get("min_valid_target", "N/A")
 
     if _is_mock_mode():
         arg = f"Bear Counter for {ticker}: Check valuation stretch and market regime risk off."
@@ -255,15 +262,16 @@ Attack and stress-test the bullish thesis for {ticker}.
 - Bull's Arguments: {bull_args}
 - Fundamental Report: {fund_rep}
 - Technical Report: {tech_rep}
+- Quantitative Risk Context: PEG={fund.get('peg_ratio', 'N/A')} | Max 63d Pairwise Correlation={risk_m.get('max_correlation', 0.0)} with {risk_m.get('most_correlated_holding', 'NONE')} | Open Portfolio Heat={risk_m.get('open_risk_pct', 0.0)}%
 - Past Post-Mortem Failure Lessons Learned by this firm:
 \"\"\"
 {lessons}
 \"\"\"
 
-PROPORTIONAL RED-TEAM MANDATE:
-- Only cite past post-mortem rules from `episodic_lessons` that match the CURRENT market regime and sector.
-- Acknowledge when a risk can be mitigated via reduced position sizing (e.g., 5-6% NAV instead of 12% NAV) rather than demanding a 0% HOLD veto.
-- Identify the 3 most fatal blind spots: valuation trap, earnings cyclicality, governance risks, or false breakout risks."""
+QUANTIFIED RED-TEAM MANDATE:
+1. Specific Failure Mechanism: Do NOT write generic warnings ("macro headwinds" or "rich valuation"). State the exact mechanism that would push {ticker} down to its hard stop-loss (₹{hard_stop}) within 30 days.
+2. Stop-Out Probability Estimate: Explicitly estimate the probability of hitting ₹{hard_stop} before ₹{min_target} (< 20%, 20%–35%, or > 35%) and justify using PEG, CFO/PAT, or pairwise correlation data.
+3. Proportional Sizing Recommendation: Recommend a concrete position size adjustment (e.g., 8% instead of 14%) unless a fatal governance/earnings blackout exists."""
 
     llm = get_quick_think_llm(temperature=0.1)
     response = paced_llm_invoke(llm, prompt)
@@ -350,11 +358,17 @@ def risk_committee_node(state: InvestmentFirmState) -> Dict[str, Any]:
     min_target = float(tech.get("min_valid_target", round(latest_close * 1.15, 2)))
     risk_per_share = float(tech.get("risk_per_share", round(latest_close - hard_stop, 2)))
     sector_exposure = p_ctx.get("sector_weights", {}).get(sector, 0.0)
+    risk_m = p_ctx.get("risk_metrics") or {}
+    open_risk_pct = float(risk_m.get("open_risk_pct", 0.0) or 0.0)
+    open_risk_inr = float(risk_m.get("open_risk_inr", 0.0) or 0.0)
+    max_corr = float(risk_m.get("max_correlation", 0.0) or 0.0)
+    corr_holding = risk_m.get("most_correlated_holding", "NONE")
+    heat_status = risk_m.get("heat_status", "ZERO_HEAT_FULL_CAPACITY")
 
     if _is_mock_mode():
         verdict = RiskCommitteeVerdict(
             aggressive_view=f"Aggressive View: Strong RS Alpha ({tech.get('rs_alpha_63d')}) justifies deployment.",
-            neutral_view=f"Neutral View: Sector '{sector}' exposure is {sector_exposure*100:.1f}% (cap: 30%). Compliant.",
+            neutral_view=f"Neutral View: Sector '{sector}' exposure is {sector_exposure*100:.1f}% (cap: 35%). Open Risk Heat {open_risk_pct}% ({heat_status}); Max Correlation {max_corr} with {corr_holding}.",
             conservative_view=f"Conservative View: Hard stop at ₹{hard_stop} (risk ₹{risk_per_share}/share). Regime {regime}.",
             recommended_action="BUY" if regime != "BEAR_RISK_OFF" else "HOLD",
             risk_approved=regime != "BEAR_RISK_OFF",
@@ -384,10 +398,12 @@ You must conduct a rigorous, SELECTIVE three-angle risk audit on the trade propo
 
 2. Neutral Risk View (Portfolio Structurer):
    - Sector: {sector} | Current Sector Exposure: {sector_exposure*100:.1f}% (Hard Cap: {MAX_SECTOR_EXPOSURE_PCT*100}%)
+   - True Open Risk (Portfolio Heat): {open_risk_pct}% of NAV (₹{open_risk_inr:,.0f}) — Status: {heat_status}
+   - Max 63-Day Return Correlation: {max_corr} with {corr_holding} (Cap size at 8% if correlation > 0.75)
    - Active Positions: {len(p_ctx.get('active_positions', []))}
    - Available Cash: ₹{p_ctx.get('cash', 0):,.2f} | NAV: ₹{p_ctx.get('total_nav', 0):,.2f}
    - Small-Account Whole-Share Check: 1 share = ₹{latest_close:,.2f} ({(latest_close/max(p_ctx.get('total_nav', 1), 1))*100:.1f}% of NAV). Reject if single share forces > 22% concentration.
-   - Verify sector concentration compliance, liquidity preservation, and risk-free parking yield.
+   - Verify sector concentration compliance, portfolio heat, pairwise correlation, and risk-free parking yield.
 
 3. Conservative CRO View (Capital Protector & Selectivity Auditor):
    - Benchmark Indicators: {bm_str}
@@ -631,6 +647,12 @@ def portfolio_manager_node(state: InvestmentFirmState) -> Dict[str, Any]:
     risk_verdict = state.get("risk_committee_verdict") or {}
     verdict_summary = json.dumps(risk_verdict, indent=2) if risk_verdict else "Unified risk audit complete."
     horizon = state.get("horizon_mode") or "SWING_5D"
+    risk_m = p_ctx.get("risk_metrics") or {}
+    open_risk_pct = float(risk_m.get("open_risk_pct", 0.0) or 0.0)
+    open_risk_inr = float(risk_m.get("open_risk_inr", 0.0) or 0.0)
+    max_corr = float(risk_m.get("max_correlation", 0.0) or 0.0)
+    corr_holding = risk_m.get("most_correlated_holding", "NONE")
+    heat_status = risk_m.get("heat_status", "ZERO_HEAT_FULL_CAPACITY")
 
     prompt = f"""You are the Lead Portfolio Manager of an Indian Wealth Management Office.
 Active Trading Horizon: {horizon}
@@ -672,6 +694,7 @@ Inputs:
 - Neutral Risk View: {state.get('neutral_risk_view', '')}
 - Conservative Risk View: {state.get('conservative_risk_view', '')}
 - Portfolio Cash: ₹{p_ctx.get('cash', 0):,.2f} | NAV: ₹{p_ctx.get('total_nav', 0):,.2f}
+- Portfolio Heat & Correlation: Open Risk {open_risk_pct}% (₹{open_risk_inr:,.0f}, {heat_status}) | Max 63d Correlation {max_corr} with {corr_holding} (Cap allocation <= 0.08 if > 0.75 or HIGH_HEAT_REDUCE_SIZE)
 - Portfolio Tax Context:
 \"\"\"
 {state.get('tax_context', 'No open positions.')}
@@ -695,6 +718,8 @@ Provide your final structured decision."""
                 decision.target_price = min_target
             if decision.allocation_pct > MAX_SINGLE_STOCK_PCT:
                 decision.allocation_pct = MAX_SINGLE_STOCK_PCT
+            if decision.action == "BUY" and (max_corr > 0.75 or heat_status == "HIGH_HEAT_REDUCE_SIZE"):
+                decision.allocation_pct = min(decision.allocation_pct, 0.08)
             return {"trade_decision": decision.model_dump()}
         return {"trade_decision": decision}
     except Exception as e:

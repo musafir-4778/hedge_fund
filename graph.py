@@ -22,6 +22,8 @@ from database import (
     get_top_actionable_rules,
     get_sector_actionable_rules,
     get_regime_balanced_rules,
+    get_regime_balanced_rule_records,
+    record_rules_injected,
     format_agent_scorecard_str,
     get_ist_now,
 )
@@ -32,6 +34,8 @@ from data_tools import (
     get_benchmark_metrics,
     calculate_technical_indicators,
     calculate_risk_boundaries,
+    compute_portfolio_risk_metrics,
+    fetch_pairwise_price_history,
     fetch_fundamental_metrics,
     fetch_recent_stock_news,
     fetch_global_macro_context_and_news,
@@ -109,6 +113,16 @@ def data_and_memory_node(state: InvestmentFirmState) -> Dict[str, Any]:
         f"Cumulative Interest: ₹{tot_interest:,.2f} | Cumulative Tax Paid: ₹{tot_tax:,.2f}"
     )
 
+    price_map = state.get("price_history_map")
+    if price_map is None and positions and not ticker.startswith(("TEST_", "MOCK_")):
+        price_map = fetch_pairwise_price_history([ticker] + [p["ticker"] for p in positions])
+    risk_metrics = compute_portfolio_risk_metrics(
+        candidate_ticker=ticker,
+        active_positions=positions,
+        total_nav=total_nav,
+        price_history_map=price_map,
+    )
+
     p_ctx = {
         "cash": round(cash, 2),
         "liquid_fund_balance": round(liquid_bal, 2),
@@ -119,7 +133,8 @@ def data_and_memory_node(state: InvestmentFirmState) -> Dict[str, Any]:
         "active_positions": positions,
         "sector_weights": sector_weights,
         "tax_summary": tax_summary,
-        "treasury_summary": treasury_str
+        "treasury_summary": treasury_str,
+        "risk_metrics": risk_metrics,
     }
 
     # 3. Technicals & Risk Boundaries (Preserve Point-In-Time if pre-hydrated)
@@ -173,7 +188,11 @@ def data_and_memory_node(state: InvestmentFirmState) -> Dict[str, Any]:
             news = f"{news}\n\n{global_news}"
 
     # 6. Episodic Memory & Historical Scorecard (Balanced Dual-Polarity Retrieval)
-    balanced_rules = get_regime_balanced_rules(sector=sector, market_regime=regime, limit=5)
+    rule_records = get_regime_balanced_rule_records(sector=sector, market_regime=regime, limit=5)
+    balanced_rules = [r["actionable_rule"] for r in rule_records]
+    injected_rule_ids = [int(r["id"]) for r in rule_records if r.get("id")]
+    if injected_rule_ids:
+        record_rules_injected(injected_rule_ids)
     lessons_str = "\n".join([f"- {r}" for r in balanced_rules]) if balanced_rules else "No past trade failure rules recorded yet."
     scorecard_str = format_agent_scorecard_str()
 
@@ -263,6 +282,7 @@ def data_and_memory_node(state: InvestmentFirmState) -> Dict[str, Any]:
             "point_in_time_date": state.get("point_in_time_date"),
             "horizon_mode": state.get("horizon_mode") or "SWING_5D",
             "hard_veto_triggered": True,
+            "injected_rule_ids": injected_rule_ids,
             "trade_decision": hard_veto_decision.model_dump(),
         }
 
@@ -285,6 +305,7 @@ def data_and_memory_node(state: InvestmentFirmState) -> Dict[str, Any]:
         "bear_arguments": [],
         "horizon_mode": state.get("horizon_mode") or "SWING_5D",
         "hard_veto_triggered": False,
+        "injected_rule_ids": injected_rule_ids,
     }
 
 
@@ -406,6 +427,8 @@ def run_investment_committee(
         "point_in_time_date": None,
         "horizon_mode": "SWING_5D",
         "hard_veto_triggered": False,
+        "price_history_map": None,
+        "injected_rule_ids": [],
     }
 
     if point_in_time_state:

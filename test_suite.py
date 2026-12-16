@@ -544,6 +544,112 @@ class TestWealthAgentOffice(unittest.TestCase):
         self.assertEqual(out["trade_decision"]["action"], "HOLD")
         reset_portfolio_account(clean_trades=False)
 
+    def test_18_portfolio_heat_and_correlation(self):
+        """Validates CoT-first Pydantic field ordering, PEG/PE compression, Portfolio Heat, and 63d pairwise correlation."""
+        from state import TradeDecision, TradePostMortem, RiskCommitteeVerdict
+        from data_tools import compute_portfolio_risk_metrics, enrich_valuation_metrics
+
+        self.assertEqual(list(TradeDecision.model_fields.keys())[0], "step_by_step_synthesis")
+        self.assertEqual(list(TradePostMortem.model_fields.keys())[0], "root_cause_analysis")
+        self.assertEqual(list(RiskCommitteeVerdict.model_fields.keys())[0], "aggressive_view")
+
+        val = enrich_valuation_metrics({"pe_ratio": 30.0, "forward_pe": 24.0, "earnings_growth": 0.20})
+        self.assertEqual(val["peg_ratio"], 1.5)
+        self.assertEqual(val["pe_compression_pct"], -20.0)
+
+        dates = pd.date_range("2025-06-01", periods=70, freq="B")
+        rng = np.random.default_rng(42)
+        rets = rng.normal(0.002, 0.015, size=70)
+        p_hold = pd.Series(100.0 * np.cumprod(1.0 + rets), index=dates)
+        p_cand = pd.Series(200.0 * np.cumprod(1.0 + rets * 1.05 + 0.0005), index=dates)
+
+        positions = [
+            {"ticker": "TEST_HOLD.NS", "avg_price": 100.0, "stop_loss": 92.0, "qty": 50},
+            {"ticker": "TEST_FREE.NS", "avg_price": 100.0, "stop_loss": 108.0, "qty": 50},
+        ]
+        rm = compute_portfolio_risk_metrics(
+            candidate_ticker="TEST_CAND.NS",
+            active_positions=positions,
+            total_nav=10000.0,
+            price_history_map={"TEST_CAND.NS": p_cand, "TEST_HOLD.NS": p_hold},
+        )
+        self.assertEqual(rm["open_risk_inr"], 400.0)
+        self.assertEqual(rm["open_risk_pct"], 4.0)
+        self.assertEqual(rm["heat_status"], "MODERATE_HEAT")
+        self.assertGreater(rm["max_correlation"], 0.90)
+        self.assertEqual(rm["most_correlated_holding"], "TEST_HOLD.NS")
+
+    def test_19_counterfactual_veto_audit(self):
+        """Validates veto_log counterfactual MISSED_WINNER audit and rule efficacy pruning."""
+        from database import (
+            log_vetoed_candidate,
+            get_unaudited_vetoes,
+            get_all_post_mortems,
+            save_trade_post_mortem,
+            record_rules_injected,
+            record_rule_injection_outcome,
+            prune_obsolete_rules,
+            get_db_connection,
+        )
+        from reflection_engine import audit_vetoed_opportunities
+
+        veto_id = log_vetoed_candidate(
+            veto_date="2025-08-01",
+            ticker="TEST_MISSED.NS",
+            sector="Industrials",
+            market_regime="BULL_STAGE2",
+            price_at_veto=100.0,
+            stop_at_veto=92.0,
+            rs_alpha_at_veto=0.08,
+            vetoing_stage="RISK_COMMITTEE",
+            rationale="Volume marginally below threshold.",
+        )
+        self.assertTrue(any(v["id"] == veto_id for v in get_unaudited_vetoes()))
+
+        fwd_dates = pd.date_range("2025-08-01", periods=10, freq="B")
+        fwd_df = pd.DataFrame({
+            "Open": np.linspace(100, 115, 10),
+            "High": np.linspace(102, 118, 10),
+            "Low": np.full(10, 96.0),
+            "Close": np.linspace(101, 117, 10),
+        }, index=fwd_dates)
+
+        relaxations = audit_vetoed_opportunities(historical_data={"TEST_MISSED.NS": fwd_df})
+        self.assertTrue(any(r.get("ticker") == "TEST_MISSED.NS" for r in relaxations))
+        self.assertFalse(any(v["id"] == veto_id for v in get_unaudited_vetoes()))
+        pms = get_all_post_mortems(limit=5)
+        self.assertEqual(pms[0]["outcome"], "MISSED_WINNER")
+        self.assertEqual(pms[0]["rule_polarity"], "OPPORTUNITY_LEEWAY")
+
+        # Verify DEFENSIVE_GUARDRAIL auto-deprecation (< 35% win rate after >= 5 injections)
+        bad_id = save_trade_post_mortem(
+            snapshot_id=0,
+            ticker="TEST_BADRULE.NS",
+            sector="Industrials",
+            outcome="LOSS",
+            pnl_pct=-0.05,
+            holding_days=5,
+            primary_driver="FALSE_BREAKOUT_LOW_VOLUME",
+            accurate_agent="RISK_COMMITTEE",
+            failed_agent="TECHNICAL",
+            root_cause="Bad signal.",
+            actionable_rule="Test guardrail for efficacy pruning verification.",
+            applicable_regime="BULL_STAGE2",
+            rule_polarity="DEFENSIVE_GUARDRAIL",
+            is_active=1,
+        )
+        for _ in range(5):
+            record_rules_injected([bad_id])
+        record_rule_injection_outcome([bad_id], outcome_win=True)
+        for _ in range(4):
+            record_rule_injection_outcome([bad_id], outcome_win=False)
+
+        prune_res = prune_obsolete_rules(min_injections=5, min_win_rate=0.35, max_trade_age=90)
+        self.assertGreaterEqual(prune_res["pruned_low_efficacy"], 1)
+        with get_db_connection() as conn:
+            is_act = conn.execute("SELECT is_active FROM trade_post_mortems WHERE id = ?;", (bad_id,)).fetchone()[0]
+        self.assertEqual(is_act, 0)
+
 
 
 if __name__ == "__main__":

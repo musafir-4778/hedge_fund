@@ -133,14 +133,17 @@ def execute_buy_decision(
     new_cash = cash - total_cost
     update_cash(new_cash)
 
-    # Save thesis snapshot
+    # Save thesis snapshot (include injected_rule_ids for effectiveness tracking)
+    snap_indicators = dict(tech or {})
+    if state.get("injected_rule_ids"):
+        snap_indicators["injected_rule_ids"] = state["injected_rule_ids"]
     snap_id = save_thesis_snapshot(
         ticker=ticker,
         sector=sector,
         entry_price=current_price,
         stop_loss=decision.stop_loss_price,
         target_price=decision.target_price,
-        indicators=tech,
+        indicators=snap_indicators,
         technical_report=state.get("technical_report", ""),
         fundamental_report=state.get("fundamental_report", ""),
         news_macro_report=state.get("news_macro_report", ""),

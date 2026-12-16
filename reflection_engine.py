@@ -23,6 +23,9 @@ from database import (
     close_thesis_snapshot,
     save_trade_post_mortem,
     get_db_connection,
+    record_rule_injection_outcome,
+    get_unaudited_vetoes,
+    mark_veto_audited,
 )
 from state import TradePostMortem
 
@@ -93,6 +96,16 @@ def run_post_mortem_audit(
         outcome = "LOSS"
     else:
         outcome = "BREAKEVEN"
+
+    # Update effectiveness tracking for rules injected into this trade's committee
+    try:
+        ind_raw = snapshot.get("indicators_json")
+        ind_obj = json.loads(ind_raw) if isinstance(ind_raw, str) and ind_raw else {}
+        injected_ids = ind_obj.get("injected_rule_ids") or position.get("injected_rule_ids") or []
+        if injected_ids and outcome in ("WIN", "LOSS"):
+            record_rule_injection_outcome(injected_ids, outcome_win=(outcome == "WIN"))
+    except Exception:
+        pass
 
     try:
         open_dt = parse_datetime(opened_at)
@@ -315,16 +328,111 @@ def audit_vetoed_opportunities(
 ) -> List[Dict[str, Any]]:
     """Audits vetoed committee candidates to detect False Negatives (Inaction Bias).
 
-    If a stock vetoed by the committee subsequently rallied >= 12% without triggering a
-    major drawdown, this auditor formulates an Opportunity Leeway Rule to counterbalance defensive scars.
+    Scans both `veto_log` (audited=0) and legacy `thesis_snapshots` (status='VETOED').
+    If a vetoed stock rallies >= +12% without touching `stop_at_veto`, formulates
+    an OPPORTUNITY_LEEWAY rule via TradePostMortem and updates the scorecard.
     """
     import yfinance as yf
-    from database import get_db_connection, save_trade_post_mortem, record_rule_veto_outcome
+    from database import get_db_connection, save_trade_post_mortem
 
     audited_relaxations = []
+
+    def _get_forward_df(sym: str, veto_date: str):
+        df = None
+        if historical_data and sym in historical_data:
+            df = historical_data[sym]
+        elif not sym.startswith(("MOCK_", "TEST_")):
+            df = yf.download(sym, start=veto_date, period="3mo", interval="1d", progress=False)
+        if df is None or df.empty:
+            return None
+        try:
+            fwd = df.loc[veto_date:] if veto_date in df.index else df[df.index.strftime("%Y-%m-%d") >= veto_date]
+            if len(fwd) > 1 and str(fwd.index[0])[:10] == veto_date:
+                fwd = fwd.iloc[1:]
+            return fwd
+        except Exception:
+            return df
+
+    # 1. Counterfactual Audit on veto_log (audited = 0)
+    for row in get_unaudited_vetoes(limit=50):
+        veto_id = int(row["id"])
+        sym = row["ticker"]
+        sec = row.get("sector", "General")
+        veto_date = str(row["veto_date"])[:10]
+        entry_p = float(row["price_at_veto"])
+        stop_p = float(row.get("stop_at_veto") or (entry_p * 0.92))
+        regime = row.get("market_regime") or "BULL_STAGE2"
+        stage = str(row.get("vetoing_stage") or "RISK_COMMITTEE").upper()
+        failed_agent = stage if stage in ("RISK_COMMITTEE", "BULL_BEAR_DEBATE") else "RISK_COMMITTEE"
+
+        try:
+            fwd_df = _get_forward_df(sym, veto_date)
+            if fwd_df is None or len(fwd_df) < 5 or entry_p <= 0:
+                continue
+
+            high_p = float(fwd_df["High"].max())
+            low_p = float(fwd_df["Low"].min())
+            max_gain = (high_p - entry_p) / entry_p
+
+            if high_p >= (entry_p * 1.12) and low_p > stop_p:
+                if _is_mock_mode() or sym.startswith(("MOCK_", "TEST_")):
+                    rule_text = (
+                        f"In {regime}, avoid vetoing {sec} RS leaders solely on marginal volume or streak checks; "
+                        f"allow 8% tactical entry rather than missing +{max_gain*100:.1f}% rallies."
+                    )
+                    root_cause_txt = (
+                        f"Counterfactual audit on {sym} showed a +{max_gain*100:.1f}% rally above ₹{entry_p:,.2f} "
+                        f"without hitting stop ₹{stop_p:,.2f}; {failed_agent} was overly defensive."
+                    )
+                else:
+                    prompt = (
+                        f"You audited a counterfactual MISSED_WINNER in {sym} ({sec}) vetoed on {veto_date} "
+                        f"in regime {regime} by {failed_agent}. Price at veto: ₹{entry_p:,.2f}, stop: ₹{stop_p:,.2f}, "
+                        f"original rationale: {row.get('rationale', '')}. It subsequently surged +{max_gain*100:.1f}% "
+                        f"(High ₹{high_p:,.2f}) without hitting stop (Low ₹{low_p:,.2f}). "
+                        f"Formulate ONE OPPORTUNITY_LEEWAY rule (no ticker names) with outcome='MISSED_WINNER' and failed_agent='{failed_agent}'."
+                    )
+                    llm = get_deep_think_llm(temperature=0.1).with_structured_output(TradePostMortem)
+                    pm_obj: TradePostMortem = paced_llm_invoke(llm, prompt, is_deep_think=True, schema=TradePostMortem)
+                    rule_text = pm_obj.actionable_rule
+                    root_cause_txt = pm_obj.root_cause_analysis or pm_obj.rationale if hasattr(pm_obj, "rationale") else pm_obj.root_cause_analysis
+
+                logger.info(f"[Counterfactual Audit] MISSED_WINNER in {sym}: +{max_gain*100:.1f}% (Low ₹{low_p:,.2f} > Stop ₹{stop_p:,.2f}).")
+                save_trade_post_mortem(
+                    snapshot_id=0,
+                    ticker=sym,
+                    sector=sec,
+                    outcome="MISSED_WINNER",
+                    pnl_pct=round(max_gain, 4),
+                    holding_days=len(fwd_df),
+                    primary_driver="OVER_DEFENSIVE_VETO_PARALYSIS",
+                    accurate_agent="BULL_BEAR_DEBATE" if failed_agent == "RISK_COMMITTEE" else "TECHNICAL",
+                    failed_agent=failed_agent,
+                    root_cause=root_cause_txt,
+                    actionable_rule=rule_text,
+                    applicable_regime=regime if regime in ("BULL_STAGE2", "CHOPPY_RANGE", "BEAR_RISK_OFF") else "BULL_STAGE2",
+                    rule_polarity="OPPORTUNITY_LEEWAY",
+                    market_regime=regime,
+                    rule_type="RELAXATION_RULE",
+                    success_score=1.5,
+                    false_veto_count=0,
+                    is_active=1,
+                )
+                audited_relaxations.append({
+                    "veto_id": veto_id,
+                    "ticker": sym,
+                    "max_gain_pct": round(max_gain * 100, 2),
+                    "relaxation_rule": rule_text,
+                })
+
+            if len(fwd_df) >= 20 or (historical_data and sym in historical_data):
+                mark_veto_audited(veto_id)
+        except Exception as e:
+            logger.debug(f"[Counterfactual Audit] Error on veto {veto_id} ({sym}): {e}")
+
+    # 2. Legacy check on thesis_snapshots WHERE status = 'VETOED'
     with get_db_connection() as conn:
-        cursor = conn.cursor()
-        rows = cursor.execute(
+        rows = conn.execute(
             """
             SELECT id, ticker, sector, opened_at, entry_price, stop_loss, target_price,
                    pm_rationale, debate_summary
@@ -340,37 +448,25 @@ def audit_vetoed_opportunities(
         sec = r["sector"]
         veto_date = r["opened_at"][:10]
         entry_p = float(r["entry_price"])
+        stop_p = float(r["stop_loss"] or (entry_p * 0.92))
 
-        # Fetch forward price action (60 trading days)
         try:
-            df = None
-            if historical_data and sym in historical_data:
-                df = historical_data[sym]
-            else:
-                df = yf.download(sym, start=veto_date, period="3mo", interval="1d", progress=False)
-
-            if df is None or len(df) < 5:
-                continue
-
-            # Forward window from veto date
-            fwd_df = df.loc[veto_date:] if veto_date in df.index else df
-            if len(fwd_df) < 5:
+            fwd_df = _get_forward_df(sym, veto_date)
+            if fwd_df is None or len(fwd_df) < 5 or entry_p <= 0:
                 continue
 
             high_p = float(fwd_df["High"].max())
             low_p = float(fwd_df["Low"].min())
             max_gain = (high_p - entry_p) / entry_p
-            max_drawdown = (low_p - entry_p) / entry_p
 
-            # False Negative Threshold: Rallied >= 12% without falling below standard stop (> -8%)
-            if max_gain >= 0.12 and max_drawdown > -0.08:
+            if high_p >= (entry_p * 1.12) and low_p > stop_p:
                 rule_text = (
                     f"During market recoveries or Stage-2 transitions, relax the breakout volume gate to 0.80x-0.85x "
                     f"and allow 50% position sizing for decoupled {sec} leaders exhibiting positive RS Alpha."
                 )
                 logger.info(f"[Inaction Bias Audit] False Veto detected in {sym}: Rallied +{max_gain*100:.1f}%. Formulating opportunity leeway rule.")
 
-                pm_id = save_trade_post_mortem(
+                save_trade_post_mortem(
                     snapshot_id=snap_id,
                     ticker=sym,
                     sector=sec,
@@ -391,7 +487,6 @@ def audit_vetoed_opportunities(
                     is_active=1
                 )
 
-                # Mark snapshot audited
                 with get_db_connection() as conn:
                     conn.execute("UPDATE thesis_snapshots SET status = 'AUDITED_MISSED_WINNER' WHERE id = ?;", (snap_id,))
                     conn.commit()
