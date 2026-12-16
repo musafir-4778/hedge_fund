@@ -123,6 +123,9 @@ def data_and_memory_node(state: InvestmentFirmState) -> Dict[str, Any]:
         price_history_map=price_map,
     )
 
+    held_pos = next((p for p in positions if p.get("ticker") == ticker), None)
+    is_active_holding = held_pos is not None
+
     p_ctx = {
         "cash": round(cash, 2),
         "liquid_fund_balance": round(liquid_bal, 2),
@@ -131,6 +134,8 @@ def data_and_memory_node(state: InvestmentFirmState) -> Dict[str, Any]:
         "total_interest_earned": round(tot_interest, 2),
         "total_tax_paid": round(tot_tax, 2),
         "active_positions": positions,
+        "is_active_holding": is_active_holding,
+        "held_position": held_pos,
         "sector_weights": sector_weights,
         "tax_summary": tax_summary,
         "treasury_summary": treasury_str,
@@ -211,8 +216,8 @@ def data_and_memory_node(state: InvestmentFirmState) -> Dict[str, Any]:
     has_strong_rs = rs_alpha >= 0.03 and float(fundamentals.get("operating_cash_flow", 0.0) or 0.0) > 0
 
     hard_veto_decision = None
-    # Hard Veto 0: Small-Account Whole-Share Concentration Guard (₹10k–₹50k budgets)
-    if total_nav > 0 and total_nav <= 50000 and latest_close > (total_nav * 0.22):
+    # Hard Veto 0: Small-Account Whole-Share Concentration Guard (₹10k–₹50k budgets, new entries only)
+    if not is_active_holding and total_nav > 0 and total_nav <= 50000 and latest_close > (total_nav * 0.22):
         logger.info(f"[Zero-Token Short-Circuit] Granularity Veto for {ticker}: 1 share (₹{latest_close:,.2f}) exceeds 22% of ₹{total_nav:,.2f} NAV.")
         hard_veto_decision = TradeDecision(
             ticker=ticker,
@@ -226,22 +231,22 @@ def data_and_memory_node(state: InvestmentFirmState) -> Dict[str, Any]:
             rationale=f"Deterministic Granularity Guard: Single share price ₹{latest_close:,.2f} exceeds 22% of ₹{total_nav:,.2f} account NAV, preventing balanced sizing."
         )
 
-    # Hard Veto 1: Severe non-financial earnings collapse (< -20%)
+    # Hard Veto 1: Severe non-financial earnings collapse (< -20%) -> SELL if held, HOLD if new
     if not hard_veto_decision and not is_financial and not (is_defensive and has_strong_rs) and earnings_growth < -0.20:
         logger.info(f"[Zero-Token Short-Circuit] Hard Veto 1 triggered for {ticker}: Severe earnings contraction ({earnings_growth*100:.1f}% < -20%).")
         hard_veto_decision = TradeDecision(
             ticker=ticker,
-            action="HOLD",
-            conviction="LOW",
+            action="SELL" if is_active_holding else "HOLD",
+            conviction="HIGH" if is_active_holding else "LOW",
             allocation_pct=0.0,
             entry_price=latest_close,
             stop_loss_price=hard_stop,
             target_price=min_target,
             holding_horizon_days=30,
-            rationale=f"Deterministic Hard Veto: Severe earnings contraction of {earnings_growth*100:.1f}% (< -20%) violates capital preservation rules."
+            rationale=f"Deterministic Hard {'Exit' if is_active_holding else 'Veto'}: Severe earnings contraction of {earnings_growth*100:.1f}% (< -20%) violates capital preservation rules."
         )
 
-    # Hard Veto 2: Bear Market breakdown below 50-day SMA
+    # Hard Veto 2: Bear Market breakdown below 50-day SMA -> SELL if held, HOLD if new
     bm_close = float(benchmark_metrics.get("nifty_close", 0.0) or 0.0)
     bm_sma50 = float(benchmark_metrics.get("nifty_sma50", 0.0) or 0.0)
     benchmark_downtrend = (bm_close > 0 and bm_sma50 > 0 and bm_close < bm_sma50) or (regime == "BEAR_RISK_OFF")
@@ -251,14 +256,14 @@ def data_and_memory_node(state: InvestmentFirmState) -> Dict[str, Any]:
         logger.info(f"[Zero-Token Short-Circuit] Hard Veto 2 triggered for {ticker}: Benchmark downtrend and Close ₹{latest_close} < SMA_50 ₹{sma_50}.")
         hard_veto_decision = TradeDecision(
             ticker=ticker,
-            action="HOLD",
-            conviction="LOW",
+            action="SELL" if is_active_holding else "HOLD",
+            conviction="HIGH" if is_active_holding else "LOW",
             allocation_pct=0.0,
             entry_price=latest_close,
             stop_loss_price=hard_stop,
             target_price=min_target,
             holding_horizon_days=30,
-            rationale=f"Deterministic Hard Veto: In benchmark downtrend, Close (₹{latest_close}) broke below 50-SMA (₹{sma_50}) without positive RS Alpha."
+            rationale=f"Deterministic Hard {'Exit' if is_active_holding else 'Veto'}: In benchmark downtrend, Close (₹{latest_close}) broke below 50-SMA (₹{sma_50}) without positive RS Alpha."
         )
 
     if hard_veto_decision:

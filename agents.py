@@ -385,9 +385,22 @@ def risk_committee_node(state: InvestmentFirmState) -> Dict[str, Any]:
     bm = state.get("benchmark_context") or {}
     bm_str = f"Nifty 50: ₹{bm.get('nifty_close', 'N/A')} | 50 SMA: ₹{bm.get('nifty_sma50', 'N/A')} | 200 SMA: ₹{bm.get('nifty_sma200', 'N/A')} | 63d Trend: {bm.get('nifty_trend_63d_pct', 0.0):+.1f}% | India VIX: {vix}"
     horizon = state.get("horizon_mode") or "SWING_5D"
+    held_pos = p_ctx.get("held_position") or next((p for p in (p_ctx.get("active_positions") or []) if p.get("ticker") == ticker), None)
+    held_banner = ""
+    if held_pos:
+        avg_e = float(held_pos.get("avg_price", latest_close) or latest_close)
+        qty_e = int(held_pos.get("qty", 1) or 1)
+        pos_w = (qty_e * latest_close / max(float(p_ctx.get("total_nav", 1.0) or 1.0), 1.0)) * 100.0
+        pnl_e = ((latest_close / max(avg_e, 1e-6)) - 1.0) * 100.0
+        held_banner = (
+            f"\nACTIVE HOLDING AUDIT (ALREADY OWNED): Qty {qty_e} @ Entry ₹{avg_e:,.2f} "
+            f"(Current P&L: {pnl_e:+.2f}%, Weight: {pos_w:.1f}% NAV, Stop ₹{held_pos.get('stop_loss')}).\n"
+            f"- Issue recommended_action = 'VETO' (risk_approved = False) to trigger SELL & free capital if this holding suffered structural breakdown "
+            f"(Close < 50-SMA with negative 21d/63d RS Alpha, Close < 20-SMA on >=1.2x selling volume with RS21 < 0, or oversized >25% weight losing 20-SMA).\n"
+        )
 
     prompt = f"""You are the Unified Risk Committee of an Indian Wealth Management Office.
-Active Trading Horizon: {horizon}
+Active Trading Horizon: {horizon}{held_banner}
 You must conduct a rigorous, SELECTIVE three-angle risk audit on the trade proposal for {ticker}:
 
 1. Aggressive Risk View (Alpha Maximizer):
@@ -586,20 +599,23 @@ def portfolio_manager_node(state: InvestmentFirmState) -> Dict[str, Any]:
                        for fin in ["bank", "financial", "nbfc", "lending", "insurance"])
     earnings_growth = float(fund.get("earnings_growth", 0.0) or 0.0)
 
+    held_pos = p_ctx.get("held_position") or next((p for p in (p_ctx.get("active_positions") or []) if p.get("ticker") == ticker), None)
+    is_held = held_pos is not None
+
     # Deterministic Hard Vetoes (backup if short-circuit did not trigger)
     is_defensive = sector.lower() in ["healthcare", "pharmaceuticals", "pharma"] or "pharma" in industry.lower() or "defense" in industry.lower()
     has_strong_rs = float(tech.get("rs_alpha_63d", 0.0) or 0.0) >= 0.03 and float(fund.get("operating_cash_flow", 0.0) or 0.0) > 0
     if not is_financial and not (is_defensive and has_strong_rs) and earnings_growth < -0.20:
         decision = TradeDecision(
             ticker=ticker,
-            action="HOLD",
-            conviction="LOW",
+            action="SELL" if is_held else "HOLD",
+            conviction="HIGH" if is_held else "LOW",
             allocation_pct=0.0,
             entry_price=latest_close,
             stop_loss_price=hard_stop,
             target_price=min_target,
             holding_horizon_days=30,
-            rationale=f"Deterministic Hard Veto: Severe earnings contraction of {earnings_growth*100:.1f}% (< -20%) violates capital preservation rules."
+            rationale=f"Deterministic Hard {'Exit' if is_held else 'Veto'}: Severe earnings contraction of {earnings_growth*100:.1f}% (< -20%) violates capital preservation rules."
         )
         return {"trade_decision": decision.model_dump()}
 
@@ -613,14 +629,14 @@ def portfolio_manager_node(state: InvestmentFirmState) -> Dict[str, Any]:
     if benchmark_downtrend and is_structural_breakdown:
         decision = TradeDecision(
             ticker=ticker,
-            action="HOLD",
-            conviction="LOW",
+            action="SELL" if is_held else "HOLD",
+            conviction="HIGH" if is_held else "LOW",
             allocation_pct=0.0,
             entry_price=latest_close,
             stop_loss_price=hard_stop,
             target_price=min_target,
             holding_horizon_days=30,
-            rationale=f"Deterministic Hard Veto: In benchmark corrective downtrend, price ₹{latest_close} is below 50 SMA ₹{sma_50}."
+            rationale=f"Deterministic Hard {'Exit' if is_held else 'Veto'}: In benchmark corrective downtrend, price ₹{latest_close} is below 50 SMA ₹{sma_50}."
         )
         return {"trade_decision": decision.model_dump()}
 
@@ -628,18 +644,22 @@ def portfolio_manager_node(state: InvestmentFirmState) -> Dict[str, Any]:
 
     # Fallback / Mock Mode
     if _is_mock_mode():
-        action = "BUY" if (tech.get("stage2_uptrend") and regime != "BEAR_RISK_OFF") else "HOLD"
+        rs21_m = float(tech.get("rs_alpha_21d", 0.0) or 0.0)
+        if is_held and sma_50 > 0 and latest_close < sma_50 and (rs21_m < 0.0 or rs_alpha < 0.0):
+            action = "SELL"
+        else:
+            action = "BUY" if (tech.get("stage2_uptrend") and regime != "BEAR_RISK_OFF") else "HOLD"
         alloc = min(MAX_SINGLE_STOCK_PCT, 0.08) if action == "BUY" else 0.0
         decision = TradeDecision(
             ticker=ticker,
             action=action,
-            conviction="HIGH" if action == "BUY" else "LOW",
+            conviction="HIGH" if action in ("BUY", "SELL") else "LOW",
             allocation_pct=alloc,
             entry_price=latest_close,
             stop_loss_price=hard_stop,
             target_price=min_target,
             holding_horizon_days=30,
-            rationale=f"Automated evaluation for {ticker}: Regime {regime}, Stage-2={tech.get('stage2_uptrend')}."
+            rationale=f"Automated evaluation for {ticker}: Regime {regime}, Stage-2={tech.get('stage2_uptrend')}, Held={is_held}."
         )
         return {"trade_decision": decision.model_dump()}
 
@@ -654,8 +674,24 @@ def portfolio_manager_node(state: InvestmentFirmState) -> Dict[str, Any]:
     corr_holding = risk_m.get("most_correlated_holding", "NONE")
     heat_status = risk_m.get("heat_status", "ZERO_HEAT_FULL_CAPACITY")
 
+    pm_held_block = ""
+    if is_held and held_pos:
+        avg_e = float(held_pos.get("avg_price", latest_close) or latest_close)
+        qty_e = int(held_pos.get("qty", 1) or 1)
+        pos_w = (qty_e * latest_close / max(float(p_ctx.get("total_nav", 1.0) or 1.0), 1.0)) * 100.0
+        pnl_e = ((latest_close / max(avg_e, 1e-6)) - 1.0) * 100.0
+        pm_held_block = (
+            f"\nACTIVE HOLDING EXIT AUDIT (POSITION CURRENTLY OWNED: {qty_e} sh @ ₹{avg_e:,.2f} | P&L {pnl_e:+.2f}% | Weight {pos_w:.1f}%):\n"
+            f"   - Do NOT default to HOLD if this existing holding is broken! Output `action = \"SELL\"` and `allocation_pct = 0.0` to rotate capital out whenever:\n"
+            f"     * Price broke below 50-SMA (₹{sma_50:,.2f}) with negative 21d or 63d RS Alpha;\n"
+            f"     * OR price broke below 20-SMA (₹{tech.get('sma_20', 'N/A')}) on >= 1.2x selling volume with negative 21d RS Alpha;\n"
+            f"     * OR oversized small-account holding (> 25% NAV) broke below 20-SMA with negative 21d RS Alpha;\n"
+            f"     * OR Risk Committee issued `recommended_action = \"VETO\"` / `risk_approved = False` citing thesis invalidation.\n"
+            f"   - Output `action = \"HOLD\"` ONLY when the held stock remains healthy above trend support.\n"
+        )
+
     prompt = f"""You are the Lead Portfolio Manager of an Indian Wealth Management Office.
-Active Trading Horizon: {horizon}
+Active Trading Horizon: {horizon}{pm_held_block}
 You have the final authority to issue an execution order for {ticker}.
 
 Mandatory Rules:

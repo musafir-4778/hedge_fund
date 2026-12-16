@@ -650,6 +650,63 @@ class TestWealthAgentOffice(unittest.TestCase):
             is_act = conn.execute("SELECT is_active FROM trade_post_mortems WHERE id = ?;", (bad_id,)).fetchone()[0]
         self.assertEqual(is_act, 0)
 
+    def test_20_active_holding_sell_exit(self):
+        """Verifies active broken holdings output SELL (not trapped in HOLD) and skip Hard Veto 0."""
+        from database import reset_portfolio_account, add_position, remove_position
+        from graph import data_and_memory_node
+        from agents import portfolio_manager_node
+        import agents as _agents
+
+        reset_portfolio_account(clean_trades=False, initial_capital=5000.0)
+        # 1. Broken 50-SMA holding must output SELL in PM mock/deterministic mode
+        add_position(
+            ticker="TEST_BROKEN.NS",
+            sector="Industrials",
+            qty=1,
+            avg_price=1922.50,
+            stop_loss=1791.82,
+            target_price=2249.20,
+            opened_at="2026-12-07T15:30:00",
+            max_hold_until="2027-01-06",
+            snapshot_id=0,
+        )
+        state_in = data_and_memory_node({
+            "ticker": "TEST_BROKEN.NS",
+            "sector": "Industrials",
+            "market_regime": "CONFIRMED_BULL_STAGE2",
+            "india_vix": 14.5,
+            "horizon_mode": "SWING_5D",
+            "portfolio_context": {},
+            "technicals": {
+                "latest_close": 1837.20,
+                "atr_14": 43.0,
+                "sma_20": 1893.0,
+                "sma_50": 1846.0,
+                "rs_alpha_21d": -0.0526,
+                "rs_alpha_63d": -0.0382,
+                "stage2_uptrend": False,
+            },
+            "fundamentals": {"roe": 0.18, "earnings_growth": 0.10, "operating_cash_flow": 1e9},
+            "recent_news": "No news",
+            "episodic_lessons": "",
+            "agent_scorecard": "",
+            "debate_round": 0,
+            "bull_arguments": [],
+            "bear_arguments": [],
+        })
+        self.assertFalse(state_in.get("hard_veto_triggered"))
+        self.assertTrue(state_in["portfolio_context"]["is_active_holding"])
+
+        orig_mock = _agents._is_mock_mode
+        _agents._is_mock_mode = lambda: True
+        try:
+            pm_out = portfolio_manager_node(state_in)
+            self.assertEqual(pm_out["trade_decision"]["action"], "SELL")
+        finally:
+            _agents._is_mock_mode = orig_mock
+            remove_position("TEST_BROKEN.NS")
+            reset_portfolio_account(clean_trades=False)
+
 
 
 if __name__ == "__main__":
