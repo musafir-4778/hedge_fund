@@ -13,11 +13,12 @@ import yfinance as yf
 from tax_engine import parse_datetime
 
 from config import (
+    BENCHMARK_TICKER,
     get_deep_think_llm,
     paced_llm_invoke,
     GOOGLE_API_KEY,
 )
-from data_tools import get_yf_session
+from data_tools import get_yf_session, get_market_regime
 from database import (
     get_open_thesis_snapshot,
     close_thesis_snapshot,
@@ -26,6 +27,9 @@ from database import (
     record_rule_injection_outcome,
     get_unaudited_vetoes,
     mark_veto_audited,
+    get_portfolio_account,
+    get_all_positions,
+    get_ist_now,
 )
 from state import TradePostMortem
 
@@ -34,6 +38,16 @@ logger = logging.getLogger("wealth_agent_office.reflection")
 
 def _is_mock_mode() -> bool:
     return not bool(GOOGLE_API_KEY)
+
+
+def _flatten_ohlcv_df(df):
+    """Flattens yfinance MultiIndex columns (Price, Ticker) cleanly into single-level OHLCV columns."""
+    import pandas as pd
+    if df is not None and not df.empty and isinstance(df.columns, pd.MultiIndex):
+        out = df.copy()
+        out.columns = out.columns.get_level_values(0)
+        return out
+    return df
 
 
 def calculate_excursions(ticker: str, opened_at_str: str, closed_at_str: Optional[str], entry_price: float):
@@ -45,8 +59,10 @@ def calculate_excursions(ticker: str, opened_at_str: str, closed_at_str: Optiona
         start_date = opened_dt.strftime("%Y-%m-%d")
         closed_dt = parse_datetime(closed_at_str) if closed_at_str else datetime.now()
         end_date = (closed_dt + timedelta(days=1)).strftime("%Y-%m-%d")
-        df = yf.download(ticker, start=start_date, end=end_date, interval="1d", session=get_yf_session(), progress=False)
-        if df.empty or "High" not in df:
+        df = _flatten_ohlcv_df(
+            yf.download(ticker, start=start_date, end=end_date, interval="1d", session=get_yf_session(), progress=False)
+        )
+        if df is None or df.empty or "High" not in df:
             return 0.0, 0.0
 
         highest = float(df["High"].max())
@@ -85,8 +101,17 @@ def run_post_mortem_audit(
         snapshot = get_open_thesis_snapshot(ticker)
 
     if not snapshot:
-        logger.warning(f"[Post-Mortem] No thesis snapshot found for {ticker} (id={snapshot_id}). Skipping.")
-        return None
+        logger.warning(f"[Post-Mortem] No thesis snapshot found for {ticker} (id={snapshot_id}); auditing from position context.")
+        snapshot = {
+            "id": 0,
+            "indicators_json": json.dumps(position.get("indicators") or {}),
+            "technical_report": "Unavailable (direct execution).",
+            "fundamental_report": "Unavailable.",
+            "news_macro_report": "Unavailable.",
+            "debate_summary": "Unavailable.",
+            "pm_rationale": f"Position entered @ ₹{avg_price:,.2f}.",
+        }
+        snapshot_id = 0
 
     # Calculate holding metrics
     pnl_pct = round(((exit_price - avg_price) / avg_price) * 100.0, 2)
@@ -161,15 +186,36 @@ def run_post_mortem_audit(
             "actionable_rule": rule
         }
 
+    # Parse entry indicators and Nifty return during holding period for grounded audit
+    try:
+        entry_ind = json.loads(snapshot.get("indicators_json") or "{}") if isinstance(snapshot.get("indicators_json"), str) else (snapshot.get("indicators_json") or {})
+    except Exception:
+        entry_ind = {}
+
+    nifty_hold_ret_str = "N/A"
+    cur_regime = "BULL_STAGE2"
+    if not ticker.startswith(("MOCK_", "TEST_")):
+        try:
+            cur_regime, _, _ = get_market_regime()
+            s_dt = parse_datetime(opened_at).strftime("%Y-%m-%d")
+            e_dt = ((parse_datetime(closed_at) if closed_at else datetime.now()) + timedelta(days=1)).strftime("%Y-%m-%d")
+            bm_df = _flatten_ohlcv_df(yf.download(BENCHMARK_TICKER, start=s_dt, end=e_dt, interval="1d", session=get_yf_session(), progress=False))
+            if bm_df is not None and len(bm_df) >= 2:
+                bm_ret = ((float(bm_df["Close"].dropna().iloc[-1]) / float(bm_df["Close"].dropna().iloc[0])) - 1.0) * 100.0
+                nifty_hold_ret_str = f"{bm_ret:+.2f}% (Alpha vs Nifty: {pnl_pct - bm_ret:+.2f}%)"
+        except Exception:
+            pass
+
     # Deep Think LLM Audit
     prompt = f"""You are the Chief Post-Mortem Auditor of an Indian Wealth Management Office.
-A trade in {ticker} has just been CLOSED. Conduct an objective root-cause post-mortem.
+A trade in {ticker} ({position.get('sector', 'General')}) has just been CLOSED. Conduct an objective root-cause post-mortem.
 
 Trade Data:
 - Entry Price: ₹{avg_price} | Exit Price: ₹{exit_price} ({exit_reason})
-- Realized Net PnL: ₹{realized_pnl:,.2f} ({pnl_pct}%)
-- Holding Days: {holding_days}
-- Price Excursion: MFE=+{mfe_pct}% | MAE={mae_pct}%
+- Realized Net PnL: ₹{realized_pnl:,.2f} ({pnl_pct:+.2f}%)
+- Benchmark Nifty 50 Return During Hold: {nifty_hold_ret_str} | Market Regime: {cur_regime}
+- Holding Days: {holding_days} | Excursion: MFE=+{mfe_pct}% | MAE={mae_pct}%
+- Entry Technicals: VolRatio={entry_ind.get('volume_ratio', entry_ind.get('volume_ratio_20d', 'N/A'))}x, RSI14={entry_ind.get('rsi_14', 'N/A')}, RS21={entry_ind.get('rs_alpha_21d', 'N/A')}, RS63={entry_ind.get('rs_alpha_63d', 'N/A')}, Stage2={entry_ind.get('stage2_uptrend', 'N/A')}
 
 Original Entry Thesis:
 - Technical Report: {snapshot.get('technical_report')}
@@ -342,7 +388,8 @@ def audit_vetoed_opportunities(
         if historical_data and sym in historical_data:
             df = historical_data[sym]
         elif not sym.startswith(("MOCK_", "TEST_")):
-            df = yf.download(sym, start=veto_date, period="3mo", interval="1d", progress=False)
+            df = yf.download(sym, start=veto_date, period="3mo", interval="1d", session=get_yf_session(), progress=False)
+        df = _flatten_ohlcv_df(df)
         if df is None or df.empty:
             return None
         try:
@@ -503,4 +550,189 @@ def audit_vetoed_opportunities(
             continue
 
     return audited_relaxations
+
+
+def run_daily_portfolio_post_mortem(
+    trade_date: Optional[str] = None,
+    historical_data: Optional[Dict[str, Any]] = None,
+) -> Optional[Dict[str, Any]]:
+    """Runs an idempotent end-of-day portfolio-vs-Nifty post-mortem audit every trading day.
+
+    Even on days where no position hits a hard stop/target, evaluates active holdings'
+    1-day performance vs Nifty 50 (^NSEI), today's closed/opened trades, and worst/best
+    performers so the agents continuously learn from daily alpha/drag.
+    """
+    target_date = (trade_date or get_ist_now()[:10])[:10]
+
+    with get_db_connection() as conn:
+        existing = conn.execute(
+            "SELECT COUNT(*) FROM trade_post_mortems WHERE substr(closed_at, 1, 10) = ? AND outcome = 'LESSON_AUDIT';",
+            (target_date,),
+        ).fetchone()[0]
+        if existing > 0:
+            logger.info(f"[Daily Post-Mortem] Audit already recorded for {target_date}. Skipping duplicate.")
+            return None
+
+        today_trades = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT ticker, action, qty, execution_price, realized_pnl, exit_reason FROM trade_log WHERE substr(timestamp, 1, 10) = ?;",
+                (target_date,),
+            ).fetchall()
+        ]
+        today_vetoes = conn.execute(
+            "SELECT COUNT(*) FROM veto_log WHERE veto_date = ?;",
+            (target_date,),
+        ).fetchone()[0]
+
+    positions = get_all_positions()
+    acc = get_portfolio_account()
+    cash = float(acc.get("cash", 0.0) or 0.0)
+    liq = float(acc.get("liquid_fund_balance", 0.0) or 0.0)
+
+    if not positions and not today_trades:
+        logger.info(f"[Daily Post-Mortem] No active holdings or trades on {target_date}. Skipping.")
+        return None
+
+    # Fetch 1D benchmark & holdings price action
+    syms = list(dict.fromkeys([BENCHMARK_TICKER] + [p["ticker"] for p in positions]))
+    data_map: Dict[str, Any] = {}
+    if historical_data:
+        for s in syms:
+            if s in historical_data:
+                data_map[s] = _flatten_ohlcv_df(historical_data[s])
+    else:
+        try:
+            sess = get_yf_session()
+            raw = yf.download(syms, period="10d", interval="1d", group_by="ticker", session=sess, progress=False)
+            import pandas as pd
+            if isinstance(raw.columns, pd.MultiIndex):
+                lvl0 = set(raw.columns.get_level_values(0))
+                for s in syms:
+                    if s in lvl0:
+                        sub = raw[s].dropna(subset=["Close"])
+                        if not sub.empty:
+                            data_map[s] = sub
+            elif len(syms) == 1 and not raw.empty:
+                data_map[syms[0]] = raw.dropna(subset=["Close"])
+        except Exception as e:
+            logger.debug(f"[Daily Post-Mortem] Market download failed: {e}")
+
+    bm_df = data_map.get(BENCHMARK_TICKER)
+    nifty_1d_pct = 0.0
+    if bm_df is not None and len(bm_df["Close"].dropna()) >= 2:
+        bm_c = bm_df["Close"].dropna()
+        nifty_1d_pct = round(((float(bm_c.iloc[-1]) / float(bm_c.iloc[-2])) - 1.0) * 100.0, 2)
+
+    eq_prev, eq_cur = 0.0, 0.0
+    holding_moves = []
+    for p in positions:
+        sym = p["ticker"]
+        qty = int(p["qty"])
+        avg = float(p["avg_price"])
+        sdf = data_map.get(sym)
+        if sdf is not None and len(sdf["Close"].dropna()) >= 2:
+            sc = sdf["Close"].dropna()
+            c_prev, c_cur = float(sc.iloc[-2]), float(sc.iloc[-1])
+        else:
+            c_prev, c_cur = avg, avg
+        eq_prev += qty * c_prev
+        eq_cur += qty * c_cur
+        chg_pct = round(((c_cur / c_prev) - 1.0) * 100.0, 2) if c_prev > 0 else 0.0
+        holding_moves.append((sym, chg_pct, round((c_cur - c_prev) * qty, 2), round(((c_cur / avg) - 1.0) * 100.0, 2)))
+
+    nav_prev = cash + liq + eq_prev
+    nav_cur = cash + liq + eq_cur
+    port_1d_pct = round(((nav_cur / nav_prev) - 1.0) * 100.0, 2) if nav_prev > 0 else 0.0
+    alpha_1d_pct = round(port_1d_pct - nifty_1d_pct, 2)
+
+    holding_moves.sort(key=lambda x: x[1], reverse=True)
+    best_h = holding_moves[0] if holding_moves else ("NONE", 0.0, 0.0, 0.0)
+    worst_h = holding_moves[-1] if holding_moves else ("NONE", 0.0, 0.0, 0.0)
+
+    regime_str = "CONFIRMED_BULL_STAGE2" if not historical_data else "BULL_STAGE2"
+    if not historical_data:
+        try:
+            regime_str, _, _ = get_market_regime()
+        except Exception:
+            pass
+    app_regime = regime_str if regime_str in ("BULL_STAGE2", "CHOPPY_RANGE", "BEAR_RISK_OFF") else "BULL_STAGE2"
+
+    focus_ticker = worst_h[0] if alpha_1d_pct < 0 else best_h[0]
+    focus_sector = next((p.get("sector", "General") for p in positions if p["ticker"] == focus_ticker), "General")
+
+    if _is_mock_mode() or focus_ticker.startswith(("MOCK_", "TEST_")):
+        pol = "OPPORTUNITY_LEEWAY" if alpha_1d_pct >= 0 else "DEFENSIVE_GUARDRAIL"
+        root_txt = (
+            f"On {target_date}, portfolio 1D return was {port_1d_pct:+.2f}% vs Nifty 50 {nifty_1d_pct:+.2f}% "
+            f"(Alpha {alpha_1d_pct:+.2f}%). Top leader {best_h[0]} ({best_h[1]:+.2f}%) vs lag {worst_h[0]} ({worst_h[1]:+.2f}%)."
+        )
+        rule_txt = (
+            f"In {app_regime}, rotate out of holdings lagging Nifty by >2% below 20/50-SMA on volume and concentrate into "
+            f"high-RS leaders holding >= 1.2x volume support."
+        )
+        drv = "TECHNICAL_BREAKOUT_VALID" if alpha_1d_pct >= 0 else "NIFTY_MACRO_SECTOR_DRAG"
+        acc_ag = "BULL_BEAR_DEBATE" if alpha_1d_pct >= 0 else "RISK_COMMITTEE"
+        fld_ag = "NONE" if alpha_1d_pct >= 0 else "TECHNICAL"
+    else:
+        summary_lines = "\n".join(
+            [f"- {s}: 1D {d:+.2f}% (₹{rs:+.2f}) | Since Entry {cum:+.2f}%" for s, d, rs, cum in holding_moves]
+        ) or "No open holdings."
+        trades_str = ", ".join([f"{t['action']} {t['ticker']} @ ₹{t['execution_price']}" for t in today_trades]) or "None"
+        prompt = f"""You are the Chief Post-Mortem Auditor conducting an end-of-day learning review for {target_date}.
+Portfolio 1D Return: {port_1d_pct:+.2f}% vs Nifty 50: {nifty_1d_pct:+.2f}% (Daily Alpha: {alpha_1d_pct:+.2f}%)
+Market Regime: {regime_str} | Today's Executions: {trades_str} | Positive-RS Vetoes Logged Today: {today_vetoes}
+Holdings Breakdown:
+{summary_lines}
+
+Formulate ONE concrete, generalizable institutional rule comparing today's winners vs laggards relative to Nifty 50.
+MANDATES:
+1. Never name specific company tickers inside actionable_rule.
+2. Focus on actionable entry/exit triggers (e.g., rotating out of <50-SMA negative-RS holdings, volume >=1.3x thresholds, or RSI(2) entry discipline).
+3. Tag applicable_regime as '{app_regime}' and rule_polarity as '{"OPPORTUNITY_LEEWAY" if alpha_1d_pct >= 0 else "DEFENSIVE_GUARDRAIL"}'."""
+        try:
+            llm = get_deep_think_llm(temperature=0.1).with_structured_output(TradePostMortem)
+            audit: TradePostMortem = paced_llm_invoke(llm, prompt, is_deep_think=True, schema=TradePostMortem)
+            root_txt = audit.root_cause_analysis
+            rule_txt = audit.actionable_rule
+            drv = audit.primary_driver
+            acc_ag = audit.accurate_agent
+            fld_ag = audit.failed_agent
+            pol = getattr(audit, "rule_polarity", "OPPORTUNITY_LEEWAY" if alpha_1d_pct >= 0 else "DEFENSIVE_GUARDRAIL")
+        except Exception as e:
+            logger.warning(f"[Daily Post-Mortem] LLM audit failed ({e}); recording quantitative audit.")
+            pol = "OPPORTUNITY_LEEWAY" if alpha_1d_pct >= 0 else "DEFENSIVE_GUARDRAIL"
+            root_txt = f"EOD benchmark audit on {target_date}: Portfolio {port_1d_pct:+.2f}% vs Nifty {nifty_1d_pct:+.2f}% (Alpha {alpha_1d_pct:+.2f}%)."
+            rule_txt = f"In {app_regime}, trim sub-50-SMA negative-RS holdings quickly and allocate strictly to >=1.2x volume RS leaders."
+            drv = "NIFTY_MACRO_SECTOR_DRAG" if alpha_1d_pct < 0 else "TECHNICAL_BREAKOUT_VALID"
+            acc_ag = "RISK_COMMITTEE"
+            fld_ag = "TECHNICAL" if alpha_1d_pct < 0 else "NONE"
+
+    pm_id = save_trade_post_mortem(
+        snapshot_id=0,
+        ticker=focus_ticker,
+        sector=focus_sector,
+        outcome="LESSON_AUDIT",
+        pnl_pct=round(alpha_1d_pct / 100.0, 4),
+        holding_days=1,
+        primary_driver=drv,
+        accurate_agent=acc_ag,
+        failed_agent=fld_ag,
+        root_cause=root_txt,
+        actionable_rule=rule_txt,
+        applicable_regime=app_regime,
+        rule_polarity=pol,
+        market_regime=regime_str,
+        rule_type=pol,
+        is_active=1,
+    )
+    logger.info(f"[Daily Post-Mortem] Recorded LESSON_AUDIT #{pm_id} for {target_date} (Alpha {alpha_1d_pct:+.2f}%).")
+    return {
+        "id": pm_id,
+        "date": target_date,
+        "portfolio_1d_pct": port_1d_pct,
+        "nifty_1d_pct": nifty_1d_pct,
+        "alpha_1d_pct": alpha_1d_pct,
+        "actionable_rule": rule_txt,
+    }
 

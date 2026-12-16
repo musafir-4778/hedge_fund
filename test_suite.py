@@ -707,6 +707,54 @@ class TestWealthAgentOffice(unittest.TestCase):
             remove_position("TEST_BROKEN.NS")
             reset_portfolio_account(clean_trades=False)
 
+    def test_21_daily_eod_postmortem_and_multiindex(self):
+        """Verifies daily EOD benchmark-relative post-mortem idempotency and MultiIndex OHLCV handling."""
+        from database import reset_portfolio_account, add_position, remove_position, get_all_post_mortems
+        from reflection_engine import run_daily_portfolio_post_mortem, _flatten_ohlcv_df
+        from config import BENCHMARK_TICKER
+
+        dates = pd.date_range("2026-12-15", periods=3, freq="B")
+        mi_cols = pd.MultiIndex.from_product([["Open", "High", "Low", "Close", "Volume"], ["TEST_POS.NS"]])
+        mi_df = pd.DataFrame(
+            [[100, 102, 99, 100, 1000], [100, 101, 95, 96, 1200], [96, 98, 94, 95, 1100]],
+            index=dates,
+            columns=mi_cols,
+        )
+        flat = _flatten_ohlcv_df(mi_df)
+        self.assertNotIsInstance(flat.columns, pd.MultiIndex)
+        self.assertEqual(float(flat["High"].max()), 102.0)
+
+        bm_df = pd.DataFrame({"Close": [25000.0, 25000.0, 25000.0]}, index=dates)
+        reset_portfolio_account(clean_trades=False, initial_capital=10000.0)
+        add_position(
+            ticker="TEST_POS.NS",
+            sector="Industrials",
+            qty=10,
+            avg_price=100.0,
+            stop_loss=90.0,
+            target_price=125.0,
+            opened_at="2026-12-15T15:30:00",
+            max_hold_until="2027-01-15",
+            snapshot_id=0,
+        )
+        try:
+            res1 = run_daily_portfolio_post_mortem(
+                trade_date="2026-12-17",
+                historical_data={BENCHMARK_TICKER: bm_df, "TEST_POS.NS": mi_df},
+            )
+            self.assertIsNotNone(res1)
+            pms = get_all_post_mortems(limit=3)
+            self.assertEqual(pms[0]["outcome"], "LESSON_AUDIT")
+            # Same-day repeat call must be strictly idempotent (returns None)
+            res2 = run_daily_portfolio_post_mortem(
+                trade_date="2026-12-17",
+                historical_data={BENCHMARK_TICKER: bm_df, "TEST_POS.NS": mi_df},
+            )
+            self.assertIsNone(res2)
+        finally:
+            remove_position("TEST_POS.NS")
+            reset_portfolio_account(clean_trades=False)
+
 
 
 if __name__ == "__main__":

@@ -189,10 +189,18 @@ def job_trailing_stops_check():
 
 
 def job_daily_close():
-    """Runs at 03:45 PM IST after market close."""
-    logger.info("=== [03:45 PM IST] Logging End-of-Day NAV & Benchmarks ===")
+    """Runs after market close: records NAV, runs daily & counterfactual post-mortem learning, prunes weak rules, and notifies."""
+    logger.info("=== [EOD CLOSE] Logging End-of-Day NAV, Post-Mortem Learning & Benchmarks ===")
     try:
         record_daily_nav()
+        try:
+            from reflection_engine import run_daily_portfolio_post_mortem, audit_vetoed_opportunities
+            from database import prune_stale_or_invalid_rules
+            run_daily_portfolio_post_mortem()
+            audit_vetoed_opportunities()
+            prune_stale_or_invalid_rules(max_age_days=180, max_false_vetoes=3)
+        except Exception as e:
+            logger.warning(f"[EOD Post-Mortem] Reflection/audit step failed: {e}")
         generate_scorecard_report()
         from notifier import notify_evening_summary
         from database import get_portfolio_account, get_all_positions, get_top_actionable_rules
@@ -329,16 +337,9 @@ def handle_hourly_run(force: bool = False, horizon_mode: str = "SWING_5D"):
     else:
         logger.info(f"[Hourly Cycle] Skipping new buys (Positions: {len(holdings)}/{max_pos}, Deployable: ₹{deployable:,.2f}).")
 
-    # 4. EOD Settlement & Counterfactual Audit (3:00 PM+ IST)
+    # 4. EOD Settlement & Robust Daily Post-Mortem Learning (3:00 PM+ IST)
     if hour_ist >= 15 or force:
         job_daily_close()
-        try:
-            from reflection_engine import audit_vetoed_opportunities
-            from database import prune_stale_or_invalid_rules
-            audit_vetoed_opportunities()
-            prune_stale_or_invalid_rules(max_age_days=180, max_false_vetoes=3)
-        except Exception as e:
-            logger.debug(f"[Hourly Cycle] EOD audit/prune skipped: {e}")
 
 
 def run_daemon():
