@@ -35,8 +35,9 @@ from hmmlearn.hmm import GaussianHMM
 from scipy.stats import spearmanr
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import brier_score_loss, roc_auc_score
+from sklearn.neural_network import MLPRegressor
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import QuantileTransformer, StandardScaler
 import xgboost as xgb
 import yfinance as yf
 
@@ -46,6 +47,7 @@ from discovery_engine import load_nifty500_tickers
 from ml_ranker import (
     BASE_FEATURE_COLUMNS,
     CATBOOST_FILENAME,
+    CHAMP_AUX_FILENAME,
     FEATURE_COLUMNS,
     GLOBAL_FACTOR_TICKERS,
     HMM_FILENAME,
@@ -57,6 +59,7 @@ from ml_ranker import (
     RANK_SOURCE_COLUMNS,
     REGIME_FEATURE_COLUMNS,
     XGB_FILENAME,
+    _zscore_expert_output,
     add_cross_sectional_ranks,
     compute_auxiliary_factor_context,
     compute_benchmark_context_series,
@@ -66,10 +69,11 @@ from ml_ranker import (
 )
 
 try:
-    from catboost import CatBoostClassifier
+    from catboost import CatBoostClassifier, CatBoostRegressor
     _HAS_CATBOOST = True
 except ImportError:
     CatBoostClassifier = None
+    CatBoostRegressor = None
     _HAS_CATBOOST = False
 
 warnings.filterwarnings("ignore", category=FutureWarning)
@@ -77,6 +81,8 @@ logger = logging.getLogger("wealth_agent_office.train_ml")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s]: %(message)s")
 
 N_CORES = os.cpu_count() or 28
+FEATURE_WORKERS = min(10, N_CORES)
+NIFTY500_CSV_PATH = os.path.join(os.path.dirname(__file__), "data", "ind_nifty500list.csv")
 DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 DEFAULT_PARQUET_PATH = os.path.join(DATA_DIR, "training_cache_nse_max.parquet")
 FEATURES_PARQUET_PATH = os.path.join(DATA_DIR, "training_features_nse_max.parquet")
@@ -457,7 +463,31 @@ def _process_single_ticker_task(
             return None
 
         merged = feat_df.reset_index(drop=True).merge(lbl_df.reset_index(drop=True), on="date", how="inner")
-        return merged if not merged.empty else None
+        if merged.empty:
+            return None
+
+        # Multi-horizon 5d & 10d Nifty excess return targets for CHAMP_A training
+        close_s = df["Close"].astype(np.float64).to_numpy()
+        bm_s = nifty_close.reindex(df.index, method="ffill").to_numpy(dtype=np.float64)
+        m_len = len(df)
+        fwd5 = np.full(m_len, np.nan, dtype=np.float64)
+        fwd10 = np.full(m_len, np.nan, dtype=np.float64)
+        if m_len > 5:
+            s5 = (close_s[5:] / np.where(close_s[:-5] > 0.0, close_s[:-5], np.nan)) - 1.0
+            n5 = (bm_s[5:] / np.where(bm_s[:-5] > 0.0, bm_s[:-5], np.nan)) - 1.0
+            fwd5[:-5] = s5 - n5
+        if m_len > 10:
+            s10 = (close_s[10:] / np.where(close_s[:-10] > 0.0, close_s[:-10], np.nan)) - 1.0
+            n10 = (bm_s[10:] / np.where(bm_s[:-10] > 0.0, bm_s[:-10], np.nan)) - 1.0
+            fwd10[:-10] = s10 - n10
+
+        mh_df = pd.DataFrame({"date": df.index, "fwd_excess_ret_5d": fwd5, "fwd_excess_ret_10d": fwd10})
+        merged = merged.merge(mh_df, on="date", how="inner").dropna(subset=["fwd_excess_ret_5d", "fwd_excess_ret_10d", "fwd_excess_ret_20d"])
+        if merged.empty:
+            return None
+        merged["fwd_excess_ret_5d"] = merged["fwd_excess_ret_5d"].astype("float32")
+        merged["fwd_excess_ret_10d"] = merged["fwd_excess_ret_10d"].astype("float32")
+        return merged
     except Exception as e:
         logger.debug(f"[Features] Ticker {ticker} skipped: {e}")
         return None
@@ -509,10 +539,10 @@ def build_training_panel(
 
     min_tlog = float(np.log1p(max(0.0, min_turnover_inr)))
     logger.info(
-        f"[Features] Computing stock, index-covariance & global-factor features across {len(ticker_slices):,} stocks "
-        f"using {N_CORES} CPU threads..."
+        f"[Features] Computing 83-feature V2 microstructure, VCP & factor-coupling features across "
+        f"{len(ticker_slices):,} stocks using {FEATURE_WORKERS} worker processes..."
     )
-    results = Parallel(n_jobs=N_CORES, backend="loky", batch_size="auto")(
+    results = Parallel(n_jobs=FEATURE_WORKERS, backend="loky", batch_size=24)(
         delayed(_process_single_ticker_task)(
             t,
             grp,
@@ -538,131 +568,151 @@ def build_training_panel(
 
     full_panel["date"] = pd.to_datetime(full_panel["date"]).dt.tz_localize(None).dt.normalize()
 
-    logger.info(f"[Peer Graph] Computing cross-stock leave-one-out sector spillover & ranks across {len(full_panel):,} rows...")
+    logger.info(f"[Peer Graph] Computing V2 cross-stock spillover, liquid-leader diffusion & ranks across {len(full_panel):,} rows...")
     full_panel = add_cross_sectional_ranks(full_panel)
 
     # Filter sparse calendar holidays where fewer than 25 liquid stocks traded
     date_counts = full_panel.groupby("date")["date"].transform("count")
     full_panel = full_panel[date_counts >= 25].sort_values(["date", "ticker"]).reset_index(drop=True)
 
+    # Leave-one-out within-sector forward residual targets (5d & 10d) + Nifty500 indicator
+    sg = full_panel.groupby(["date", "sector_group"], sort=False)
+    cnt_sec = sg["fwd_excess_ret_10d"].transform("count").to_numpy(dtype=np.float64)
+    has_peers = cnt_sec >= 3.0
+    for hor in (5, 10):
+        f_arr = full_panel[f"fwd_excess_ret_{hor}d"].to_numpy(dtype=np.float64)
+        s_arr = sg[f"fwd_excess_ret_{hor}d"].transform("sum").to_numpy(dtype=np.float64)
+        sec_mean = np.where(has_peers, (s_arr - f_arr) / np.maximum(cnt_sec - 1.0, 1.0), 0.0)
+        full_panel[f"fwd_sec_neut_{hor}d"] = (f_arr - sec_mean).astype("float32")
+
+    denom_vol = np.clip(full_panel["volatility_21d"].to_numpy(dtype=np.float64) * np.sqrt(20.0), 0.04, 0.50)
+    full_panel["fwd_risk_adj_20d"] = (full_panel["fwd_excess_ret_20d"].to_numpy(dtype=np.float64) / denom_vol).clip(-8.0, 8.0).astype("float32")
+
+    n500_set = {item["ticker"] for item in load_nifty500_tickers()}
+    full_panel["is_nifty500"] = full_panel["ticker"].isin(n500_set).astype("int8")
+
     for col in FEATURE_COLUMNS:
         full_panel[col] = full_panel[col].astype("float32")
     full_panel["target"] = full_panel["target"].astype("int32")
-    full_panel["fwd_excess_ret_20d"] = full_panel["fwd_excess_ret_20d"].astype("float32")
+    for tc in ("fwd_excess_ret_20d", "fwd_excess_ret_10d", "fwd_excess_ret_5d", "fwd_sec_neut_10d", "fwd_sec_neut_5d", "fwd_risk_adj_20d"):
+        full_panel[tc] = full_panel[tc].astype("float32")
 
     logger.info(
-        f"[Features] Built complete cross-stock panel: {len(full_panel):,} rows | "
+        f"[Features] Built complete V2 cross-stock panel: {len(full_panel):,} rows | "
         f"{full_panel['ticker'].nunique():,} stocks ({full_panel['date'].min().date()} -> {full_panel['date'].max().date()}) | "
         f"Features: {len(FEATURE_COLUMNS)} | Positive Rate: {full_panel['target'].mean():.2%}"
     )
     return full_panel, bench_ctx
 
 
-def _train_xgb_gpu(
+def _zscore_by_date(df: pd.DataFrame, col: str, clip_val: float = 3.5) -> np.ndarray:
+    """Computes cross-sectional z-score per date cleanly for regression training."""
+    s = df[col].astype(np.float64)
+    g = s.groupby(df["date"])
+    m = g.transform("mean")
+    sd = g.transform("std").replace(0.0, np.nan).fillna(1.0)
+    return ((s - m) / sd).clip(-clip_val, clip_val).fillna(0.0).to_numpy(dtype=np.float32)
+
+
+def _train_xgb_rmse_gpu(
     X_fit_f32: np.ndarray,
     y_fit: np.ndarray,
     X_es_f32: np.ndarray,
     y_es: np.ndarray,
-) -> xgb.XGBClassifier:
-    """Trains XGBoost on RTX 4060 CUDA scaled for multi-million-row panel and resets device='cpu'."""
-    min_cw = max(500, min(2000, len(X_fit_f32) // 1000))
+    label: str = "sec10",
+) -> xgb.XGBRegressor:
+    """Trains RMSE + Heavy-L2 XGBoost on RTX 4060 CUDA and resets device='cpu' for headless CI."""
+    min_cw = max(500, min(3000, len(X_fit_f32) // 800))
     xgb_kwargs = dict(
-        n_estimators=1800,
+        objective="reg:squarederror",
+        n_estimators=2400,
         learning_rate=0.02,
-        max_depth=4,
-        subsample=0.7,
-        colsample_bytree=0.5,
-        colsample_bylevel=0.7,
+        max_depth=5,
+        subsample=0.65,
+        colsample_bytree=0.25,
+        colsample_bynode=0.50,
         min_child_weight=min_cw,
-        reg_alpha=10.0,
-        reg_lambda=50.0,
-        max_bin=64,
+        reg_alpha=20.0,
+        reg_lambda=250.0,
+        max_bin=128,
         tree_method="hist",
         n_jobs=N_CORES,
-        eval_metric="logloss",
+        eval_metric="rmse",
         early_stopping_rounds=100,
         random_state=42,
     )
     try:
-        xgb_model = xgb.XGBClassifier(device="cuda", **xgb_kwargs)
+        xgb_model = xgb.XGBRegressor(device="cuda", **xgb_kwargs)
         xgb_model.fit(X_fit_f32, y_fit, eval_set=[(X_es_f32, y_es)], verbose=False)
-        logger.info(f"[XGBoost] Trained on RTX 4060 CUDA (best_iteration={xgb_model.best_iteration}).")
+        logger.info(f"[XGBoost-{label}] Trained on RTX 4060 CUDA (best_iteration={xgb_model.best_iteration}).")
     except Exception as e:
-        logger.warning(f"[XGBoost] CUDA unavailable ({e}); falling back to CPU histogram training.")
-        xgb_model = xgb.XGBClassifier(device="cpu", **xgb_kwargs)
+        logger.warning(f"[XGBoost-{label}] CUDA unavailable ({e}); falling back to CPU histogram training.")
+        xgb_model = xgb.XGBRegressor(device="cpu", **xgb_kwargs)
         xgb_model.fit(X_fit_f32, y_fit, eval_set=[(X_es_f32, y_es)], verbose=False)
 
-    # CRITICAL: Reset device to CPU so GitHub Actions loads without CUDA
     xgb_model.set_params(device="cpu")
     return xgb_model
 
 
-def _train_catboost_gpu(
+def _train_catboost_rmse_gpu(
     X_fit_f32: np.ndarray,
     y_fit: np.ndarray,
     X_es_f32: np.ndarray,
     y_es: np.ndarray,
+    label: str = "sec5",
 ) -> Optional[Any]:
-    """Trains CatBoost oblivious trees on RTX 4060 GPU (with automatic CPU fallback)."""
-    if not _HAS_CATBOOST or CatBoostClassifier is None:
+    """Trains stochastic Bernoulli RMSE CatBoost oblivious trees on RTX 4060 GPU (with CPU fallback)."""
+    if not _HAS_CATBOOST or CatBoostRegressor is None:
         return None
     cb_kwargs = dict(
-        iterations=1800,
+        loss_function="RMSE",
+        eval_metric="RMSE",
+        iterations=2200,
         learning_rate=0.025,
-        depth=5,
-        l2_leaf_reg=35.0,
+        depth=6,
+        l2_leaf_reg=120.0,
+        bootstrap_type="Bernoulli",
+        subsample=0.60,
+        random_strength=3.0,
         random_seed=42,
-        eval_metric="Logloss",
         early_stopping_rounds=100,
         allow_writing_files=False,
         verbose=False,
     )
     try:
-        cb_model = CatBoostClassifier(task_type="GPU", **cb_kwargs)
+        cb_model = CatBoostRegressor(task_type="GPU", **cb_kwargs)
         cb_model.fit(X_fit_f32, y_fit, eval_set=(X_es_f32, y_es), use_best_model=True)
-        logger.info(f"[CatBoost] Trained on RTX 4060 GPU (best_iteration={cb_model.get_best_iteration()}).")
+        logger.info(f"[CatBoost-{label}] Trained on RTX 4060 GPU (best_iteration={cb_model.get_best_iteration()}).")
         return cb_model
     except Exception as e:
-        logger.warning(f"[CatBoost] GPU unavailable ({e}); falling back to CPU training.")
-        cb_model = CatBoostClassifier(task_type="CPU", thread_count=N_CORES, **cb_kwargs)
+        logger.warning(f"[CatBoost-{label}] GPU unavailable ({e}); falling back to CPU training.")
+        cb_model = CatBoostRegressor(task_type="CPU", thread_count=N_CORES, **cb_kwargs)
         cb_model.fit(X_fit_f32, y_fit, eval_set=(X_es_f32, y_es), use_best_model=True)
         return cb_model
 
 
-def _train_gpu_models(
-    X_fit_f32: np.ndarray,
-    y_fit: np.ndarray,
-    X_es_f32: np.ndarray,
-    y_es: np.ndarray,
-) -> Tuple[xgb.XGBClassifier, Optional[Any]]:
-    """Sequentially schedules RTX 4060 CUDA models (XGBoost -> CatBoost) alongside CPU threads."""
-    xgb_model = _train_xgb_gpu(X_fit_f32, y_fit, X_es_f32, y_es)
-    cb_model = _train_catboost_gpu(X_fit_f32, y_fit, X_es_f32, y_es)
-    return xgb_model, cb_model
-
-
-def _train_lgbm_cpu(
+def _train_lgbm_rmse_cpu(
     X_fit_f32: pd.DataFrame,
     y_fit: np.ndarray,
     X_es_f32: pd.DataFrame,
     y_es: np.ndarray,
-) -> lgb.LGBMClassifier:
-    """Trains LightGBM across all CPU threads (OpenMP)."""
-    min_cs = max(500, min(2000, len(X_fit_f32) // 1000))
-    lgbm_model = lgb.LGBMClassifier(
-        n_estimators=1800,
+) -> lgb.LGBMRegressor:
+    """Trains Heavy-L2 ColSub LightGBM RMSE across CPU threads (OpenMP)."""
+    min_cs = max(500, min(3000, len(X_fit_f32) // 800))
+    lgbm_model = lgb.LGBMRegressor(
+        objective="regression",
+        n_estimators=2400,
         learning_rate=0.02,
-        max_depth=4,
-        num_leaves=15,
-        subsample=0.7,
+        max_depth=5,
+        num_leaves=24,
+        subsample=0.65,
         subsample_freq=1,
-        colsample_bytree=0.5,
+        colsample_bytree=0.25,
         min_child_samples=min_cs,
-        reg_alpha=10.0,
-        reg_lambda=50.0,
+        reg_alpha=20.0,
+        reg_lambda=250.0,
         n_jobs=-1,
         force_col_wise=True,
-        metric="binary_logloss",
         random_state=42,
         verbose=-1,
     )
@@ -672,7 +722,7 @@ def _train_lgbm_cpu(
         eval_set=[(X_es_f32, y_es)],
         callbacks=[lgb.early_stopping(100, verbose=False)],
     )
-    logger.info(f"[LightGBM] Trained on {N_CORES} CPU threads (best_iteration={lgbm_model.best_iteration_}).")
+    logger.info(f"[LightGBM-sec10] Trained on {N_CORES} CPU threads (best_iteration={lgbm_model.best_iteration_}).")
     return lgbm_model
 
 
@@ -826,17 +876,21 @@ def train_and_export(
         and os.path.exists(FEATURES_PARQUET_PATH)
         and os.path.exists(BENCH_PARQUET_PATH)
     )
+    req_target_cols = ["fwd_sec_neut_10d", "fwd_sec_neut_5d", "fwd_excess_ret_10d", "fwd_excess_ret_5d", "fwd_risk_adj_20d", "is_nifty500"]
     if use_cached_features:
-        logger.info(f"[Features] Loading pre-computed cross-stock panel from {FEATURES_PARQUET_PATH}...")
+        logger.info(f"[Features] Checking pre-computed V2 panel {FEATURES_PARQUET_PATH}...")
         full_panel = pd.read_parquet(FEATURES_PARQUET_PATH)
-        if all(c in full_panel.columns for c in FEATURE_COLUMNS):
+        if all(c in full_panel.columns for c in FEATURE_COLUMNS + req_target_cols):
             full_panel["date"] = pd.to_datetime(full_panel["date"]).dt.tz_localize(None).dt.normalize()
             bench_ctx = pd.read_parquet(BENCH_PARQUET_PATH)
             idx_col = "date" if "date" in bench_ctx.columns else bench_ctx.columns[0]
             bench_ctx[idx_col] = pd.to_datetime(bench_ctx[idx_col]).dt.tz_localize(None).dt.normalize()
             bench_ctx = bench_ctx.set_index(idx_col).sort_index()
         else:
+            logger.info("[Features] Rebuilding panel for upgraded 83-feature V2 schema...")
             use_cached_features = False
+            del full_panel
+            gc.collect()
 
     if not use_cached_features:
         raw_panel, known_sectors = download_or_load_max_nse_panel(
@@ -903,9 +957,25 @@ def train_and_export(
     X_pre_arr = np.ascontiguousarray(X_pre_df.to_numpy(dtype=np.float32))
     X_val_arr = np.ascontiguousarray(X_val_df.to_numpy(dtype=np.float32))
 
-    y_fit = fit_df["target"].to_numpy(dtype=np.int32)
-    y_es = es_df["target"].to_numpy(dtype=np.int32)
-    y_pre = pre_oos_df["target"].to_numpy(dtype=np.int32)
+    # Cross-sectionally standardized targets per date (strictly leak-free per date)
+    fit_df["y_z_ex5"] = _zscore_by_date(fit_df, "fwd_excess_ret_5d")
+    fit_df["y_z_ex10"] = _zscore_by_date(fit_df, "fwd_excess_ret_10d")
+    fit_df["y_z_sec5"] = _zscore_by_date(fit_df, "fwd_sec_neut_5d")
+    fit_df["y_z_sec10"] = _zscore_by_date(fit_df, "fwd_sec_neut_10d")
+    fit_df["y_z_sh20"] = _zscore_by_date(fit_df, "fwd_risk_adj_20d")
+
+    es_df["y_z_ex5"] = _zscore_by_date(es_df, "fwd_excess_ret_5d")
+    es_df["y_z_ex10"] = _zscore_by_date(es_df, "fwd_excess_ret_10d")
+    es_df["y_z_sec5"] = _zscore_by_date(es_df, "fwd_sec_neut_5d")
+    es_df["y_z_sec10"] = _zscore_by_date(es_df, "fwd_sec_neut_10d")
+    es_df["y_z_sh20"] = _zscore_by_date(es_df, "fwd_risk_adj_20d")
+
+    y_fit_sec10 = fit_df["y_z_sec10"].to_numpy(dtype=np.float32)
+    y_es_sec10 = es_df["y_z_sec10"].to_numpy(dtype=np.float32)
+    y_fit_sec5 = fit_df["y_z_sec5"].to_numpy(dtype=np.float32)
+    y_es_sec5 = es_df["y_z_sec5"].to_numpy(dtype=np.float32)
+
+    y_pre_bin = pre_oos_df["target"].to_numpy(dtype=np.int32)
     y_val = val_df["target"].to_numpy(dtype=np.int32)
 
     # Fit LogisticRegression linear baseline on combined pre-OOS data
@@ -915,51 +985,155 @@ def train_and_export(
             ("clf", LogisticRegression(max_iter=1000, C=0.1, random_state=42)),
         ]
     )
-    logreg_pipe.fit(X_pre_arr, y_pre)
+    logreg_pipe.fit(X_pre_arr, y_pre_bin)
     logreg_probs = logreg_pipe.predict_proba(X_val_arr)[:, 1]
     logreg_ic, logreg_icir = _compute_daily_rank_ic(val_df, logreg_probs)
+    del logreg_pipe
 
-    # Simultaneous RTX 4060 GPU (XGBoost + CatBoost) + 28-Thread CPU (LightGBM) + Gaussian HMM
-    with ThreadPoolExecutor(max_workers=3) as executor:
-        f_gpu = executor.submit(_train_gpu_models, X_fit_arr, y_fit, X_es_arr, y_es)
-        f_lgbm = executor.submit(_train_lgbm_cpu, X_fit_df, y_fit, X_es_df, y_es)
-        f_hmm = executor.submit(_train_hmm_regime, bench_ctx, es_cutoff)
+    # Memory-safe GPU + CPU CHAMP_A Heterogeneous Training:
+    # 1. GBDT RMSE Experts on RTX 4060 CUDA & OpenMP CPU + 4-state Gaussian HMM
+    trained_lgbm = _train_lgbm_rmse_cpu(X_fit_df, y_fit_sec10, X_es_df, y_es_sec10)
+    trained_xgb = _train_xgb_rmse_gpu(X_fit_arr, y_fit_sec10, X_es_arr, y_es_sec10, label="sec10")
+    trained_xgb5 = _train_xgb_rmse_gpu(X_fit_arr, y_fit_sec5, X_es_arr, y_es_sec5, label="sec5")
+    trained_cat = _train_catboost_rmse_gpu(X_fit_arr, y_fit_sec5, X_es_arr, y_es_sec5, label="sec5")
+    trained_hmm, hmm_state_map = _train_hmm_regime(bench_ctx, es_cutoff)
 
-        trained_xgb, trained_cat = f_gpu.result()
-        trained_lgbm = f_lgbm.result()
-        trained_hmm, hmm_state_map = f_hmm.result()
+    # 2. Rank-Gaussian Neural MLP Committee trained on strided pre-OOS dates (CPU multi-core BLAS)
+    pre_df_comb = pd.concat([fit_df, es_df], ignore_index=True)
+    pre_dates_u = np.sort(pre_df_comb["date"].unique())
+    stride_dates = set(pre_dates_u[::2]) if len(pre_dates_u) > 40 else set(pre_dates_u)
+    stride_mask = pre_df_comb["date"].isin(stride_dates).to_numpy()
 
-    xgb_probs = trained_xgb.predict_proba(X_val_arr)[:, 1]
-    lgbm_probs = trained_lgbm.predict_proba(X_val_df)[:, 1]
-    prob_list = [lgbm_probs, xgb_probs]
-    cat_ic = 0.0
-    if trained_cat is not None:
-        cat_probs = np.asarray(trained_cat.predict_proba(X_val_arr)[:, 1], dtype=np.float64)
-        cat_ic, _ = _compute_daily_rank_ic(val_df, cat_probs)
-        prob_list.append(cat_probs)
-    ensemble_probs = np.mean(prob_list, axis=0)
+    X_mlp_raw = np.ascontiguousarray(pre_df_comb.loc[stride_mask, FEATURE_COLUMNS].to_numpy(dtype=np.float32))
+    Y_sec4 = pre_df_comb.loc[stride_mask, ["y_z_ex5", "y_z_ex10", "y_z_sec5", "y_z_sec10"]].to_numpy(dtype=np.float32)
+    Y_sh4 = pre_df_comb.loc[stride_mask, ["y_z_ex5", "y_z_ex10", "y_z_sec10", "y_z_sh20"]].to_numpy(dtype=np.float32)
+    del pre_df_comb
+    gc.collect()
 
-    xgb_ic, _ = _compute_daily_rank_ic(val_df, xgb_probs)
-    lgbm_ic, _ = _compute_daily_rank_ic(val_df, lgbm_probs)
-    ens_ic, ens_icir = _compute_daily_rank_ic(val_df, ensemble_probs)
+    qt = QuantileTransformer(n_quantiles=512, output_distribution="normal", subsample=150000, random_state=42)
+    X_mlp_q = qt.fit_transform(X_mlp_raw).astype(np.float32)
+    del X_mlp_raw
+    gc.collect()
 
-    pooled_ic_val = spearmanr(ensemble_probs, val_df["fwd_excess_ret_20d"]).statistic
+    max_it = 26 if len(X_mlp_q) > 50000 else 60
+    bs_mlp = min(8192, max(128, len(X_mlp_q) // 20))
+    mlp_160_a = MLPRegressor(
+        hidden_layer_sizes=(160, 80), activation="relu", alpha=12.0, batch_size=bs_mlp,
+        learning_rate="adaptive", learning_rate_init=1e-3, max_iter=max_it,
+        early_stopping=True, n_iter_no_change=5, validation_fraction=0.1, tol=5e-4, random_state=42,
+    ).fit(X_mlp_q, Y_sec4)
+    mlp_160_b = MLPRegressor(
+        hidden_layer_sizes=(160, 80), activation="relu", alpha=12.0, batch_size=bs_mlp,
+        learning_rate="adaptive", learning_rate_init=1e-3, max_iter=max_it,
+        early_stopping=True, n_iter_no_change=5, validation_fraction=0.1, tol=5e-4, random_state=77,
+    ).fit(X_mlp_q, Y_sec4)
+    mlp_256_tanh = MLPRegressor(
+        hidden_layer_sizes=(256, 64), activation="tanh", alpha=15.0, batch_size=bs_mlp,
+        learning_rate="adaptive", learning_rate_init=1e-3, max_iter=max_it + 2,
+        early_stopping=True, n_iter_no_change=5, validation_fraction=0.1, tol=5e-4, random_state=42,
+    ).fit(X_mlp_q, Y_sh4)
+    mlp_128_relu = MLPRegressor(
+        hidden_layer_sizes=(128, 64), activation="relu", alpha=10.0, batch_size=bs_mlp,
+        learning_rate="adaptive", learning_rate_init=1e-3, max_iter=max_it + 2,
+        early_stopping=True, n_iter_no_change=5, validation_fraction=0.1, tol=5e-4, random_state=42,
+    ).fit(X_mlp_q, Y_sh4)
+    logger.info("[Neural Committee] Trained 4 Rank-Gaussian Multi-Task MLPs (ReLU-160 2seed, Tanh-256, ReLU-128).")
+    del X_mlp_q, Y_sec4, Y_sh4
+    gc.collect()
+
+    # Compute ES stats (for single-ticker fallback standardization & probability calibration) + OOS Predictions
+    expert_weights = {
+        "mlp_160_80_2seed": 0.22,
+        "mlp_256_64_tanh": 0.14,
+        "mlp_128_64_relu": 0.12,
+        "lgb_rmse_sec10": 0.18,
+        "xgb_rmse_sec10": 0.16,
+        "xgb_rmse_sec5": 0.10,
+        "cat_rmse_sec5": 0.08,
+    }
+    expert_stats: Dict[str, Dict[str, float]] = {}
+
+    def _raw_preds_dict(X_df_in: pd.DataFrame, X_arr_in: np.ndarray) -> Dict[str, np.ndarray]:
+        out_r = {
+            "lgb_rmse_sec10": np.asarray(trained_lgbm.predict(X_df_in), dtype=np.float64),
+            "xgb_rmse_sec10": np.asarray(trained_xgb.predict(X_arr_in), dtype=np.float64),
+            "xgb_rmse_sec5": np.asarray(trained_xgb5.predict(X_arr_in), dtype=np.float64),
+            "cat_rmse_sec5": np.asarray(trained_cat.predict(X_arr_in), dtype=np.float64) if trained_cat is not None else np.zeros(len(X_arr_in), dtype=np.float64),
+        }
+        Xq_in = qt.transform(X_arr_in).astype(np.float32)
+        for mobj, mname in [(mlp_160_a, "mlp_160_a"), (mlp_160_b, "mlp_160_b"), (mlp_256_tanh, "mlp_256_64_tanh"), (mlp_128_relu, "mlp_128_64_relu")]:
+            pm = np.asarray(mobj.predict(Xq_in), dtype=np.float64)
+            if pm.ndim == 1:
+                pm = pm[:, None]
+            for j in range(pm.shape[1]):
+                out_r[f"{mname}_col{j}"] = pm[:, j]
+        return out_r
+
+    es_raw = _raw_preds_dict(X_es_df, X_es_arr)
+    for k, arr in es_raw.items():
+        expert_stats[k] = {"mean": round(float(np.mean(arr)), 6), "std": round(float(np.std(arr)) or 1.0, 6)}
+
+    def _stack_from_raw(raw_map: Dict[str, np.ndarray], dates_arr: np.ndarray) -> Tuple[np.ndarray, Dict[str, np.ndarray]]:
+        z_map: Dict[str, np.ndarray] = {}
+        for k in ("lgb_rmse_sec10", "xgb_rmse_sec10", "xgb_rmse_sec5", "cat_rmse_sec5"):
+            z_map[k] = _zscore_expert_output(raw_map[k], dates_arr)
+        for base_k, comb_k in [("mlp_160_a", "mlp_160_a"), ("mlp_160_b", "mlp_160_b"), ("mlp_256_64_tanh", "mlp_256_64_tanh"), ("mlp_128_64_relu", "mlp_128_64_relu")]:
+            cols_z = [_zscore_expert_output(raw_map[f"{base_k}_col{j}"], dates_arr) for j in range(4)]
+            z_map[comb_k] = _zscore_expert_output(np.mean(cols_z, axis=0), dates_arr)
+        z_map["mlp_160_80_2seed"] = _zscore_expert_output(0.5 * (z_map["mlp_160_a"] + z_map["mlp_160_b"]), dates_arr)
+
+        w_sum = sum(expert_weights.values())
+        ens_z = np.zeros(len(dates_arr), dtype=np.float64)
+        for k, w in expert_weights.items():
+            ens_z += (w / w_sum) * z_map[k]
+        return ens_z, z_map
+
+    es_dates = es_df["date"].to_numpy()
+    es_ens_z, _ = _stack_from_raw(es_raw, es_dates)
+    y_es_bin = (es_df["fwd_excess_ret_20d"].to_numpy() > 0.0).astype(np.int32)
+    cal_lr = LogisticRegression(C=1.0)
+    cal_lr.fit(es_ens_z[:, None], y_es_bin)
+    cal_a = float(cal_lr.coef_[0][0])
+    cal_b = float(cal_lr.intercept_[0])
+    if cal_a <= 0.05:
+        cal_a, cal_b = 0.45, -0.05
+
+    val_dates = val_df["date"].to_numpy()
+    val_raw = _raw_preds_dict(X_val_df, X_val_arr)
+    ens_z_val, val_z_map = _stack_from_raw(val_raw, val_dates)
+    ensemble_probs = np.clip(1.0 / (1.0 + np.exp(-(cal_a * ens_z_val + cal_b))), 0.01, 0.99)
+
+    lgbm_ic, _ = _compute_daily_rank_ic(val_df, val_z_map["lgb_rmse_sec10"])
+    xgb_ic, _ = _compute_daily_rank_ic(val_df, val_z_map["xgb_rmse_sec10"])
+    xgb5_ic, _ = _compute_daily_rank_ic(val_df, val_z_map["xgb_rmse_sec5"])
+    cat_ic, _ = _compute_daily_rank_ic(val_df, val_z_map["cat_rmse_sec5"])
+    mlp_ic, _ = _compute_daily_rank_ic(val_df, 0.46 * val_z_map["mlp_160_80_2seed"] + 0.29 * val_z_map["mlp_256_64_tanh"] + 0.25 * val_z_map["mlp_128_64_relu"])
+    ens_ic, ens_icir = _compute_daily_rank_ic(val_df, ens_z_val)
+
+    pooled_ic_val = spearmanr(ens_z_val, val_df["fwd_excess_ret_20d"]).statistic
     pooled_ic = round(float(pooled_ic_val) if np.isfinite(pooled_ic_val) else 0.0, 5)
     val_auc = round(float(roc_auc_score(y_val, ensemble_probs)), 4)
     val_brier = round(float(brier_score_loss(y_val, ensemble_probs)), 4)
-    deciles = _compute_decile_spread(val_df, ensemble_probs)
+    deciles = _compute_decile_spread(val_df, ens_z_val)
 
-    logger.info("=" * 76)
+    # Also measure Practical Live Sub-Universes: Liquid (>=10Cr) & Nifty 500
+    liq10_df = val_df[val_df["turnover_log"] >= np.log1p(1e8)]
+    n500_df = val_df[val_df["is_nifty500"] == 1]
+    liq10_ic, _ = _compute_daily_rank_ic(liq10_df, ens_z_val[val_df["turnover_log"].to_numpy() >= np.log1p(1e8)])
+    n500_ic, _ = _compute_daily_rank_ic(n500_df, ens_z_val[val_df["is_nifty500"].to_numpy() == 1])
+
+    logger.info("=" * 78)
     logger.info(
         f" Strict Unseen OOS Evaluation (>= {val_start.date()}, {len(val_df):,} rows across "
         f"{val_df['ticker'].nunique():,} stocks)"
     )
     logger.info(f" - LogisticRegression Baseline IC : {logreg_ic:+.5f} (ICIR={logreg_icir:+.2f})")
-    logger.info(f" - LightGBM Daily Spearman IC     : {lgbm_ic:+.5f}")
-    logger.info(f" - XGBoost (GPU) Daily IC         : {xgb_ic:+.5f}")
-    if trained_cat is not None:
-        logger.info(f" - CatBoost (GPU) Daily IC        : {cat_ic:+.5f}")
-    logger.info(f" - 3-Model Ensemble Daily IC      : {ens_ic:+.5f} (ICIR={ens_icir:+.2f}) | Pooled IC: {pooled_ic:+.5f}")
+    logger.info(f" - LightGBM RMSE (sec10) Daily IC : {lgbm_ic:+.5f}")
+    logger.info(f" - XGBoost CUDA (sec10/sec5) IC   : {xgb_ic:+.5f} / {xgb5_ic:+.5f}")
+    logger.info(f" - CatBoost GPU (sec5) Daily IC   : {cat_ic:+.5f}")
+    logger.info(f" - Rank-Gauss Neural Committee IC : {mlp_ic:+.5f}")
+    logger.info(f" - CHAMP_A 7-Expert Stack IC      : {ens_ic:+.5f} (ICIR={ens_icir:+.2f}) | Pooled IC: {pooled_ic:+.5f}")
+    logger.info(f" - Liquid (>=10Cr) IC / Nifty500  : {liq10_ic:+.5f} / {n500_ic:+.5f}")
     logger.info(f" - Ensemble AUC / Brier Score     : {val_auc:.4f} / {val_brier:.4f}")
     logger.info(
         f" - Top-Decile 20d Excess Ret      : {deciles['top_decile_excess_ret']*100:+.2f}% "
@@ -967,7 +1141,7 @@ def train_and_export(
         f"Bottom-Decile: {deciles['bottom_decile_excess_ret']*100:+.2f}% | "
         f"Spread: {deciles['decile_spread']*100:+.2f}%"
     )
-    logger.info("=" * 76)
+    logger.info("=" * 78)
     top_importances = _log_top_feature_importances(trained_lgbm, trained_xgb, trained_cat, FEATURE_COLUMNS)
 
     gate_ic = ens_ic > 0.02
@@ -1010,6 +1184,7 @@ def train_and_export(
     lgbm_path = os.path.join(models_dir, LGBM_FILENAME)
     xgb_path = os.path.join(models_dir, XGB_FILENAME)
     cat_path = os.path.join(models_dir, CATBOOST_FILENAME)
+    aux_path = os.path.join(models_dir, CHAMP_AUX_FILENAME)
     hmm_path = os.path.join(models_dir, HMM_FILENAME)
     manifest_path = os.path.join(models_dir, MANIFEST_FILENAME)
 
@@ -1017,10 +1192,24 @@ def train_and_export(
     joblib.dump(trained_xgb, xgb_path, compress=3)
     if trained_cat is not None:
         joblib.dump(trained_cat, cat_path, compress=3)
+    aux_bundle = {
+        "xgb_sec5": trained_xgb5,
+        "qt": qt,
+        "mlp_160_a": mlp_160_a,
+        "mlp_160_b": mlp_160_b,
+        "mlp_256_tanh": mlp_256_tanh,
+        "mlp_128_relu": mlp_128_relu,
+    }
+    joblib.dump(aux_bundle, aux_path, compress=3)
     joblib.dump(trained_hmm, hmm_path, compress=3)
 
     manifest = {
-        "dataset": "NSE_COMPLETE_MAX_HISTORY_SECTOR_SPILLOVER",
+        "dataset": "NSE_COMPLETE_MAX_HISTORY_V2_SPILLOVER",
+        "ensemble_mode": "champion_zstack_v2",
+        "expert_weights": expert_weights,
+        "expert_stats": expert_stats,
+        "win_prob_cal_a": round(cal_a, 6),
+        "win_prob_cal_b": round(cal_b, 6),
         "universe_stocks": int(full_panel["ticker"].nunique()),
         "date_range": f"{full_panel['date'].min().date()} -> {full_panel['date'].max().date()}",
         "feature_names": FEATURE_COLUMNS,
@@ -1041,7 +1230,11 @@ def train_and_export(
         "logreg_baseline_ic": logreg_ic,
         "lgbm_ic": lgbm_ic,
         "xgb_ic": xgb_ic,
+        "xgb5_ic": xgb5_ic,
         "catboost_ic": cat_ic if trained_cat is not None else None,
+        "neural_committee_ic": mlp_ic,
+        "liq10_ic": liq10_ic,
+        "nifty500_ic": n500_ic,
         "val_auc": val_auc,
         "val_brier": val_brier,
         "top_decile_excess_ret": deciles["top_decile_excess_ret"],
@@ -1061,9 +1254,10 @@ def train_and_export(
     reset_ml_cache()
     cat_kb = f", {CATBOOST_FILENAME} ({os.path.getsize(cat_path)/1024:.0f} KB)" if trained_cat is not None else ""
     logger.info(
-        f"[Export] Saved artifacts to {models_dir}: "
+        f"[Export] Saved V2 CHAMP_A artifacts to {models_dir}: "
         f"{LGBM_FILENAME} ({os.path.getsize(lgbm_path)/1024:.0f} KB), "
         f"{XGB_FILENAME} ({os.path.getsize(xgb_path)/1024:.0f} KB){cat_kb}, "
+        f"{CHAMP_AUX_FILENAME} ({os.path.getsize(aux_path)/1024:.0f} KB), "
         f"{HMM_FILENAME} ({os.path.getsize(hmm_path)/1024:.0f} KB), "
         f"{MANIFEST_FILENAME}"
     )
