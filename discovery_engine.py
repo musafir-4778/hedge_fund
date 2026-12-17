@@ -72,27 +72,34 @@ def _attach_ml_scores_and_sort(
     universe_frames: Dict[str, pd.DataFrame],
     nifty_series: pd.Series,
     vix_series: Optional[pd.Series] = None,
+    sector_group_map: Optional[Dict[str, str]] = None,
+    sector_series_map: Optional[Dict[str, pd.Series]] = None,
+    global_series_map: Optional[Dict[str, pd.Series]] = None,
 ) -> List[Dict[str, Any]]:
-    """Scores survivors with Nifty-500 cross-sectional ML probabilities and sorts by `ml_win_prob`.
-
-    Falls back silently to deterministic `rank_score` ordering when ML artifacts are absent or fail.
-    """
+    """Scores survivors with cross-stock peer spillover & Nifty/Sector/Global ML ensemble."""
     if not survivors:
         return survivors
 
     try:
         from ml_ranker import (
+            compute_auxiliary_factor_context,
             compute_benchmark_context_series,
             compute_ticker_feature_frame,
-            score_candidates,
             load_ml_artifacts,
+            load_nse_sector_lookup,
+            score_candidates,
         )
 
         if load_ml_artifacts() is None or nifty_series is None or nifty_series.empty:
             survivors.sort(key=lambda x: x["rank_score"], reverse=True)
             return survivors
 
+        sec_lookup = dict(load_nse_sector_lookup())
+        if sector_group_map:
+            sec_lookup.update(sector_group_map)
+
         bench_ctx = compute_benchmark_context_series(nifty_series, vix_close=vix_series)
+        aux_ctx = compute_auxiliary_factor_context(sector_series_map, global_series_map)
         feat_rows = []
         for sym, df_sym in universe_frames.items():
             f_row = compute_ticker_feature_frame(
@@ -101,6 +108,8 @@ def _attach_ml_scores_and_sort(
                 nifty_close=nifty_series,
                 vix_close=vix_series,
                 bench_ctx=bench_ctx,
+                sector_group=sec_lookup.get(sym, "INFRA_CAPGOODS"),
+                aux_ctx=aux_ctx,
                 latest_only=True,
             )
             if not f_row.empty:
@@ -110,7 +119,7 @@ def _attach_ml_scores_and_sort(
             survivors.sort(key=lambda x: x["rank_score"], reverse=True)
             return survivors
 
-        # Align all feature rows to the latest common benchmark date so cross-sectional ranks compare peers
+        # Align all feature rows to the latest common benchmark date so peer spillover & ranks compare peers
         feat_df = pd.concat(feat_rows, ignore_index=True)
         feat_df["date"] = feat_df["date"].max()
         scored_df = score_candidates(feat_df)
@@ -160,8 +169,13 @@ def run_quant_screener(
     """
     logger.info(f"Running Stage -1: Quant + ML Screener (mode={horizon_mode})...")
     universe = load_nifty500_tickers(sample_limit=universe_limit)
+    from ml_ranker import GLOBAL_FACTOR_TICKERS, NSE_SECTOR_INDEX_TICKERS, map_industry_to_sector_group
+
+    sector_idx_syms = list(dict.fromkeys(NSE_SECTOR_INDEX_TICKERS.values()))
     ticker_map = {item["ticker"]: item for item in universe}
-    symbols_to_download = list(ticker_map.keys()) + [BENCHMARK_TICKER, VIX_TICKER]
+    symbols_to_download = list(
+        dict.fromkeys(list(ticker_map.keys()) + [BENCHMARK_TICKER, VIX_TICKER] + sector_idx_syms + GLOBAL_FACTOR_TICKERS)
+    )
 
     try:
         sess = get_yf_session()
@@ -265,7 +279,34 @@ def run_quant_screener(
             continue
 
     # Rank survivors by ML win probability descending (with graceful deterministic fallback)
-    candidates = _attach_ml_scores_and_sort(candidates, valid_frames, nifty_series, vix_series=vix_series)
+    sec_grp_map = {
+        item["ticker"]: map_industry_to_sector_group(item.get("industry"))
+        for item in universe
+    }
+    sec_series_map: Dict[str, pd.Series] = {}
+    for s_sym in sector_idx_syms:
+        try:
+            if s_sym in data:
+                sec_series_map[s_sym] = data[s_sym]["Close"].dropna()
+        except Exception:
+            pass
+    glob_series_map: Dict[str, pd.Series] = {}
+    for g_sym in GLOBAL_FACTOR_TICKERS:
+        try:
+            if g_sym in data:
+                glob_series_map[g_sym] = data[g_sym]["Close"].dropna()
+        except Exception:
+            pass
+
+    candidates = _attach_ml_scores_and_sort(
+        candidates,
+        valid_frames,
+        nifty_series,
+        vix_series=vix_series,
+        sector_group_map=sec_grp_map,
+        sector_series_map=sec_series_map,
+        global_series_map=glob_series_map,
+    )
     top_technical_leaders = candidates[:15]
 
     # Run fundamental audits on top ranked technical/ML leaders until up to 5 pass quality checks
@@ -534,7 +575,17 @@ def run_point_in_time_docket(
         except Exception:
             continue
 
-    tech_candidates = _attach_ml_scores_and_sort(tech_candidates, pit_valid_frames, nifty_close_series)
+    from ml_ranker import map_industry_to_sector_group
+    pit_sec_map = {
+        item["ticker"]: map_industry_to_sector_group(item.get("industry"))
+        for item in universe_items
+    }
+    tech_candidates = _attach_ml_scores_and_sort(
+        tech_candidates,
+        pit_valid_frames,
+        nifty_close_series,
+        sector_group_map=pit_sec_map,
+    )
 
     # Fundamental Quality Audit on top 18 technical leaders until 5 pass
     quant_picks = []

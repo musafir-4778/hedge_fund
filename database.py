@@ -798,7 +798,8 @@ def save_trade_post_mortem(
     is_active: int = 1,
     applicable_regime: Optional[str] = None,
     rule_polarity: Optional[str] = None,
-    veto_count: int = 0
+    veto_count: int = 0,
+    closed_at: Optional[str] = None,
 ) -> int:
     """Inserts a structured post-mortem reflection with regime tagging, polarity, and hit-rate tracking."""
     final_regime = applicable_regime or market_regime or "ALL_REGIMES"
@@ -806,6 +807,7 @@ def save_trade_post_mortem(
     if str(final_polarity).strip().upper() == "OPPORTUNITY_UNLOCK":
         final_polarity = "OPPORTUNITY_LEEWAY"
     final_veto = veto_count or false_veto_count or 0
+    closed_ts = closed_at or get_ist_now()
 
     with get_db_connection() as conn:
         cursor = conn.cursor()
@@ -826,7 +828,7 @@ def save_trade_post_mortem(
                     snapshot_id,
                     ticker,
                     sector,
-                    get_ist_now(),
+                    closed_ts,
                     outcome,
                     round(pnl_pct, 4),
                     holding_days,
@@ -858,7 +860,7 @@ def save_trade_post_mortem(
                     snapshot_id,
                     ticker,
                     sector,
-                    get_ist_now(),
+                    closed_ts,
                     outcome,
                     round(pnl_pct, 4),
                     holding_days,

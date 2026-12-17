@@ -1,22 +1,27 @@
-"""train_ml_ranker.py — Offline Parallel ML Ranker & HMM Regime Trainer (i7-14700K + RTX 4060).
+"""train_ml_ranker.py — Offline Max-Scale Parallel ML Ranker & Cross-Stock Spillover Trainer.
 
-Trains a walk-forward purged ensemble (XGBoost on RTX 4060 CUDA + LightGBM on 28 CPU threads
-+ 4-state Gaussian HMM regime detector) over 7 years of Nifty 500 daily OHLCV bars cached locally
-to `data/training_cache_nifty500.parquet`.
+Downloads the largest clean multi-sector Indian equity dataset online:
+- All active NSE equities (~2,600+ EQ/BE stocks from NSE `EQUITY_L.csv` + `ind_niftytotalmarket_list.csv`)
+- Full max available multi-decade OHLCV history (`period="max"`, aligned >= 2007-10-01)
+- All 9 official NSE Sectoral Indices (^NSEBANK, ^CNXIT, ^CNXAUTO, ^CNXPHARMA, ^CNXFMCG,
+  ^CNXMETAL, ^CNXENERGY, ^CNXINFRA, ^CNXREALTY) + Nifty 50 (^NSEI) + India VIX (^INDIAVIX)
+- Cross-market global lead-lag factors (^IXIC Nasdaq, BZ=F Brent Crude, USDINR=X)
 
-Exports portable, CPU-safe artifacts to `models/`:
-- `models/lgbm_swing_ranker.joblib`
-- `models/xgb_swing_ranker.joblib`
-- `models/hmm_regime_model.joblib`
-- `models/feature_manifest.json`
+Engineers multi-stock sector peer spillover & rolling empirical covariance features across
+all 28 CPU threads (`joblib.Parallel`), trains RTX 4060 CUDA (`XGBoost` + `CatBoost`) alongside
+28-thread OpenMP (`LightGBM`) & scaled 4-state `GaussianHMM`, validates strict 20-day purged
+out-of-sample gates, and exports CPU-safe `.joblib` artifacts to `models/`.
 """
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+import gc
+import io
 import json
 import logging
 import os
+import shutil
 import warnings
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -25,6 +30,7 @@ from joblib import Parallel, delayed
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
+import requests
 from hmmlearn.hmm import GaussianHMM
 from scipy.stats import spearmanr
 from sklearn.linear_model import LogisticRegression
@@ -41,16 +47,21 @@ from ml_ranker import (
     BASE_FEATURE_COLUMNS,
     CATBOOST_FILENAME,
     FEATURE_COLUMNS,
+    GLOBAL_FACTOR_TICKERS,
     HMM_FILENAME,
     LGBM_FILENAME,
     MANIFEST_FILENAME,
     MODELS_DIR,
+    NSE_SECTOR_INDEX_TICKERS,
+    PEER_INTERACTION_FEATURES,
     RANK_SOURCE_COLUMNS,
     REGIME_FEATURE_COLUMNS,
     XGB_FILENAME,
     add_cross_sectional_ranks,
+    compute_auxiliary_factor_context,
     compute_benchmark_context_series,
     compute_ticker_feature_frame,
+    map_industry_to_sector_group,
     reset_ml_cache,
 )
 
@@ -66,47 +77,129 @@ logger = logging.getLogger("wealth_agent_office.train_ml")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s]: %(message)s")
 
 N_CORES = os.cpu_count() or 28
-DEFAULT_PARQUET_PATH = os.path.join(os.path.dirname(__file__), "data", "training_cache_nifty500.parquet")
+DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
+DEFAULT_PARQUET_PATH = os.path.join(DATA_DIR, "training_cache_nse_max.parquet")
+FEATURES_PARQUET_PATH = os.path.join(DATA_DIR, "training_features_nse_max.parquet")
+BENCH_PARQUET_PATH = os.path.join(DATA_DIR, "training_bench_nse_max.parquet")
+TOTAL_MARKET_CSV_PATH = os.path.join(DATA_DIR, "ind_niftytotalmarket_list.csv")
+SECTOR_MAP_CSV_PATH = os.path.join(DATA_DIR, "nse_sector_map.csv")
+TMP_BATCH_DIR = os.path.join(DATA_DIR, "_tmp_batches")
+
+NSE_TOTAL_MARKET_URL = "https://www.niftyindices.com/IndexConstituent/ind_niftytotalmarket_list.csv"
+NSE_EQUITY_L_URL = "https://archives.nseindia.com/content/equities/EQUITY_L.csv"
 
 
-def download_or_load_nifty500_panel(
+def fetch_full_nse_universe(universe_limit: Optional[int] = None) -> Tuple[List[str], Dict[str, str]]:
+    """Fetches complete active NSE Equity list + official Nifty Total Market & Nifty 500 Industry tags."""
+    known_sectors: Dict[str, str] = {}
+
+    # 1. Seed from local Nifty 500 CSV
+    for item in load_nifty500_tickers():
+        known_sectors[item["ticker"]] = map_industry_to_sector_group(item.get("industry"))
+
+    sess = requests.Session()
+    sess.headers["User-Agent"] = (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+    )
+
+    # 2. Fetch official Nifty Total Market (750+ stocks with Industry tags)
+    try:
+        r_tm = sess.get(NSE_TOTAL_MARKET_URL, timeout=15)
+        if r_tm.status_code == 200 and "Symbol" in r_tm.text:
+            os.makedirs(DATA_DIR, exist_ok=True)
+            with open(TOTAL_MARKET_CSV_PATH, "w", encoding="utf-8", newline="") as f:
+                f.write(r_tm.text)
+            df_tm = pd.read_csv(io.StringIO(r_tm.text))
+            for _, row in df_tm.iterrows():
+                sym = str(row["Symbol"]).strip()
+                if sym:
+                    known_sectors[f"{sym}.NS"] = map_industry_to_sector_group(str(row.get("Industry", "")))
+            logger.info(f"[Universe] Loaded {len(df_tm)} Nifty Total Market stocks with official Industry labels.")
+    except Exception as e:
+        logger.warning(f"[Universe] Nifty Total Market fetch skipped ({e}).")
+        if os.path.exists(TOTAL_MARKET_CSV_PATH):
+            df_tm = pd.read_csv(TOTAL_MARKET_CSV_PATH)
+            for _, row in df_tm.iterrows():
+                sym = str(row["Symbol"]).strip()
+                if sym:
+                    known_sectors[f"{sym}.NS"] = map_industry_to_sector_group(str(row.get("Industry", "")))
+
+    # 3. Fetch complete NSE active EQUITY_L universe (~2,600+ EQ/BE equities)
+    equity_tickers: List[str] = list(known_sectors.keys())
+    try:
+        r_eq = sess.get(NSE_EQUITY_L_URL, timeout=15)
+        if r_eq.status_code == 200 and "SYMBOL" in r_eq.text:
+            df_eq = pd.read_csv(io.StringIO(r_eq.text))
+            df_eq.columns = [c.strip() for c in df_eq.columns]
+            active_eq = df_eq[df_eq["SERIES"].astype(str).str.strip().isin(["EQ", "BE"])]
+            for sym in active_eq["SYMBOL"].astype(str).str.strip():
+                if sym and sym.isascii():
+                    t_ns = f"{sym}.NS"
+                    if t_ns not in equity_tickers:
+                        equity_tickers.append(t_ns)
+            logger.info(f"[Universe] Merged complete NSE EQUITY_L list -> {len(equity_tickers)} total active NSE equities.")
+    except Exception as e:
+        logger.warning(f"[Universe] NSE EQUITY_L fetch skipped ({e}); using {len(equity_tickers)} tickers.")
+
+    if universe_limit:
+        equity_tickers = equity_tickers[:universe_limit]
+
+    return equity_tickers, known_sectors
+
+
+def download_or_load_max_nse_panel(
     parquet_path: str = DEFAULT_PARQUET_PATH,
     refresh_data: bool = False,
     universe_limit: Optional[int] = None,
-    period: str = "7y",
-) -> pd.DataFrame:
-    """Downloads 7y daily OHLCV for Nifty 500 + Nifty 50 + India VIX or loads Parquet cache."""
+    min_start_date: str = "2007-10-01",
+) -> Tuple[pd.DataFrame, Dict[str, str]]:
+    """Resumable max-history download of all NSE equities + 9 NSE Sector Indices + Global Factors."""
+    equity_tickers, known_sectors = fetch_full_nse_universe(universe_limit=universe_limit)
+
     if not refresh_data and os.path.exists(parquet_path):
-        logger.info(f"[Data] Loading cached OHLCV panel from {parquet_path}...")
+        logger.info(f"[Data] Loading cached max-history NSE panel from {parquet_path}...")
         panel = pd.read_parquet(parquet_path)
         panel["date"] = pd.to_datetime(panel["date"]).dt.tz_localize(None).dt.normalize()
         logger.info(
             f"[Data] Loaded {len(panel):,} bars across {panel['ticker'].nunique()} symbols "
             f"({panel['date'].min().date()} -> {panel['date'].max().date()})."
         )
-        return panel
+        return panel, known_sectors
 
-    universe = load_nifty500_tickers(sample_limit=universe_limit)
-    equity_tickers = [item["ticker"] for item in universe]
-    all_symbols = list(dict.fromkeys([BENCHMARK_TICKER, VIX_TICKER] + equity_tickers))
+    sector_idx_syms = list(dict.fromkeys(NSE_SECTOR_INDEX_TICKERS.values()))
+    all_symbols = list(
+        dict.fromkeys([BENCHMARK_TICKER, VIX_TICKER] + sector_idx_syms + GLOBAL_FACTOR_TICKERS + equity_tickers)
+    )
 
-    logger.info(f"[Data] Downloading {period} daily bars for {len(all_symbols)} symbols in chunks of 50...")
+    os.makedirs(TMP_BATCH_DIR, exist_ok=True)
     sess = get_yf_session()
-    records: List[pd.DataFrame] = []
+    chunk_size = 60
+    total_batches = (len(all_symbols) - 1) // chunk_size + 1
+    logger.info(
+        f"[Data] Downloading period='max' daily bars for {len(all_symbols):,} symbols "
+        f"({len(equity_tickers):,} equities + {len(sector_idx_syms)} NSE Sector Indices + Global Factors) "
+        f"in {total_batches} resumable batches..."
+    )
 
-    chunk_size = 50
-    for idx in range(0, len(all_symbols), chunk_size):
-        chunk = all_symbols[idx : idx + chunk_size]
-        logger.info(
-            f"[Data] Batch {idx // chunk_size + 1}/{(len(all_symbols) - 1) // chunk_size + 1} "
-            f"({len(chunk)} symbols)..."
-        )
+    min_ts = pd.Timestamp(min_start_date)
+    batch_files: List[str] = []
+
+    for b_idx, start_i in enumerate(range(0, len(all_symbols), chunk_size)):
+        batch_path = os.path.join(TMP_BATCH_DIR, f"batch_{b_idx:03d}.parquet")
+        batch_files.append(batch_path)
+        if not refresh_data and os.path.exists(batch_path):
+            continue
+
+        chunk = all_symbols[start_i : start_i + chunk_size]
+        logger.info(f"[Data] Batch {b_idx + 1}/{total_batches} ({len(chunk)} symbols)...")
+
         raw = None
         for attempt in range(2):
             try:
                 raw = yf.download(
                     chunk,
-                    period=period,
+                    period="max",
                     interval="1d",
                     auto_adjust=True,
                     group_by="ticker",
@@ -117,11 +210,12 @@ def download_or_load_nifty500_panel(
                 if raw is not None and not raw.empty:
                     break
             except Exception as e:
-                logger.warning(f"[Data] Batch download attempt {attempt + 1} failed: {e}")
+                logger.warning(f"[Data] Batch {b_idx + 1} attempt {attempt + 1} failed: {e}")
 
         if raw is None or raw.empty:
             continue
 
+        batch_records: List[pd.DataFrame] = []
         if isinstance(raw.columns, pd.MultiIndex):
             lvl0 = set(raw.columns.get_level_values(0))
             for sym in chunk:
@@ -131,37 +225,121 @@ def download_or_load_nifty500_panel(
                 if sub.empty:
                     continue
                 sub = sub.reset_index().rename(columns={"Date": "date", "index": "date"})
-                date_col = "date" if "date" in sub.columns else sub.columns[0]
-                sub = sub.rename(columns={date_col: "date"})
-                keep_cols = [c for c in ["date", "Open", "High", "Low", "Close", "Volume"] if c in sub.columns]
-                sub = sub[keep_cols].copy()
+                dcol = "date" if "date" in sub.columns else sub.columns[0]
+                sub = sub.rename(columns={dcol: "date"})
+                keep = [c for c in ["date", "Open", "High", "Low", "Close", "Volume"] if c in sub.columns]
+                sub = sub[keep].copy()
+                sub["date"] = pd.to_datetime(sub["date"]).dt.tz_localize(None).dt.normalize()
+                sub = sub[sub["date"] >= min_ts]
+                if sub.empty:
+                    continue
+                for col in ["Open", "High", "Low", "Close", "Volume"]:
+                    if col in sub.columns:
+                        sub[col] = pd.to_numeric(sub[col], errors="coerce").astype("float32")
                 sub["ticker"] = sym
-                records.append(sub)
+                batch_records.append(sub)
         elif len(chunk) == 1:
             sub = raw.dropna(subset=["Close"]).copy().reset_index()
-            date_col = "Date" if "Date" in sub.columns else sub.columns[0]
-            sub = sub.rename(columns={date_col: "date"})
-            keep_cols = [c for c in ["date", "Open", "High", "Low", "Close", "Volume"] if c in sub.columns]
-            sub = sub[keep_cols].copy()
-            sub["ticker"] = chunk[0]
-            records.append(sub)
+            dcol = "Date" if "Date" in sub.columns else sub.columns[0]
+            sub = sub.rename(columns={dcol: "date"})
+            keep = [c for c in ["date", "Open", "High", "Low", "Close", "Volume"] if c in sub.columns]
+            sub = sub[keep].copy()
+            sub["date"] = pd.to_datetime(sub["date"]).dt.tz_localize(None).dt.normalize()
+            sub = sub[sub["date"] >= min_ts]
+            if not sub.empty:
+                for col in ["Open", "High", "Low", "Close", "Volume"]:
+                    if col in sub.columns:
+                        sub[col] = pd.to_numeric(sub[col], errors="coerce").astype("float32")
+                sub["ticker"] = chunk[0]
+                batch_records.append(sub)
 
-    if not records:
-        raise RuntimeError("No historical OHLCV data downloaded for training.")
+        if batch_records:
+            pd.concat(batch_records, ignore_index=True).to_parquet(batch_path, index=False)
 
-    panel = pd.concat(records, ignore_index=True)
+    valid_batch_dfs = [pd.read_parquet(bp) for bp in batch_files if os.path.exists(bp)]
+    if not valid_batch_dfs:
+        raise RuntimeError("No historical OHLCV data downloaded across NSE batches.")
+
+    panel = pd.concat(valid_batch_dfs, ignore_index=True)
     panel["date"] = pd.to_datetime(panel["date"]).dt.tz_localize(None).dt.normalize()
-    for col in ["Open", "High", "Low", "Close", "Volume"]:
-        if col in panel.columns:
-            panel[col] = pd.to_numeric(panel[col], errors="coerce").astype("float32")
     panel = panel.dropna(subset=["date", "Close"]).sort_values(["ticker", "date"]).reset_index(drop=True)
 
     os.makedirs(os.path.dirname(parquet_path), exist_ok=True)
     panel.to_parquet(parquet_path, index=False)
+    shutil.rmtree(TMP_BATCH_DIR, ignore_errors=True)
     logger.info(
-        f"[Data] Saved {len(panel):,} rows ({panel['ticker'].nunique()} symbols) to {parquet_path}."
+        f"[Data] Saved {len(panel):,} bars across {panel['ticker'].nunique():,} symbols "
+        f"({panel['date'].min().date()} -> {panel['date'].max().date()}) to {parquet_path}."
     )
-    return panel
+    return panel, known_sectors
+
+
+def assign_causal_sector_groups(
+    raw_panel: pd.DataFrame,
+    known_sectors: Dict[str, str],
+    pre_oos_cutoff: str = "2024-06-20",
+) -> Dict[str, str]:
+    """Maps non-Total-Market NSE equities to their highest-correlated NSE Sector Index pre-OOS."""
+    sector_map = dict(known_sectors)
+    rev_idx_to_sector = {
+        "^NSEBANK": "FINANCIALS",
+        "^CNXIT": "IT",
+        "^CNXAUTO": "AUTO",
+        "^CNXPHARMA": "PHARMA_HEALTH",
+        "^CNXFMCG": "FMCG",
+        "^CNXMETAL": "METALS_CHEM",
+        "^CNXENERGY": "ENERGY_POWER",
+        "^CNXINFRA": "INFRA_CAPGOODS",
+        "^CNXREALTY": "REALTY_TELECOM",
+    }
+    sec_idx_syms = list(rev_idx_to_sector.keys())
+    sec_ret_cols: Dict[str, pd.Series] = {}
+    for s_sym in sec_idx_syms:
+        sdf = raw_panel[raw_panel["ticker"] == s_sym].sort_values("date")
+        if len(sdf) >= 60:
+            s = pd.Series(sdf["Close"].to_numpy(dtype=np.float64), index=pd.to_datetime(sdf["date"]))
+            s = s[~s.index.duplicated(keep="last")].pct_change()
+            sec_ret_cols[s_sym] = s
+
+    if not sec_ret_cols:
+        return sector_map
+
+    sec_ret_df = pd.DataFrame(sec_ret_cols).loc[:pd.Timestamp(pre_oos_cutoff)]
+    macro_and_idx = set([BENCHMARK_TICKER, VIX_TICKER] + sec_idx_syms + GLOBAL_FACTOR_TICKERS)
+    unmapped = [
+        t for t in raw_panel["ticker"].unique()
+        if t not in macro_and_idx and t not in sector_map
+    ]
+    if unmapped:
+        logger.info(f"[Sector Graph] Empirically clustering {len(unmapped)} unlisted-industry NSE equities via pre-OOS NSE Sector Index correlations...")
+        sub_df = raw_panel[raw_panel["ticker"].isin(unmapped)][["date", "ticker", "Close"]].copy()
+        for t, grp in sub_df.groupby("ticker", sort=False):
+            grp = grp.sort_values("date")
+            ts_cutoff = pd.Timestamp(pre_oos_cutoff)
+            g_pre = grp[grp["date"] <= ts_cutoff]
+            # For newer IPOs listed after cutoff, use only first 126 trading days as structural affinity
+            g_use = g_pre if len(g_pre) >= 60 else grp.head(126)
+            if len(g_use) < 30:
+                sector_map[t] = "INFRA_CAPGOODS"
+                continue
+            r_s = pd.Series(g_use["Close"].to_numpy(dtype=np.float64), index=pd.to_datetime(g_use["date"]))
+            r_s = r_s[~r_s.index.duplicated(keep="last")].pct_change().dropna()
+            aligned = sec_ret_df.reindex(r_s.index).corrwith(r_s).dropna()
+            if not aligned.empty:
+                best_idx = str(aligned.idxmax())
+                sector_map[t] = rev_idx_to_sector.get(best_idx, "INFRA_CAPGOODS")
+            else:
+                sector_map[t] = "INFRA_CAPGOODS"
+
+    # Persist lightweight sector lookup so live single-ticker scoring shares exact clusters
+    try:
+        rows_out = [{"ticker": k, "sector_group": v} for k, v in sorted(sector_map.items())]
+        pd.DataFrame(rows_out).to_csv(SECTOR_MAP_CSV_PATH, index=False)
+        logger.info(f"[Sector Graph] Saved {len(rows_out):,} ticker->sector_group mappings to {SECTOR_MAP_CSV_PATH}.")
+    except Exception as e:
+        logger.debug(f"[Sector Graph] CSV export skipped: {e}")
+
+    return sector_map
 
 
 def _label_single_ticker_triple_barrier(
@@ -186,7 +364,6 @@ def _label_single_ticker_triple_barrier(
     if valid_n <= 0:
         return pd.DataFrame()
 
-    # Future forward H-day sliding windows over indices [t+1 .. t+H]
     h_win = np.lib.stride_tricks.sliding_window_view(high[1:], horizon_days)[:valid_n]
     l_win = np.lib.stride_tricks.sliding_window_view(low[1:], horizon_days)[:valid_n]
 
@@ -210,7 +387,6 @@ def _label_single_ticker_triple_barrier(
     fwd_excess_ret = fwd_stock_ret - fwd_nifty_ret
 
     vertical_win = (fwd_excess_ret > 0.0).astype(np.int32)
-    # Conservative tie-break: same-bar upper & lower touch defaults to stop hit (0)
     target = np.where(
         first_up < first_dn,
         1,
@@ -226,7 +402,7 @@ def _label_single_ticker_triple_barrier(
     )
     valid_mask = (
         np.isfinite(p0)
-        & (p0 > 1.0)
+        & (p0 > 5.0)
         & np.isfinite(a0)
         & (a0 > 0.0)
         & np.isfinite(fwd_excess_ret)
@@ -240,9 +416,12 @@ def _process_single_ticker_task(
     df_sub: pd.DataFrame,
     bench_ctx: pd.DataFrame,
     nifty_close: pd.Series,
+    sector_group: str,
+    aux_ctx: Dict[str, Dict[str, pd.DataFrame]],
     horizon_days: int,
+    min_turnover_log: float,
 ) -> Optional[pd.DataFrame]:
-    """Worker unit for parallel feature + triple-barrier extraction on one ticker."""
+    """Worker unit for parallel feature, cross-market coupling, and triple-barrier extraction."""
     try:
         df = df_sub.copy()
         df["date"] = pd.to_datetime(df["date"]).dt.tz_localize(None).dt.normalize()
@@ -256,8 +435,15 @@ def _process_single_ticker_task(
             df_ticker=df,
             nifty_close=nifty_close,
             bench_ctx=bench_ctx,
+            sector_group=sector_group,
+            aux_ctx=aux_ctx,
             latest_only=False,
         )
+        if feat_df.empty:
+            return None
+
+        # Filter illiquid penny-stock/zero-volume bars while keeping full mid/small/large history
+        feat_df = feat_df[feat_df["turnover_log"] >= min_turnover_log].copy()
         if feat_df.empty:
             return None
 
@@ -279,9 +465,11 @@ def _process_single_ticker_task(
 
 def build_training_panel(
     raw_panel: pd.DataFrame,
+    sector_map: Dict[str, str],
     horizon_days: int = 20,
+    min_turnover_inr: float = 1e7,
 ) -> Tuple[pd.DataFrame, pd.DataFrame]:
-    """Builds parallel float32 feature+label panel and benchmark regime DataFrame."""
+    """Builds parallel float32 feature+cross-stock spillover+label panel and benchmark regime DataFrame."""
     bm_df = raw_panel[raw_panel["ticker"] == BENCHMARK_TICKER].dropna(subset=["Close"]).sort_values("date")
     if bm_df.empty:
         raise RuntimeError(f"Benchmark {BENCHMARK_TICKER} missing from OHLCV cache.")
@@ -295,33 +483,67 @@ def build_training_panel(
         else None
     )
 
-    bench_ctx = compute_benchmark_context_series(nifty_close, vix_close=vix_close)
+    sector_idx_syms = list(dict.fromkeys(NSE_SECTOR_INDEX_TICKERS.values()))
+    sec_series_map: Dict[str, pd.Series] = {}
+    for s_sym in sector_idx_syms:
+        sdf = raw_panel[raw_panel["ticker"] == s_sym].dropna(subset=["Close"]).sort_values("date")
+        if not sdf.empty:
+            sec_series_map[s_sym] = pd.Series(sdf["Close"].to_numpy(dtype=np.float64), index=pd.to_datetime(sdf["date"]))
 
-    equity_df = raw_panel[~raw_panel["ticker"].isin([BENCHMARK_TICKER, VIX_TICKER])]
+    glob_series_map: Dict[str, pd.Series] = {}
+    for g_sym in GLOBAL_FACTOR_TICKERS:
+        gdf = raw_panel[raw_panel["ticker"] == g_sym].dropna(subset=["Close"]).sort_values("date")
+        if not gdf.empty:
+            glob_series_map[g_sym] = pd.Series(gdf["Close"].to_numpy(dtype=np.float64), index=pd.to_datetime(gdf["date"]))
+
+    bench_ctx = compute_benchmark_context_series(nifty_close, vix_close=vix_close)
+    aux_ctx = compute_auxiliary_factor_context(sec_series_map, glob_series_map)
+
+    exclude_syms = set([BENCHMARK_TICKER, VIX_TICKER] + sector_idx_syms + GLOBAL_FACTOR_TICKERS)
+    equity_df = raw_panel[~raw_panel["ticker"].isin(exclude_syms)]
     ticker_slices = [
         (t, grp[["date", "Open", "High", "Low", "Close", "Volume"]].copy())
         for t, grp in equity_df.groupby("ticker", sort=False)
+        if len(grp) >= 63 + horizon_days
     ]
 
+    min_tlog = float(np.log1p(max(0.0, min_turnover_inr)))
     logger.info(
-        f"[Features] Computing features & triple-barrier labels across {len(ticker_slices)} tickers "
+        f"[Features] Computing stock, index-covariance & global-factor features across {len(ticker_slices):,} stocks "
         f"using {N_CORES} CPU threads..."
     )
     results = Parallel(n_jobs=N_CORES, backend="loky", batch_size="auto")(
-        delayed(_process_single_ticker_task)(t, grp, bench_ctx, nifty_close, horizon_days)
+        delayed(_process_single_ticker_task)(
+            t,
+            grp,
+            bench_ctx,
+            nifty_close,
+            sector_map.get(t, "INFRA_CAPGOODS"),
+            aux_ctx,
+            horizon_days,
+            min_tlog,
+        )
         for t, grp in ticker_slices
     )
     valid_parts = [r for r in results if r is not None and not r.empty]
     if not valid_parts:
         raise RuntimeError("Feature engineering produced 0 valid rows.")
 
+    del ticker_slices, results
+    gc.collect()
+
     full_panel = pd.concat(valid_parts, ignore_index=True)
+    del valid_parts
+    gc.collect()
+
     full_panel["date"] = pd.to_datetime(full_panel["date"]).dt.tz_localize(None).dt.normalize()
+
+    logger.info(f"[Peer Graph] Computing cross-stock leave-one-out sector spillover & ranks across {len(full_panel):,} rows...")
     full_panel = add_cross_sectional_ranks(full_panel)
 
-    # Filter sparse calendar holidays where fewer than 20 stocks traded
+    # Filter sparse calendar holidays where fewer than 25 liquid stocks traded
     date_counts = full_panel.groupby("date")["date"].transform("count")
-    full_panel = full_panel[date_counts >= 20].sort_values(["date", "ticker"]).reset_index(drop=True)
+    full_panel = full_panel[date_counts >= 25].sort_values(["date", "ticker"]).reset_index(drop=True)
 
     for col in FEATURE_COLUMNS:
         full_panel[col] = full_panel[col].astype("float32")
@@ -329,8 +551,9 @@ def build_training_panel(
     full_panel["fwd_excess_ret_20d"] = full_panel["fwd_excess_ret_20d"].astype("float32")
 
     logger.info(
-        f"[Features] Built panel: {len(full_panel):,} rows | {full_panel['ticker'].nunique()} stocks | "
-        f"Positive Label Rate: {full_panel['target'].mean():.2%}"
+        f"[Features] Built complete cross-stock panel: {len(full_panel):,} rows | "
+        f"{full_panel['ticker'].nunique():,} stocks ({full_panel['date'].min().date()} -> {full_panel['date'].max().date()}) | "
+        f"Features: {len(FEATURE_COLUMNS)} | Positive Rate: {full_panel['target'].mean():.2%}"
     )
     return full_panel, bench_ctx
 
@@ -341,20 +564,23 @@ def _train_xgb_gpu(
     X_es_f32: np.ndarray,
     y_es: np.ndarray,
 ) -> xgb.XGBClassifier:
-    """Trains shallow regularized XGBoost on RTX 4060 CUDA (CPU fallback) and resets device='cpu'."""
+    """Trains XGBoost on RTX 4060 CUDA scaled for multi-million-row panel and resets device='cpu'."""
+    min_cw = max(500, min(2000, len(X_fit_f32) // 1000))
     xgb_kwargs = dict(
-        n_estimators=1500,
+        n_estimators=1800,
         learning_rate=0.02,
-        max_depth=3,
+        max_depth=4,
         subsample=0.7,
-        colsample_bytree=0.7,
-        min_child_weight=500,
-        reg_alpha=5.0,
-        reg_lambda=25.0,
+        colsample_bytree=0.5,
+        colsample_bylevel=0.7,
+        min_child_weight=min_cw,
+        reg_alpha=10.0,
+        reg_lambda=50.0,
+        max_bin=64,
         tree_method="hist",
         n_jobs=N_CORES,
-        eval_metric="auc",
-        early_stopping_rounds=80,
+        eval_metric="logloss",
+        early_stopping_rounds=100,
         random_state=42,
     )
     try:
@@ -381,13 +607,13 @@ def _train_catboost_gpu(
     if not _HAS_CATBOOST or CatBoostClassifier is None:
         return None
     cb_kwargs = dict(
-        iterations=1500,
-        learning_rate=0.03,
-        depth=4,
-        l2_leaf_reg=15.0,
+        iterations=1800,
+        learning_rate=0.025,
+        depth=5,
+        l2_leaf_reg=35.0,
         random_seed=42,
-        eval_metric="AUC",
-        early_stopping_rounds=80,
+        eval_metric="Logloss",
+        early_stopping_rounds=100,
         allow_writing_files=False,
         verbose=False,
     )
@@ -421,21 +647,22 @@ def _train_lgbm_cpu(
     X_es_f32: pd.DataFrame,
     y_es: np.ndarray,
 ) -> lgb.LGBMClassifier:
-    """Trains shallow regularized LightGBM across all CPU threads (OpenMP)."""
+    """Trains LightGBM across all CPU threads (OpenMP)."""
+    min_cs = max(500, min(2000, len(X_fit_f32) // 1000))
     lgbm_model = lgb.LGBMClassifier(
-        n_estimators=1500,
+        n_estimators=1800,
         learning_rate=0.02,
-        max_depth=3,
-        num_leaves=8,
+        max_depth=4,
+        num_leaves=15,
         subsample=0.7,
         subsample_freq=1,
-        colsample_bytree=0.7,
-        min_child_samples=500,
-        reg_alpha=5.0,
-        reg_lambda=25.0,
+        colsample_bytree=0.5,
+        min_child_samples=min_cs,
+        reg_alpha=10.0,
+        reg_lambda=50.0,
         n_jobs=-1,
         force_col_wise=True,
-        metric="auc",
+        metric="binary_logloss",
         random_state=42,
         verbose=-1,
     )
@@ -443,7 +670,7 @@ def _train_lgbm_cpu(
         X_fit_f32,
         y_fit,
         eval_set=[(X_es_f32, y_es)],
-        callbacks=[lgb.early_stopping(80, verbose=False)],
+        callbacks=[lgb.early_stopping(100, verbose=False)],
     )
     logger.info(f"[LightGBM] Trained on {N_CORES} CPU threads (best_iteration={lgbm_model.best_iteration_}).")
     return lgbm_model
@@ -490,7 +717,7 @@ def _train_hmm_regime(
         "BULL_STAGE2",
     ]
     state_map = {str(s_id): ordered_labels[idx] for idx, (s_id, _) in enumerate(state_scores)}
-    logger.info(f"[HMM Regime] Converged (logL={best_score:.1f}) | State map: {state_map}")
+    logger.info(f"[HMM Regime] Converged (logL={best_score:.1f}, rows={len(X_reg):,}) | State map: {state_map}")
     return {"scaler": scaler, "hmm": best_model}, state_map
 
 
@@ -552,31 +779,103 @@ def _compute_decile_spread(
     }
 
 
+def _log_top_feature_importances(
+    trained_lgbm: lgb.LGBMClassifier,
+    trained_xgb: xgb.XGBClassifier,
+    trained_cat: Optional[Any],
+    feature_names: List[str],
+    top_k: int = 12,
+) -> Dict[str, float]:
+    """Aggregates normalized feature importance across models to inspect sector & cross-stock effects."""
+    def _norm(arr: np.ndarray) -> np.ndarray:
+        s = float(np.sum(arr))
+        return (arr / s) if s > 0 else arr
+
+    parts = [
+        _norm(np.asarray(trained_lgbm.feature_importances_, dtype=np.float64)),
+        _norm(np.asarray(trained_xgb.feature_importances_, dtype=np.float64)),
+    ]
+    if trained_cat is not None:
+        parts.append(_norm(np.asarray(trained_cat.get_feature_importance(), dtype=np.float64)))
+
+    avg_imp = np.mean(parts, axis=0)
+    pairs = sorted(zip(feature_names, avg_imp), key=lambda x: x[1], reverse=True)
+    logger.info(" Top Cross-Stock & Technical Drivers (Normalized Ensemble Gain Importance):")
+    for rank_i, (fname, val) in enumerate(pairs[:top_k], 1):
+        tag = "[PEER/SPILLOVER]" if (fname in PEER_INTERACTION_FEATURES or "sector" in fname or "nifty" in fname or "global" in fname or "idio" in fname or "corr" in fname or "beta" in fname) else "[STOCK/TECH]"
+        logger.info(f"   #{rank_i:02d} {fname:28s}: {val*100:5.2f}%  {tag}")
+    return {k: round(float(v), 5) for k, v in pairs[:15]}
+
+
 def train_and_export(
     parquet_path: str = DEFAULT_PARQUET_PATH,
     models_dir: str = MODELS_DIR,
     refresh_data: bool = False,
+    refresh_features: bool = False,
     universe_limit: Optional[int] = None,
     horizon_days: int = 20,
     purge_days: int = 20,
+    min_turnover_inr: float = 1e7,
     force_save: bool = False,
 ) -> Dict[str, Any]:
-    """Full end-to-end parallel training pipeline with strict purged walk-forward gates."""
-    raw_panel = download_or_load_nifty500_panel(
-        parquet_path=parquet_path,
-        refresh_data=refresh_data,
-        universe_limit=universe_limit,
+    """Full end-to-end parallel training pipeline across multi-decade NSE & cross-stock data."""
+    use_cached_features = (
+        not refresh_data
+        and not refresh_features
+        and universe_limit is None
+        and os.path.exists(FEATURES_PARQUET_PATH)
+        and os.path.exists(BENCH_PARQUET_PATH)
     )
-    full_panel, bench_ctx = build_training_panel(raw_panel, horizon_days=horizon_days)
+    if use_cached_features:
+        logger.info(f"[Features] Loading pre-computed cross-stock panel from {FEATURES_PARQUET_PATH}...")
+        full_panel = pd.read_parquet(FEATURES_PARQUET_PATH)
+        if all(c in full_panel.columns for c in FEATURE_COLUMNS):
+            full_panel["date"] = pd.to_datetime(full_panel["date"]).dt.tz_localize(None).dt.normalize()
+            bench_ctx = pd.read_parquet(BENCH_PARQUET_PATH)
+            idx_col = "date" if "date" in bench_ctx.columns else bench_ctx.columns[0]
+            bench_ctx[idx_col] = pd.to_datetime(bench_ctx[idx_col]).dt.tz_localize(None).dt.normalize()
+            bench_ctx = bench_ctx.set_index(idx_col).sort_index()
+        else:
+            use_cached_features = False
+
+    if not use_cached_features:
+        raw_panel, known_sectors = download_or_load_max_nse_panel(
+            parquet_path=parquet_path,
+            refresh_data=refresh_data,
+            universe_limit=universe_limit,
+        )
+
+        # Determine date boundaries cleanly before causal sector assignment so OOS dates remain unseen
+        raw_dates = np.sort(raw_panel[raw_panel["ticker"] == BENCHMARK_TICKER]["date"].unique())
+        if len(raw_dates) < 300:
+            raise RuntimeError(f"Insufficient benchmark trading days ({len(raw_dates)}).")
+
+        es_start_date = str(pd.Timestamp(raw_dates[int(len(raw_dates) * 0.85)]).date())
+        sector_map = assign_causal_sector_groups(raw_panel, known_sectors, pre_oos_cutoff=es_start_date)
+
+        full_panel, bench_ctx = build_training_panel(
+            raw_panel,
+            sector_map=sector_map,
+            horizon_days=horizon_days,
+            min_turnover_inr=min_turnover_inr,
+        )
+        del raw_panel
+        gc.collect()
+        if universe_limit is None:
+            full_panel.to_parquet(FEATURES_PARQUET_PATH, index=False)
+            bench_ctx.reset_index().to_parquet(BENCH_PARQUET_PATH, index=False)
 
     unique_dates = np.sort(full_panel["date"].unique())
-    if len(unique_dates) < 250:
+    if len(unique_dates) < 300:
         raise RuntimeError(f"Insufficient unique trading days ({len(unique_dates)}) for purged walk-forward split.")
 
-    split_es = int(len(unique_dates) * 0.65)
-    split_oos = int(len(unique_dates) * 0.80)
-    if split_es <= purge_days + 60 or (split_oos - purge_days) <= split_es + 40:
-        raise RuntimeError("Train/ES windows too small relative to purge window.")
+    # Use fixed trailing holdout (~350 trading days ~= 1.4y OOS, ~250d ES) so max multi-decade fit stays huge
+    oos_len = min(360, int(len(unique_dates) * 0.15))
+    es_len = min(260, int(len(unique_dates) * 0.12))
+    split_oos = len(unique_dates) - oos_len
+    split_es = split_oos - purge_days - es_len
+    if split_es <= purge_days + 120:
+        raise RuntimeError("Train window too small relative to ES/OOS windows.")
 
     fit_cutoff = pd.Timestamp(unique_dates[split_es - purge_days])
     es_start = pd.Timestamp(unique_dates[split_es])
@@ -589,7 +888,7 @@ def train_and_export(
     val_df = full_panel[full_panel["date"] >= val_start].reset_index(drop=True)
 
     logger.info(
-        f"[Split] Fit: {len(fit_df):,} (<= {fit_cutoff.date()}) | "
+        f"[Split] Fit: {len(fit_df):,} ({full_panel['date'].min().date()}..{fit_cutoff.date()}) | "
         f"ES: {len(es_df):,} ({es_start.date()}..{es_cutoff.date()}) | "
         f"Purge: {purge_days}d | OOS Holdout: {len(val_df):,} (>= {val_start.date()})"
     )
@@ -599,17 +898,17 @@ def train_and_export(
     X_pre_df = pre_oos_df[FEATURE_COLUMNS].astype("float32")
     X_val_df = val_df[FEATURE_COLUMNS].astype("float32")
 
-    X_fit_arr = X_fit_df.to_numpy(dtype=np.float32)
-    X_es_arr = X_es_df.to_numpy(dtype=np.float32)
-    X_pre_arr = X_pre_df.to_numpy(dtype=np.float32)
-    X_val_arr = X_val_df.to_numpy(dtype=np.float32)
+    X_fit_arr = np.ascontiguousarray(X_fit_df.to_numpy(dtype=np.float32))
+    X_es_arr = np.ascontiguousarray(X_es_df.to_numpy(dtype=np.float32))
+    X_pre_arr = np.ascontiguousarray(X_pre_df.to_numpy(dtype=np.float32))
+    X_val_arr = np.ascontiguousarray(X_val_df.to_numpy(dtype=np.float32))
 
     y_fit = fit_df["target"].to_numpy(dtype=np.int32)
     y_es = es_df["target"].to_numpy(dtype=np.int32)
     y_pre = pre_oos_df["target"].to_numpy(dtype=np.int32)
     y_val = val_df["target"].to_numpy(dtype=np.int32)
 
-    # Fit LogisticRegression baseline on combined pre-OOS data for honest comparison
+    # Fit LogisticRegression linear baseline on combined pre-OOS data
     logreg_pipe = Pipeline(
         [
             ("scaler", StandardScaler()),
@@ -650,8 +949,11 @@ def train_and_export(
     val_brier = round(float(brier_score_loss(y_val, ensemble_probs)), 4)
     deciles = _compute_decile_spread(val_df, ensemble_probs)
 
-    logger.info("=" * 72)
-    logger.info(f" Strict Unseen OOS Evaluation (>= {val_start.date()}, {len(val_df):,} rows)")
+    logger.info("=" * 76)
+    logger.info(
+        f" Strict Unseen OOS Evaluation (>= {val_start.date()}, {len(val_df):,} rows across "
+        f"{val_df['ticker'].nunique():,} stocks)"
+    )
     logger.info(f" - LogisticRegression Baseline IC : {logreg_ic:+.5f} (ICIR={logreg_icir:+.2f})")
     logger.info(f" - LightGBM Daily Spearman IC     : {lgbm_ic:+.5f}")
     logger.info(f" - XGBoost (GPU) Daily IC         : {xgb_ic:+.5f}")
@@ -665,7 +967,8 @@ def train_and_export(
         f"Bottom-Decile: {deciles['bottom_decile_excess_ret']*100:+.2f}% | "
         f"Spread: {deciles['decile_spread']*100:+.2f}%"
     )
-    logger.info("=" * 72)
+    logger.info("=" * 76)
+    top_importances = _log_top_feature_importances(trained_lgbm, trained_xgb, trained_cat, FEATURE_COLUMNS)
 
     gate_ic = ens_ic > 0.02
     gate_beats_linear = ens_ic > logreg_ic
@@ -686,7 +989,7 @@ def train_and_export(
             "Existing models were preserved untouched."
         )
 
-    # Empirical quantile anchors so single-ticker inference aligns with Nifty 500 cross-sectional ranks
+    # Empirical quantile anchors so single-ticker inference aligns with full NSE cross-sectional distributions
     q_grid = np.linspace(0.0, 1.0, 21)
     rank_quantiles: Dict[str, Dict[str, List[float]]] = {}
     for col in RANK_SOURCE_COLUMNS:
@@ -717,6 +1020,9 @@ def train_and_export(
     joblib.dump(trained_hmm, hmm_path, compress=3)
 
     manifest = {
+        "dataset": "NSE_COMPLETE_MAX_HISTORY_SECTOR_SPILLOVER",
+        "universe_stocks": int(full_panel["ticker"].nunique()),
+        "date_range": f"{full_panel['date'].min().date()} -> {full_panel['date'].max().date()}",
         "feature_names": FEATURE_COLUMNS,
         "base_features": BASE_FEATURE_COLUMNS,
         "rank_source_features": RANK_SOURCE_COLUMNS,
@@ -742,6 +1048,7 @@ def train_and_export(
         "bottom_decile_excess_ret": deciles["bottom_decile_excess_ret"],
         "decile_spread": deciles["decile_spread"],
         "top_decile_win_rate": deciles["top_decile_win_rate"],
+        "top_feature_importances": top_importances,
         "gates_passed": bool(gates_passed),
         "hmm_state_map": hmm_state_map,
         "rank_quantiles": rank_quantiles,
@@ -764,19 +1071,23 @@ def train_and_export(
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Train Offline Nifty 500 ML Swing Ranker + HMM Regime Model")
-    parser.add_argument("--refresh-data", action="store_true", help="Force fresh 7y OHLCV download to Parquet cache")
-    parser.add_argument("--universe-limit", type=int, default=None, help="Optional limit on Nifty 500 stocks")
+    parser = argparse.ArgumentParser(description="Train Offline Max-Scale NSE Multi-Sector ML Swing Ranker + HMM")
+    parser.add_argument("--refresh-data", action="store_true", help="Force fresh max-history OHLCV download to Parquet")
+    parser.add_argument("--refresh-features", action="store_true", help="Force recompute cross-stock feature cache")
+    parser.add_argument("--universe-limit", type=int, default=None, help="Optional limit on NSE stocks")
     parser.add_argument("--horizon-days", type=int, default=20, help="Triple-barrier horizon trading days")
     parser.add_argument("--purge-days", type=int, default=20, help="Walk-forward embargo gap in trading days")
+    parser.add_argument("--min-turnover-inr", type=float, default=1e7, help="Min 20d avg daily INR turnover (default ₹1 Cr)")
     parser.add_argument("--force-save", action="store_true", help="Save artifacts even if acceptance gates fail")
     args = parser.parse_args()
 
     train_and_export(
         refresh_data=args.refresh_data,
+        refresh_features=args.refresh_features,
         universe_limit=args.universe_limit,
         horizon_days=args.horizon_days,
         purge_days=args.purge_days,
+        min_turnover_inr=args.min_turnover_inr,
         force_save=args.force_save,
     )
 

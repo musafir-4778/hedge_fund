@@ -27,6 +27,50 @@ CATBOOST_FILENAME = "catboost_swing_ranker.joblib"
 HMM_FILENAME = "hmm_regime_model.joblib"
 MANIFEST_FILENAME = "feature_manifest.json"
 
+NSE_SECTOR_INDEX_TICKERS: Dict[str, str] = {
+    "FINANCIALS": "^NSEBANK",
+    "IT": "^CNXIT",
+    "AUTO": "^CNXAUTO",
+    "PHARMA_HEALTH": "^CNXPHARMA",
+    "FMCG": "^CNXFMCG",
+    "CONSUMER_DISC": "^CNXFMCG",
+    "METALS_CHEM": "^CNXMETAL",
+    "ENERGY_POWER": "^CNXENERGY",
+    "INFRA_CAPGOODS": "^CNXINFRA",
+    "REALTY_TELECOM": "^CNXREALTY",
+}
+
+INDUSTRY_TO_SECTOR_GROUP: Dict[str, str] = {
+    "Financial Services": "FINANCIALS",
+    "Information Technology": "IT",
+    "Automobile and Auto Components": "AUTO",
+    "Automobile": "AUTO",
+    "Healthcare": "PHARMA_HEALTH",
+    "Pharmaceuticals": "PHARMA_HEALTH",
+    "Fast Moving Consumer Goods": "FMCG",
+    "Consumer Durables": "CONSUMER_DISC",
+    "Consumer Services": "CONSUMER_DISC",
+    "Consumer Cyclical": "CONSUMER_DISC",
+    "Textiles": "CONSUMER_DISC",
+    "Media Entertainment & Publication": "CONSUMER_DISC",
+    "Metals & Mining": "METALS_CHEM",
+    "Chemicals": "METALS_CHEM",
+    "Oil Gas & Consumable Fuels": "ENERGY_POWER",
+    "Power": "ENERGY_POWER",
+    "Utilities": "ENERGY_POWER",
+    "Capital Goods": "INFRA_CAPGOODS",
+    "Construction": "INFRA_CAPGOODS",
+    "Construction Materials": "INFRA_CAPGOODS",
+    "Services": "INFRA_CAPGOODS",
+    "Industrials": "INFRA_CAPGOODS",
+    "Diversified": "INFRA_CAPGOODS",
+    "Forest Materials": "INFRA_CAPGOODS",
+    "Realty": "REALTY_TELECOM",
+    "Telecommunication": "REALTY_TELECOM",
+}
+
+GLOBAL_FACTOR_TICKERS: List[str] = ["^IXIC", "BZ=F", "USDINR=X"]
+
 RANK_SOURCE_COLUMNS: List[str] = [
     "rs_alpha_21d",
     "rs_alpha_63d",
@@ -34,9 +78,13 @@ RANK_SOURCE_COLUMNS: List[str] = [
     "dist_52w_high_pct",
     "atr_14_pct",
     "turnover_log",
+    "stock_vs_peer_rel_21d",
+    "sector_idx_rel_21d",
+    "idiosyncratic_rs_21d",
+    "corr_nifty_63d",
 ]
 
-# Raw continuous columns computed per ticker before cross-sectional ranking
+# Raw continuous columns computed per ticker before cross-sectional & peer calculations
 BASE_FEATURE_COLUMNS: List[str] = [
     "rs_alpha_21d",
     "rs_alpha_63d",
@@ -58,10 +106,29 @@ BASE_FEATURE_COLUMNS: List[str] = [
     "nifty_dist_sma50_pct",
     "nifty_trend_63d",
     "india_vix",
+    "above_sma50",
+    "corr_nifty_63d",
+    "beta_nifty_63d",
+    "idiosyncratic_rs_21d",
+    "sector_idx_rel_5d",
+    "sector_idx_rel_21d",
+    "corr_sector_idx_63d",
+    "global_spillover_5d",
 ]
 
-# Stationary stock + cross-sectional rank features used by Stage -1 ranker
-# (Raw nominal turnover and global macro series are excluded here to prevent regime/inflation drift)
+# Multi-stock peer spillover columns computed via leave-one-out sector peer grouping
+PEER_INTERACTION_FEATURES: List[str] = [
+    "peer_ret_5d_mean",
+    "peer_ret_21d_mean",
+    "stock_vs_peer_rel_5d",
+    "stock_vs_peer_rel_21d",
+    "peer_leader_gap_5d",
+    "peer_breadth_sma50",
+    "sector_rank_21d",
+    "sector_dispersion_21d",
+]
+
+# Stationary stock + cross-stock peer + empirical covariance features used by Stage -1 ranker
 STATIONARY_STOCK_FEATURES: List[str] = [
     "rs_alpha_21d",
     "rs_alpha_63d",
@@ -79,7 +146,14 @@ STATIONARY_STOCK_FEATURES: List[str] = [
     "rsi_14",
     "rsi_2",
     "volatility_21d",
-]
+    "corr_nifty_63d",
+    "beta_nifty_63d",
+    "idiosyncratic_rs_21d",
+    "sector_idx_rel_5d",
+    "sector_idx_rel_21d",
+    "corr_sector_idx_63d",
+    "global_spillover_5d",
+] + PEER_INTERACTION_FEATURES
 
 CROSS_SECTIONAL_RANK_COLUMNS: List[str] = [f"rank_{c}" for c in RANK_SOURCE_COLUMNS]
 FEATURE_COLUMNS: List[str] = STATIONARY_STOCK_FEATURES + CROSS_SECTIONAL_RANK_COLUMNS
@@ -99,6 +173,60 @@ def reset_ml_cache() -> None:
     """Clears in-memory cached `.joblib` artifacts (primarily for unit tests or hot-reloads)."""
     with _CACHE_LOCK:
         _ARTIFACT_CACHE.clear()
+
+
+def map_industry_to_sector_group(industry: Optional[str]) -> str:
+    """Maps raw NSE Industry or ticker sector label into a canonical peer sector group."""
+    raw = (industry or "").strip()
+    if raw in INDUSTRY_TO_SECTOR_GROUP:
+        return INDUSTRY_TO_SECTOR_GROUP[raw]
+    low = raw.lower()
+    if any(k in low for k in ("bank", "finan", "nbfc", "insur", "capital market")):
+        return "FINANCIALS"
+    if any(k in low for k in ("tech", "software", "it ", "computer")):
+        return "IT"
+    if any(k in low for k in ("auto", "tyre", "tractor")):
+        return "AUTO"
+    if any(k in low for k in ("pharma", "health", "hospital", "medic")):
+        return "PHARMA_HEALTH"
+    if "fmcg" in low or "food" in low or "beverage" in low or "agri" in low:
+        return "FMCG"
+    if any(k in low for k in ("metal", "steel", "chem", "alumin", "mining", "cement")):
+        return "METALS_CHEM"
+    if any(k in low for k in ("oil", "gas", "power", "energy", "petro", "utilit")):
+        return "ENERGY_POWER"
+    if any(k in low for k in ("realty", "real estate", "telecom")):
+        return "REALTY_TELECOM"
+    if any(k in low for k in ("retail", "consumer", "textile", "media", "hotel")):
+        return "CONSUMER_DISC"
+    return "INFRA_CAPGOODS"
+
+
+def load_nse_sector_lookup() -> Dict[str, str]:
+    """Loads ticker->sector_group lookup from cached NSE CSVs (`TotalMarket`, `Nifty500`, `nse_sector_map`)."""
+    data_dir = os.path.join(os.path.dirname(__file__), "data")
+    mapping: Dict[str, str] = {}
+    for fname in ("nse_sector_map.csv", "ind_nifty500list.csv", "ind_niftytotalmarket_list.csv"):
+        fpath = os.path.join(data_dir, fname)
+        if not os.path.exists(fpath):
+            continue
+        try:
+            df = pd.read_csv(fpath)
+            if "Symbol" in df.columns and "Industry" in df.columns:
+                for _, row in df.iterrows():
+                    sym = str(row["Symbol"]).strip()
+                    if not sym:
+                        continue
+                    t_ns = sym if sym.endswith((".NS", ".BO")) else f"{sym}.NS"
+                    mapping[t_ns] = map_industry_to_sector_group(str(row["Industry"]))
+            elif "ticker" in df.columns and "sector_group" in df.columns:
+                for _, row in df.iterrows():
+                    t_ns = str(row["ticker"]).strip()
+                    if t_ns:
+                        mapping[t_ns] = str(row["sector_group"]).strip()
+        except Exception:
+            pass
+    return mapping
 
 
 def _normalize_dt_index(obj: Any) -> Any:
@@ -130,6 +258,7 @@ def compute_benchmark_context_series(
     ret_1d = nc.pct_change()
     ctx = pd.DataFrame(index=nc.index)
     ctx["nifty_close"] = nc
+    ctx["nifty_ret_1d"] = ret_1d
     ctx["nifty_ret_5d"] = (nc / nc.shift(5)) - 1.0
     ctx["nifty_ret_20d"] = (nc / nc.shift(20)) - 1.0
     ctx["nifty_ret_21d"] = ctx["nifty_ret_20d"]
@@ -147,15 +276,52 @@ def compute_benchmark_context_series(
     return ctx.replace([np.inf, -np.inf], np.nan)
 
 
+def compute_auxiliary_factor_context(
+    sector_series_map: Optional[Dict[str, pd.Series]] = None,
+    global_series_map: Optional[Dict[str, pd.Series]] = None,
+) -> Dict[str, pd.DataFrame]:
+    """Precomputes causal 1d/5d/21d returns for NSE Sectoral Indices and timezone-safe Global Factors.
+
+    Global benchmarks (^IXIC, BZ=F, USDINR=X) are shifted forward 1 trading bar so US close on date T
+    (which settles early morning IST before NSE open on T+1) never leaks future info into NSE Close_T.
+    """
+    sector_ctx: Dict[str, pd.DataFrame] = {}
+    for sym, s in (sector_series_map or {}).items():
+        sc = _normalize_dt_index(pd.Series(s).dropna().astype(float))
+        if len(sc) < 25:
+            continue
+        sdf = pd.DataFrame(index=sc.index)
+        sdf["ret_1d"] = sc.pct_change()
+        sdf["ret_5d"] = (sc / sc.shift(5).replace(0.0, np.nan)) - 1.0
+        sdf["ret_21d"] = (sc / sc.shift(20).replace(0.0, np.nan)) - 1.0
+        sector_ctx[sym] = sdf.replace([np.inf, -np.inf], np.nan)
+
+    global_ctx: Dict[str, pd.DataFrame] = {}
+    for sym, s in (global_series_map or {}).items():
+        gc = _normalize_dt_index(pd.Series(s).dropna().astype(float))
+        if len(gc) < 25:
+            continue
+        # Shift by 1 bar so NSE day T observes strictly prior global session closes (T-1)
+        gc_lag = gc.shift(1)
+        gdf = pd.DataFrame(index=gc.index)
+        gdf["ret_1d"] = gc_lag.pct_change()
+        gdf["ret_5d"] = (gc_lag / gc_lag.shift(5).replace(0.0, np.nan)) - 1.0
+        global_ctx[sym] = gdf.replace([np.inf, -np.inf], np.nan)
+
+    return {"sectors": sector_ctx, "globals": global_ctx}
+
+
 def compute_ticker_feature_frame(
     ticker: str,
     df_ticker: pd.DataFrame,
     nifty_close: pd.Series,
     vix_close: Optional[pd.Series] = None,
     bench_ctx: Optional[pd.DataFrame] = None,
+    sector_group: Optional[str] = None,
+    aux_ctx: Optional[Dict[str, Dict[str, pd.DataFrame]]] = None,
     latest_only: bool = False,
 ) -> pd.DataFrame:
-    """Computes strictly backward-looking daily ML features at Close_t for a single ticker."""
+    """Computes strictly backward-looking daily ML, cross-market covariance, and index-relative features."""
     if df_ticker is None or df_ticker.empty or len(df_ticker) < 63:
         return pd.DataFrame()
 
@@ -181,12 +347,14 @@ def compute_ticker_feature_frame(
 
     if bench_ctx is not None and not bench_ctx.empty:
         aligned_bm = bench_ctx.reindex(df.index, method="ffill")
+        bm_ret1d = aligned_bm["nifty_ret_1d"].fillna(0.0)
         bm_ret20 = aligned_bm["nifty_ret_20d"].fillna(0.0)
         bm_ret62 = aligned_bm["nifty_ret_62d"].fillna(0.0)
         nifty_dist_sma50 = aligned_bm["nifty_dist_sma50_pct"].fillna(0.0)
         nifty_trend_63 = aligned_bm["nifty_trend_63d"].fillna(0.0)
         india_vix = aligned_bm["india_vix"].fillna(15.5)
     else:
+        bm_ret1d = pd.Series(0.0, index=df.index)
         bm_ret20 = pd.Series(0.0, index=df.index)
         bm_ret62 = pd.Series(0.0, index=df.index)
         nifty_dist_sma50 = pd.Series(0.0, index=df.index)
@@ -204,6 +372,42 @@ def compute_ticker_feature_frame(
     ret_21d = (close / close.shift(20).replace(0.0, np.nan)) - 1.0
     ret_63d = (close / close.shift(62).replace(0.0, np.nan)) - 1.0
 
+    # Empirical 63d Nifty market coupling & beta-neutralized idiosyncratic alpha
+    bm_var = bm_ret1d.rolling(63, min_periods=20).var()
+    cov_bm = ret_1d.rolling(63, min_periods=20).cov(bm_ret1d)
+    beta_nifty = (cov_bm / bm_var.replace(0.0, np.nan)).clip(-1.0, 3.0).fillna(1.0)
+    corr_nifty = ret_1d.rolling(63, min_periods=20).corr(bm_ret1d).fillna(0.0)
+    idio_rs_21d = ret_21d - (beta_nifty * bm_ret20)
+
+    # Sector Index coupling & relative strength vs own NSE Sectoral Index
+    eff_sector_group = sector_group or "INFRA_CAPGOODS"
+    sec_idx_sym = NSE_SECTOR_INDEX_TICKERS.get(eff_sector_group, "^NSEI")
+    sec_ctx = (aux_ctx or {}).get("sectors", {}).get(sec_idx_sym)
+    if sec_ctx is not None and not sec_ctx.empty:
+        aligned_sec = sec_ctx.reindex(df.index, method="ffill")
+        sec_rel_5d = ret_5d - aligned_sec["ret_5d"].fillna(ret_5d)
+        sec_rel_21d = ret_21d - aligned_sec["ret_21d"].fillna(ret_21d)
+        corr_sec_63d = ret_1d.rolling(63, min_periods=20).corr(aligned_sec["ret_1d"].fillna(0.0)).fillna(0.0)
+    else:
+        bm_ret5 = aligned_bm["nifty_ret_5d"].fillna(0.0) if (bench_ctx is not None and not bench_ctx.empty) else pd.Series(0.0, index=df.index)
+        sec_rel_5d = ret_5d - bm_ret5
+        sec_rel_21d = ret_21d - bm_ret20
+        corr_sec_63d = corr_nifty
+
+    # Global cross-asset rolling 63d empirical factor spillover (lagged 1 bar cleanly)
+    global_spillover_5d = pd.Series(0.0, index=df.index)
+    globals_map = (aux_ctx or {}).get("globals", {})
+    for g_sym, g_df in globals_map.items():
+        if g_df is None or g_df.empty:
+            continue
+        aligned_g = g_df.reindex(df.index, method="ffill")
+        g_r1 = aligned_g["ret_1d"].fillna(0.0)
+        g_r5 = aligned_g["ret_5d"].fillna(0.0)
+        g_var = g_r1.rolling(63, min_periods=20).var()
+        g_cov = ret_1d.rolling(63, min_periods=20).cov(g_r1)
+        g_beta = (g_cov / g_var.replace(0.0, np.nan)).clip(-1.5, 1.5).fillna(0.0)
+        global_spillover_5d = global_spillover_5d + (g_beta * g_r5)
+
     atr_14 = compute_atr(df, period=14).fillna(close * 0.02)
     vol_sma20 = vol.rolling(20, min_periods=20).mean()
     rsi_14 = compute_wilder_rsi(close, period=14)
@@ -214,6 +418,7 @@ def compute_ticker_feature_frame(
         {
             "date": df.index,
             "ticker": ticker,
+            "sector_group": eff_sector_group,
             "rs_alpha_21d": ret_21d - bm_ret20,
             "rs_alpha_63d": ret_63d - bm_ret62,
             "ret_5d": ret_5d,
@@ -234,6 +439,14 @@ def compute_ticker_feature_frame(
             "nifty_dist_sma50_pct": nifty_dist_sma50,
             "nifty_trend_63d": nifty_trend_63,
             "india_vix": india_vix,
+            "above_sma50": (close > sma_50).astype("float32"),
+            "corr_nifty_63d": corr_nifty,
+            "beta_nifty_63d": beta_nifty,
+            "idiosyncratic_rs_21d": idio_rs_21d,
+            "sector_idx_rel_5d": sec_rel_5d,
+            "sector_idx_rel_21d": sec_rel_21d,
+            "corr_sector_idx_63d": corr_sec_63d,
+            "global_spillover_5d": global_spillover_5d.clip(-0.30, 0.30),
         }
     )
 
@@ -251,20 +464,67 @@ def compute_ticker_feature_frame(
     return out
 
 
+def add_peer_spillover_features(feature_df: pd.DataFrame) -> pd.DataFrame:
+    """Vectorized leave-one-out sector peer interactions per (date, sector_group)."""
+    out = feature_df.copy()
+    if out.empty:
+        for col in PEER_INTERACTION_FEATURES:
+            out[col] = np.float32(0.0)
+        return out
+
+    if "date" not in out.columns:
+        out["date"] = pd.Timestamp.today().normalize()
+    if "sector_group" not in out.columns:
+        out["sector_group"] = "INFRA_CAPGOODS"
+
+    grp = out.groupby(["date", "sector_group"], sort=False)
+    cnt = grp["ret_5d"].transform("count").astype("float64")
+    has_peers = cnt >= 3.0
+
+    # Exact Leave-One-Out sums (stock i excluded from its own peer sector averages)
+    sum_5d = grp["ret_5d"].transform("sum").astype("float64")
+    sum_21d = grp["ret_21d"].transform("sum").astype("float64")
+    above_col = out["above_sma50"] if "above_sma50" in out.columns else pd.Series(0.5, index=out.index)
+    sum_sma50 = out.assign(_above=above_col).groupby(["date", "sector_group"], sort=False)["_above"].transform("sum").astype("float64")
+
+    denom = np.maximum(cnt - 1.0, 1.0)
+    peer_5d = np.where(has_peers, (sum_5d - out["ret_5d"].astype("float64")) / denom, 0.0)
+    peer_21d = np.where(has_peers, (sum_21d - out["ret_21d"].astype("float64")) / denom, 0.0)
+    peer_breadth = np.where(has_peers, (sum_sma50 - above_col.astype("float64")) / denom, 0.5)
+
+    q90_map = grp["ret_5d"].quantile(0.90)
+    q90_5d = (
+        out.set_index(["date", "sector_group"])
+        .index.map(q90_map)
+        .to_numpy(dtype=np.float64)
+    )
+    disp_21d = grp["ret_21d"].transform("std").fillna(0.0).to_numpy(dtype=np.float64)
+
+    out["peer_ret_5d_mean"] = pd.Series(peer_5d, index=out.index).fillna(0.0).astype("float32")
+    out["peer_ret_21d_mean"] = pd.Series(peer_21d, index=out.index).fillna(0.0).astype("float32")
+    out["stock_vs_peer_rel_5d"] = np.where(has_peers, out["ret_5d"].astype("float64") - peer_5d, 0.0).astype("float32")
+    out["stock_vs_peer_rel_21d"] = np.where(has_peers, out["ret_21d"].astype("float64") - peer_21d, 0.0).astype("float32")
+    out["peer_leader_gap_5d"] = np.where(has_peers, q90_5d - out["ret_5d"].astype("float64"), 0.0).astype("float32")
+    out["peer_breadth_sma50"] = pd.Series(peer_breadth, index=out.index).clip(0.0, 1.0).astype("float32")
+    out["sector_dispersion_21d"] = pd.Series(np.where(has_peers, disp_21d, 0.0), index=out.index).astype("float32")
+
+    # Cross-sectional sector rotation rank across dates (0.5 if single/insufficient sector diversity)
+    date_sec_counts = out.groupby("date")["sector_group"].transform("nunique")
+    raw_sec_rank = out.groupby("date")["peer_ret_21d_mean"].rank(pct=True).fillna(0.5)
+    out["sector_rank_21d"] = np.where(date_sec_counts >= 2, raw_sec_rank, 0.5).astype("float32")
+    return out
+
+
 def add_cross_sectional_ranks(
     feature_df: pd.DataFrame,
     rank_quantiles: Optional[Dict[str, Dict[str, List[float]]]] = None,
 ) -> pd.DataFrame:
-    """Computes cross-sectional percentile ranks per date (interpolating from training anchors on small batches)."""
-    out = feature_df.copy()
+    """Computes peer spillover features and cross-sectional percentile ranks per date."""
+    out = add_peer_spillover_features(feature_df)
     if out.empty:
         for col in CROSS_SECTIONAL_RANK_COLUMNS:
             out[col] = np.nan
         return out
-
-    has_date = "date" in out.columns
-    if not has_date:
-        out["date"] = pd.Timestamp.today().normalize()
 
     date_counts = out.groupby("date")["date"].transform("count")
     use_group_rank = date_counts >= 5
@@ -439,12 +699,21 @@ def score_single_ticker(
         return None
 
     try:
+        sector_lookup = load_nse_sector_lookup()
+        sec_grp = sector_lookup.get(ticker, "INFRA_CAPGOODS")
+        sec_idx_sym = NSE_SECTOR_INDEX_TICKERS.get(sec_grp, "^NSEI")
+        sec_series_map: Dict[str, pd.Series] = {}
+        glob_series_map: Dict[str, pd.Series] = {}
+
         if stock_df is None or nifty_close is None:
             sess = get_yf_session()
             import yfinance as yf
 
+            dl_syms = list(
+                dict.fromkeys([ticker, BENCHMARK_TICKER, VIX_TICKER, sec_idx_sym] + GLOBAL_FACTOR_TICKERS)
+            )
             raw = yf.download(
-                [ticker, BENCHMARK_TICKER, VIX_TICKER],
+                dl_syms,
                 period="1y",
                 interval="1d",
                 group_by="ticker",
@@ -460,15 +729,23 @@ def score_single_ticker(
                     nifty_close = raw[BENCHMARK_TICKER]["Close"].dropna()
                 if vix_close is None and VIX_TICKER in lvl0:
                     vix_close = raw[VIX_TICKER]["Close"].dropna()
+                if sec_idx_sym in lvl0:
+                    sec_series_map[sec_idx_sym] = raw[sec_idx_sym]["Close"].dropna()
+                for g_sym in GLOBAL_FACTOR_TICKERS:
+                    if g_sym in lvl0:
+                        glob_series_map[g_sym] = raw[g_sym]["Close"].dropna()
 
         if stock_df is None or stock_df.empty or nifty_close is None or nifty_close.empty:
             return None
 
+        aux_ctx = compute_auxiliary_factor_context(sec_series_map, glob_series_map)
         feat = compute_ticker_feature_frame(
             ticker=ticker,
             df_ticker=stock_df,
             nifty_close=nifty_close,
             vix_close=vix_close,
+            sector_group=sec_grp,
+            aux_ctx=aux_ctx,
             latest_only=True,
         )
         if feat.empty:

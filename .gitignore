@@ -47,6 +47,7 @@ nifty50_open_close_*.json
 nifty50_open_close_*.md
 strategy_plan_*.md
 
-# Large Local ML Training Cache (Parquet regenerated locally via train_ml_ranker.py)
-data/training_cache_nifty500.parquet
+# Large Local ML Training Caches (Parquet regenerated locally via train_ml_ranker.py)
+data/*.parquet
+data/_tmp_batches/
 catboost_info/

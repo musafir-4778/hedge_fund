@@ -714,6 +714,7 @@ MANDATES:
         market_regime=regime_str,
         rule_type=pol,
         is_active=1,
+        closed_at=f"{target_date}T15:35:00+05:30",
     )
     logger.info(f"[Daily Post-Mortem] Recorded LESSON_AUDIT #{pm_id} for {target_date} (Alpha {alpha_1d_pct:+.2f}%).")
     return {
