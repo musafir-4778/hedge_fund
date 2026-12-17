@@ -38,6 +38,7 @@ from data_tools import (
     calculate_technical_indicators,
     calculate_risk_boundaries,
     fetch_fundamental_metrics,
+    check_intraday_vwap,
 )
 from discovery_engine import get_daily_docket
 from graph import run_investment_committee
@@ -124,7 +125,11 @@ def job_daily_committee(horizon_mode: str = "SWING_5D"):
             result = run_investment_committee(
                 ticker=t,
                 sector=item.get("sector"),
-                point_in_time_state={"horizon_mode": horizon_mode},
+                point_in_time_state={
+                    "horizon_mode": horizon_mode,
+                    "ml_win_prob": item.get("ml_win_prob"),
+                    "ml_rank_percentile": item.get("ml_rank_percentile"),
+                },
             )
             decision_data = result.get("trade_decision")
             if decision_data:
@@ -307,12 +312,28 @@ def handle_hourly_run(force: bool = False, horizon_mode: str = "SWING_5D"):
             result = run_investment_committee(
                 ticker=t,
                 sector=item.get("sector"),
-                point_in_time_state={"horizon_mode": horizon_mode},
+                point_in_time_state={
+                    "horizon_mode": horizon_mode,
+                    "ml_win_prob": item.get("ml_win_prob"),
+                    "ml_rank_percentile": item.get("ml_rank_percentile"),
+                },
             )
             decision_data = result.get("trade_decision")
             if decision_data:
                 decision = TradeDecision(**decision_data)
                 if decision.action == "BUY" and decision.conviction in ["HIGH", "MEDIUM"]:
+                    vwap_res = check_intraday_vwap(t)
+                    if not vwap_res.get("passed", True):
+                        logger.info(
+                            f"[Hourly Cycle] Deferred BUY for {t} to next hourly cycle: "
+                            f"{vwap_res.get('reason')} (RVOL={vwap_res.get('rvol')})."
+                        )
+                        continue
+                    logger.info(
+                        f"[Hourly Cycle] Intraday timing confirmed for {t}: "
+                        f"CMP ₹{vwap_res.get('current_price')} vs VWAP ₹{vwap_res.get('vwap')} "
+                        f"({vwap_res.get('pct_from_vwap'):+.2f}%), RVOL={vwap_res.get('rvol')}x."
+                    )
                     execute_buy_decision(decision, result)
                 elif decision.action in ["HOLD", "SELL"]:
                     tech = result.get("technicals") or {}
@@ -463,17 +484,21 @@ def handle_discover(limit: int = None):
         table.add_column("Sector")
         table.add_column("Price (INR)", justify="right")
         table.add_column("RS Alpha (63d)", justify="right")
+        table.add_column("ML WinProb", justify="right")
         table.add_column("Discovery Source", style="dim")
 
         for d in docket:
             price_str = f"₹{d.get('latest_close', 0):,.2f}"
             alpha = d.get('rs_alpha_63d', 0.0)
             alpha_style = "bold green" if alpha > 0 else "bold red"
+            ml_p = d.get('ml_win_prob')
+            ml_str = f"{float(ml_p):.1%}" if ml_p is not None else "N/A"
             table.add_row(
                 d["ticker"],
                 d.get("sector", ""),
                 price_str,
                 f"[{alpha_style}]{alpha:+.2%}[/{alpha_style}]",
+                ml_str,
                 d.get("source", "")
             )
         console.print(table)

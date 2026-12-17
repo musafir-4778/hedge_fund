@@ -257,6 +257,14 @@ def init_db():
         if "post_injection_losses" not in pm_columns:
             cursor.execute("ALTER TABLE trade_post_mortems ADD COLUMN post_injection_losses INTEGER DEFAULT 0;")
 
+        # Normalize legacy OPPORTUNITY_UNLOCK polarity to OPPORTUNITY_LEEWAY
+        cursor.execute(
+            "UPDATE trade_post_mortems SET rule_polarity = 'OPPORTUNITY_LEEWAY' WHERE rule_polarity = 'OPPORTUNITY_UNLOCK';"
+        )
+        cursor.execute(
+            "UPDATE trade_post_mortems SET rule_type = 'OPPORTUNITY_LEEWAY' WHERE rule_type = 'OPPORTUNITY_UNLOCK';"
+        )
+
         conn.commit()
 
 
@@ -795,6 +803,8 @@ def save_trade_post_mortem(
     """Inserts a structured post-mortem reflection with regime tagging, polarity, and hit-rate tracking."""
     final_regime = applicable_regime or market_regime or "ALL_REGIMES"
     final_polarity = rule_polarity or rule_type or "DEFENSIVE_GUARDRAIL"
+    if str(final_polarity).strip().upper() == "OPPORTUNITY_UNLOCK":
+        final_polarity = "OPPORTUNITY_LEEWAY"
     final_veto = veto_count or false_veto_count or 0
 
     with get_db_connection() as conn:
@@ -988,9 +998,9 @@ def get_regime_balanced_rule_records(sector: str, market_regime: str, limit: int
         if has_active:
             q3 += " AND (is_active = 1 OR is_active IS NULL)"
         if has_polarity:
-            q3 += " AND (rule_polarity = 'OPPORTUNITY_LEEWAY' OR outcome IN ('WIN', 'MISSED_WINNER', 'MISSED_OPPORTUNITY') OR rule_type = 'RELAXATION_RULE')"
+            q3 += " AND (rule_polarity IN ('OPPORTUNITY_LEEWAY', 'OPPORTUNITY_UNLOCK') OR outcome IN ('WIN', 'MISSED_WINNER', 'MISSED_OPPORTUNITY') OR rule_type IN ('RELAXATION_RULE', 'OPPORTUNITY_UNLOCK'))"
         else:
-            q3 += " AND (outcome IN ('WIN', 'MISSED_WINNER', 'MISSED_OPPORTUNITY') OR rule_type = 'RELAXATION_RULE')"
+            q3 += " AND (outcome IN ('WIN', 'MISSED_WINNER', 'MISSED_OPPORTUNITY') OR rule_type IN ('RELAXATION_RULE', 'OPPORTUNITY_UNLOCK'))"
         q3 += " ORDER BY id DESC LIMIT 15;"
         rows3 = [dict(r) for r in conn.execute(q3).fetchall()]
         opp_recs = _deduplicate_rule_records(rows3, limit=2)

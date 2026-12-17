@@ -141,7 +141,7 @@ def run_post_mortem_audit(
 
     mfe_pct, mae_pct = calculate_excursions(ticker, opened_at, closed_at, avg_price)
 
-    # Mock Mode Generation (or unit test tickers)
+    # Mock Mode Generation (or unit test tickers) — never persist synthetic fallback rules into live DB
     if _is_mock_mode() or ticker.startswith("MOCK_") or ticker.startswith("TEST_"):
         if outcome == "WIN":
             driver = "TECHNICAL_BREAKOUT_VALID"
@@ -160,30 +160,19 @@ def run_post_mortem_audit(
             polarity = "DEFENSIVE_GUARDRAIL"
             regime = "BEAR_RISK_OFF"
 
-        save_trade_post_mortem(
-            snapshot_id=snapshot_id,
-            ticker=ticker,
-            sector=position.get("sector", "Industrials"),
-            outcome=outcome,
-            pnl_pct=pnl_pct / 100.0,
-            holding_days=holding_days,
-            primary_driver=driver,
-            accurate_agent=acc_agent,
-            failed_agent=fld_agent,
-            root_cause=diagnosis,
-            actionable_rule=rule,
-            applicable_regime=regime,
-            rule_polarity=polarity
-        )
         close_thesis_snapshot(snapshot_id)
-        logger.info(f"[Post-Mortem] Completed deterministic audit for {ticker}: {outcome} ({pnl_pct}%).")
+        logger.info(
+            f"[Post-Mortem] Skipped persisting deterministic/mock fallback rule for {ticker}: "
+            f"{outcome} ({pnl_pct}%)."
+        )
         return {
             "ticker": ticker,
             "outcome": outcome,
             "pnl_pct": pnl_pct,
             "accurate_agent": acc_agent,
             "failed_agent": fld_agent,
-            "actionable_rule": rule
+            "actionable_rule": None if _is_mock_mode() else rule,
+            "persisted": False,
         }
 
     # Parse entry indicators and Nifty return during holding period for grounded audit

@@ -179,6 +179,8 @@ def _fetch_technical_indicators_raw(ticker_norm: str) -> Dict[str, Any]:
 
     rsi_series = compute_wilder_rsi(close, 14)
     latest_rsi = float(rsi_series.iloc[-1])
+    rsi2_series = compute_wilder_rsi(close, 2)
+    latest_rsi2 = float(rsi2_series.iloc[-1])
 
     atr_series = compute_atr(stock_df, 14)
     latest_atr = float(atr_series.iloc[-1]) if not atr_series.empty else latest_close * 0.02
@@ -191,6 +193,14 @@ def _fetch_technical_indicators_raw(ticker_norm: str) -> Dict[str, Any]:
     high_52w = float(stock_df["High"].max())
     low_52w = float(stock_df["Low"].min())
     dist_52w_high_pct = round(((latest_close - high_52w) / high_52w) * 100.0, 2)
+    dist_52w_high = round(latest_close / high_52w, 4) if high_52w > 0 else 0.0
+    return_5d = round((latest_close / float(close.iloc[-6])) - 1.0, 4) if len(close) >= 6 else 0.0
+
+    rs_alpha_21d = 0.0
+    if len(close) >= 21 and len(nifty_df["Close"]) >= 21:
+        stock_ret_21 = (latest_close / float(close.iloc[-21])) - 1.0
+        nifty_ret_21 = (float(nifty_df["Close"].iloc[-1]) / float(nifty_df["Close"].iloc[-21])) - 1.0
+        rs_alpha_21d = round(stock_ret_21 - nifty_ret_21, 4)
 
     rs_alpha_63d = 0.0
     if len(close) >= 63 and len(nifty_df["Close"]) >= 63:
@@ -215,11 +225,15 @@ def _fetch_technical_indicators_raw(ticker_norm: str) -> Dict[str, Any]:
         "sma_150": round(sma_150, 2),
         "sma_200": round(sma_200, 2),
         "rsi_14": round(latest_rsi, 2),
+        "rsi_2": round(latest_rsi2, 2),
         "atr_14": round(latest_atr, 2),
         "volume_ratio_20d": vol_ratio_20d,
         "high_52w": round(high_52w, 2),
         "low_52w": round(low_52w, 2),
+        "dist_52w_high": dist_52w_high,
         "dist_52w_high_pct": dist_52w_high_pct,
+        "return_5d": return_5d,
+        "rs_alpha_21d": rs_alpha_21d,
         "rs_alpha_63d": rs_alpha_63d,
         "circuit_limit_warning": circuit_warning,
         "stage2_uptrend": stage2_criteria_met
@@ -702,3 +716,170 @@ def fetch_global_macro_context_and_news(as_of_date: Optional[str] = None, lookba
         default=fallback
     )
     return res if res else fallback
+
+
+def check_intraday_vwap(
+    ticker: str,
+    intraday_df: Optional[pd.DataFrame] = None,
+    now_ist: Optional[datetime] = None,
+    min_rvol: Optional[float] = None,
+    enforce_window: bool = True,
+) -> Dict[str, Any]:
+    """Computes cumulative session VWAP and time-of-day Relative Volume (RVOL) from intraday bars.
+
+    During active intraday execution hours (`09:30–14:30 IST`), requires `current_price >= vwap * 0.998`
+    before confirming a BUY; otherwise defers execution to the next hourly cycle.
+    """
+    import pytz
+    from config import TIMEZONE
+
+    ticker_norm = normalize_ticker(ticker)
+    ist_tz = pytz.timezone(TIMEZONE)
+    if now_ist is None:
+        now_dt = datetime.now(ist_tz)
+    elif now_ist.tzinfo is None:
+        now_dt = ist_tz.localize(now_ist)
+    else:
+        now_dt = now_ist.astimezone(ist_tz)
+
+    hm = now_dt.hour * 60 + now_dt.minute
+    in_window = (9 * 60 + 30) <= hm <= (14 * 60 + 30)
+
+    df = intraday_df
+    if df is None and not ticker_norm.startswith(("TEST_", "MOCK_")):
+        def _dl_intraday():
+            sess = get_yf_session()
+            for itv in ("5m", "15m"):
+                raw = yf.download(
+                    ticker_norm,
+                    period="1mo",
+                    interval=itv,
+                    session=sess,
+                    progress=False,
+                )
+                if raw is not None and not raw.empty:
+                    return raw
+            return None
+
+        df = run_with_timeout(_dl_intraday, timeout_sec=6.0, default=None)
+
+    if df is None or df.empty:
+        return {
+            "ticker": ticker_norm,
+            "passed": True,
+            "vwap_passed": True,
+            "rvol_passed": True,
+            "current_price": 0.0,
+            "vwap": 0.0,
+            "pct_from_vwap": 0.0,
+            "today_cum_volume": 0.0,
+            "avg_tod_volume": 0.0,
+            "rvol": None,
+            "in_intraday_window": in_window,
+            "reason": "INTRADAY_DATA_UNAVAILABLE",
+        }
+
+    bars = df.copy()
+    if isinstance(bars.columns, pd.MultiIndex):
+        bars.columns = bars.columns.get_level_values(0)
+    if not {"High", "Low", "Close", "Volume"}.issubset(set(bars.columns)):
+        return {
+            "ticker": ticker_norm,
+            "passed": True,
+            "vwap_passed": True,
+            "rvol_passed": True,
+            "current_price": 0.0,
+            "vwap": 0.0,
+            "pct_from_vwap": 0.0,
+            "today_cum_volume": 0.0,
+            "avg_tod_volume": 0.0,
+            "rvol": None,
+            "in_intraday_window": in_window,
+            "reason": "INTRADAY_COLUMNS_MISSING",
+        }
+
+    bars = bars.dropna(subset=["Close"]).sort_index()
+    idx = pd.to_datetime(bars.index)
+    if idx.tz is None:
+        idx = idx.tz_localize(ist_tz)
+    else:
+        idx = idx.tz_convert(ist_tz)
+    bars.index = idx
+
+    session_dates = bars.index.date
+    latest_date = session_dates[-1]
+    today_bars = bars[session_dates == latest_date].copy()
+    if today_bars.empty:
+        return {
+            "ticker": ticker_norm,
+            "passed": True,
+            "vwap_passed": True,
+            "rvol_passed": True,
+            "current_price": 0.0,
+            "vwap": 0.0,
+            "pct_from_vwap": 0.0,
+            "today_cum_volume": 0.0,
+            "avg_tod_volume": 0.0,
+            "rvol": None,
+            "in_intraday_window": in_window,
+            "reason": "NO_TODAY_BARS",
+        }
+
+    tp = (
+        today_bars["High"].astype(float)
+        + today_bars["Low"].astype(float)
+        + today_bars["Close"].astype(float)
+    ) / 3.0
+    t_vol = today_bars["Volume"].fillna(0.0).astype(float).clip(lower=0.0)
+    today_cum_vol = float(t_vol.sum())
+    current_price = float(today_bars["Close"].astype(float).iloc[-1])
+
+    if today_cum_vol > 0.0:
+        vwap = float((tp * t_vol).sum() / today_cum_vol)
+    else:
+        vwap = float(tp.mean())
+
+    pct_from_vwap = round(((current_price / vwap) - 1.0) * 100.0, 3) if vwap > 0 else 0.0
+    vwap_passed = current_price >= (vwap * 0.998) if vwap > 0 else True
+
+    # Time-of-Day Relative Volume (RVOL) vs prior 10-20 sessions at same IST minute-of-day
+    cutoff_minute = int(today_bars.index[-1].hour) * 60 + int(today_bars.index[-1].minute)
+    prior_dates = sorted({d for d in session_dates if d < latest_date})[-20:]
+    tod_vols: List[float] = []
+    bars_minute = bars.index.hour * 60 + bars.index.minute
+    for p_date in prior_dates:
+        mask = (session_dates == p_date) & (bars_minute <= cutoff_minute)
+        if mask.any():
+            pv = float(bars.loc[mask, "Volume"].fillna(0.0).astype(float).clip(lower=0.0).sum())
+            if pv > 0.0:
+                tod_vols.append(pv)
+
+    avg_tod_vol = float(np.mean(tod_vols)) if len(tod_vols) >= 3 else 0.0
+    rvol = round(today_cum_vol / avg_tod_vol, 2) if avg_tod_vol > 0.0 else None
+    rvol_passed = True if (min_rvol is None or rvol is None) else (rvol >= min_rvol)
+
+    active_gate = in_window if enforce_window else True
+    passed = (vwap_passed and rvol_passed) if active_gate else True
+    if not active_gate:
+        reason = "OUTSIDE_INTRADAY_WINDOW"
+    elif not vwap_passed:
+        reason = f"BELOW_VWAP ({current_price:.2f} < 0.998*{vwap:.2f})"
+    elif not rvol_passed:
+        reason = f"LOW_TOD_RVOL ({rvol}x < {min_rvol}x)"
+    else:
+        reason = "OK"
+
+    return {
+        "ticker": ticker_norm,
+        "passed": bool(passed),
+        "vwap_passed": bool(vwap_passed),
+        "rvol_passed": bool(rvol_passed),
+        "current_price": round(current_price, 2),
+        "vwap": round(vwap, 2),
+        "pct_from_vwap": pct_from_vwap,
+        "today_cum_volume": round(today_cum_vol, 2),
+        "avg_tod_volume": round(avg_tod_vol, 2),
+        "rvol": rvol,
+        "in_intraday_window": in_window,
+        "reason": reason,
+    }

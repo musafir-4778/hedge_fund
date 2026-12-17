@@ -111,6 +111,10 @@ class InvestmentFirmState(TypedDict):
     # Stage 4: Final Structured Decision
     trade_decision: Optional[Dict[str, Any]]
     
+    # Stage -1 ML Quant Ranker Outputs
+    ml_win_prob: Optional[float]
+    ml_rank_percentile: Optional[float]
+
     # Point-in-time and Short-circuit State Flags
     point_in_time_date: Optional[str]
     horizon_mode: Optional[str]         # "INTRADAY_O2C" | "SWING_5D" | "POSITIONAL_60D"

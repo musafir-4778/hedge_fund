@@ -26,6 +26,16 @@ def _is_mock_mode() -> bool:
     return not bool(GOOGLE_API_KEY)
 
 
+def _format_ml_signal_line(state: InvestmentFirmState) -> str:
+    """Formats calibrated ML Ranker probability & Nifty 500 percentile for committee prompts."""
+    ml_prob = state.get("ml_win_prob")
+    if ml_prob is None:
+        return "ML Win Probability (Triple-Barrier 20d): Unavailable (use deterministic indicators)"
+    ml_pct = float(state.get("ml_rank_percentile") or 0.5)
+    top_pct = max(1, min(100, int(round((1.0 - ml_pct) * 100.0))))
+    return f"ML Win Probability (Triple-Barrier 20d): {float(ml_prob):.1%} (Top {top_pct}% of Nifty 500)"
+
+
 # ---------------------------------------------------------
 # Stage 1: Specialized Analyst Team
 # ---------------------------------------------------------
@@ -48,12 +58,14 @@ def technical_analyst_node(state: InvestmentFirmState) -> Dict[str, Any]:
         )
         return {"technical_report": report}
 
+    ml_signal = _format_ml_signal_line(state)
     bm = state.get("benchmark_context") or {}
     bm_str = f"Nifty 50: ₹{bm.get('nifty_close', 'N/A')} | 50 SMA: ₹{bm.get('nifty_sma50', 'N/A')} | 200 SMA: ₹{bm.get('nifty_sma200', 'N/A')} | India VIX: {vix}"
 
     prompt = f"""You are the Lead Technical Analyst for an Indian Wealth Management Office.
 Analyze {ticker} using these deterministic indicators (zero speculation):
 - Benchmark Context: {bm_str}
+- {ml_signal}
 - Latest Close: ₹{tech.get('latest_close')}
 - Moving Averages: SMA_20=₹{tech.get('sma_20')}, SMA_50=₹{tech.get('sma_50')}, SMA_150=₹{tech.get('sma_150')}, SMA_200=₹{tech.get('sma_200')}
 - Wilder RSI (14): {tech.get('rsi_14')} (Momentum sweet spot: 50–68)
@@ -296,10 +308,12 @@ def research_manager_node(state: InvestmentFirmState) -> Dict[str, Any]:
         return {"research_proposal": proposal}
 
     lessons = state.get("episodic_lessons", "")
+    ml_signal = _format_ml_signal_line(state)
 
     prompt = f"""You are the Research Manager for an Indian Wealth Management Office.
 Synthesize the dialectical debate for {ticker}:
 - Agent Scorecard (Historical Hit Rates): {scorecard}
+- Stage -1 Quant ML Signal: {ml_signal}
 - Historical Guardrail Rules (Learned from Past Trade Failures):
 \"\"\"
 {lessons}
@@ -313,6 +327,7 @@ Start with a base score of 50 and adjust:
 - +15 pts if Stage-2 aligned OR reclaiming 50-SMA during an index pullback.
 - +15 pts if ROE >= 15% (or >= 14% for Financials) with positive OCF/earnings trajectory.
 - +10 pts if 63-day RS Alpha > +0.15 (elite institutional accumulation) OR 20d Volume Ratio >= 1.2x.
+- +10 pts if ML Win Probability (Triple-Barrier 20d) >= 60.0%; -10 pts caution penalty if ML Win Probability < 45.0% (when available).
 - -10 pts (Soft Penalty, NOT a hard veto) if 20d Volume Ratio is between 0.75x and 1.05x.
 - -15 pts ONLY if Nifty 50 is below BOTH its 50-SMA AND 200-SMA (true bear liquidation; do NOT penalize when Nifty > 50-SMA).
 

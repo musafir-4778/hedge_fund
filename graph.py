@@ -161,6 +161,19 @@ def data_and_memory_node(state: InvestmentFirmState) -> Dict[str, Any]:
         )
         technicals.update(risk_bounds)
 
+    # 3.5 ML Ranker Score (preserve Screener score if provided; else single-ticker inference)
+    ml_win_prob = state.get("ml_win_prob")
+    ml_rank_pct = state.get("ml_rank_percentile")
+    if ml_win_prob is None and not ticker.startswith(("TEST_", "MOCK_")):
+        try:
+            from ml_ranker import score_single_ticker
+            ml_res = score_single_ticker(ticker)
+            if ml_res:
+                ml_win_prob = ml_res.get("ml_win_prob")
+                ml_rank_pct = ml_res.get("ml_rank_percentile")
+        except Exception as e:
+            logger.debug(f"[Graph] ML single-ticker scoring skipped for {ticker}: {e}")
+
     # 4. Fundamentals (Preserve Point-In-Time if pre-hydrated or use backtest neutral proxy)
     pit_date = state.get("point_in_time_date") or ""
     if pit_date and str(pit_date) < "2025-11-01" and not state.get("fundamentals"):
@@ -286,6 +299,8 @@ def data_and_memory_node(state: InvestmentFirmState) -> Dict[str, Any]:
             "bear_arguments": [],
             "point_in_time_date": state.get("point_in_time_date"),
             "horizon_mode": state.get("horizon_mode") or "SWING_5D",
+            "ml_win_prob": ml_win_prob,
+            "ml_rank_percentile": ml_rank_pct,
             "hard_veto_triggered": True,
             "injected_rule_ids": injected_rule_ids,
             "trade_decision": hard_veto_decision.model_dump(),
@@ -309,6 +324,8 @@ def data_and_memory_node(state: InvestmentFirmState) -> Dict[str, Any]:
         "bull_arguments": [],
         "bear_arguments": [],
         "horizon_mode": state.get("horizon_mode") or "SWING_5D",
+        "ml_win_prob": ml_win_prob,
+        "ml_rank_percentile": ml_rank_pct,
         "hard_veto_triggered": False,
         "injected_rule_ids": injected_rule_ids,
     }
@@ -431,6 +448,8 @@ def run_investment_committee(
         "trade_decision": None,
         "point_in_time_date": None,
         "horizon_mode": "SWING_5D",
+        "ml_win_prob": None,
+        "ml_rank_percentile": None,
         "hard_veto_triggered": False,
         "price_history_map": None,
         "injected_rule_ids": [],

@@ -67,22 +67,101 @@ def load_nifty500_tickers(sample_limit: Optional[int] = None) -> List[Dict[str, 
         return [{"symbol": s, "ticker": f"{s}.NS", "industry": ind} for s, ind in default_syms]
 
 
+def _attach_ml_scores_and_sort(
+    survivors: List[Dict[str, Any]],
+    universe_frames: Dict[str, pd.DataFrame],
+    nifty_series: pd.Series,
+    vix_series: Optional[pd.Series] = None,
+) -> List[Dict[str, Any]]:
+    """Scores survivors with Nifty-500 cross-sectional ML probabilities and sorts by `ml_win_prob`.
+
+    Falls back silently to deterministic `rank_score` ordering when ML artifacts are absent or fail.
+    """
+    if not survivors:
+        return survivors
+
+    try:
+        from ml_ranker import (
+            compute_benchmark_context_series,
+            compute_ticker_feature_frame,
+            score_candidates,
+            load_ml_artifacts,
+        )
+
+        if load_ml_artifacts() is None or nifty_series is None or nifty_series.empty:
+            survivors.sort(key=lambda x: x["rank_score"], reverse=True)
+            return survivors
+
+        bench_ctx = compute_benchmark_context_series(nifty_series, vix_close=vix_series)
+        feat_rows = []
+        for sym, df_sym in universe_frames.items():
+            f_row = compute_ticker_feature_frame(
+                ticker=sym,
+                df_ticker=df_sym,
+                nifty_close=nifty_series,
+                vix_close=vix_series,
+                bench_ctx=bench_ctx,
+                latest_only=True,
+            )
+            if not f_row.empty:
+                feat_rows.append(f_row)
+
+        if not feat_rows:
+            survivors.sort(key=lambda x: x["rank_score"], reverse=True)
+            return survivors
+
+        # Align all feature rows to the latest common benchmark date so cross-sectional ranks compare peers
+        feat_df = pd.concat(feat_rows, ignore_index=True)
+        feat_df["date"] = feat_df["date"].max()
+        scored_df = score_candidates(feat_df)
+        if scored_df is None or scored_df.empty:
+            survivors.sort(key=lambda x: x["rank_score"], reverse=True)
+            return survivors
+
+        prob_map = {
+            row["ticker"]: (float(row["ml_win_prob"]), float(row["ml_rank_percentile"]))
+            for _, row in scored_df.iterrows()
+        }
+        scored_any = False
+        for cand in survivors:
+            if cand["ticker"] in prob_map:
+                prob, pct = prob_map[cand["ticker"]]
+                cand["ml_win_prob"] = round(prob, 4)
+                cand["ml_rank_percentile"] = round(pct, 4)
+                scored_any = True
+
+        if scored_any:
+            survivors.sort(
+                key=lambda x: (x.get("ml_win_prob", -1.0), x.get("rank_score", 0.0)),
+                reverse=True,
+            )
+            logger.info(
+                f"[ML Ranker] Scored {len(prob_map)} universe stocks; ranked {len(survivors)} survivors by ml_win_prob."
+            )
+            return survivors
+    except Exception as e:
+        logger.debug(f"[ML Ranker] Screener integration fallback ({e}).")
+
+    survivors.sort(key=lambda x: x["rank_score"], reverse=True)
+    return survivors
+
+
 def run_quant_screener(
     universe_limit: Optional[int] = None,
     horizon_mode: str = "SWING_5D",
     max_share_price_inr: Optional[float] = None,
 ) -> List[Dict[str, Any]]:
-    """Deterministic Quantitative Funnel (0 LLM calls), calibrated by horizon_mode.
+    """Deterministic Quantitative Funnel + ML Ensemble Ranking (0 LLM calls), calibrated by horizon_mode.
 
     Modes:
     - "INTRADAY_O2C": Regime-Switch (Bull thrust -> Vol>=1.3x + >50SMA + RS21>0 + RSI<=70; Chop -> >200SMA + lowest RSI(2)<25)
     - "SWING_5D": Near 52W High (>=0.90) + >20SMA + RS21>0 + RSI<=72 (avoids late-cycle mega-cap Stage-2 tops)
     - "POSITIONAL_60D": Classic Minervini Stage-2 for Nifty 500 mid-caps blending 21d & 63d RS Alpha
     """
-    logger.info(f"Running Stage -1: Deterministic Quant Screener (mode={horizon_mode})...")
+    logger.info(f"Running Stage -1: Quant + ML Screener (mode={horizon_mode})...")
     universe = load_nifty500_tickers(sample_limit=universe_limit)
     ticker_map = {item["ticker"]: item for item in universe}
-    symbols_to_download = list(ticker_map.keys()) + [BENCHMARK_TICKER]
+    symbols_to_download = list(ticker_map.keys()) + [BENCHMARK_TICKER, VIX_TICKER]
 
     try:
         sess = get_yf_session()
@@ -101,7 +180,7 @@ def run_quant_screener(
 
     from backtest_simulation import compute_point_in_time_indicators
 
-    # Extract Nifty 50 benchmark close series & regime context
+    # Extract Nifty 50 benchmark & India VIX close series
     try:
         nifty_series = data[BENCHMARK_TICKER]["Close"].dropna()
         nc = float(nifty_series.iloc[-1])
@@ -111,8 +190,14 @@ def run_quant_screener(
         nifty_series = pd.Series(dtype=float)
         nc, n50, nifty_ret_63 = 0.0, 0.0, 0.0
 
+    try:
+        vix_series = data[VIX_TICKER]["Close"].dropna() if VIX_TICKER in data else None
+    except Exception:
+        vix_series = None
+
     is_strong_bull = (nc > n50) and (nifty_ret_63 > 0.04)
     candidates = []
+    valid_frames: Dict[str, pd.DataFrame] = {}
 
     for item in universe:
         sym = item["ticker"]
@@ -137,6 +222,7 @@ def run_quant_screener(
             if avg_daily_turnover_inr < 1e8:  # 10 Crores
                 continue
 
+            valid_frames[sym] = df
             ind = compute_point_in_time_indicators(df, nifty_series)
             turn_cr = avg_daily_turnover_inr / 1e7
 
@@ -178,39 +264,40 @@ def run_quant_screener(
             logger.debug(f"Screener check skipped for {sym}: {e}")
             continue
 
-    # Rank technical leaders by composite horizon rank_score descending
-    candidates.sort(key=lambda x: x["rank_score"], reverse=True)
-    top_technical_leaders = candidates[:12]
+    # Rank survivors by ML win probability descending (with graceful deterministic fallback)
+    candidates = _attach_ml_scores_and_sort(candidates, valid_frames, nifty_series, vix_series=vix_series)
+    top_technical_leaders = candidates[:15]
 
-    # Only run fundamental audits on the top 12 technical leaders until 3 pass quality checks
-    top_3 = []
+    # Run fundamental audits on top ranked technical/ML leaders until up to 5 pass quality checks
+    top_picks = []
     for cand in top_technical_leaders:
         sym = cand["ticker"]
         try:
             fund = fetch_fundamental_metrics(sym)
             sector = fund.get("sector", cand.get("industry", "General"))
+            is_fin = any(k in (sector or "").lower() for k in ["bank", "financial", "nbfc", "lending", "insurance"])
 
-            if sector == "Financial Services":
-                if fund.get("roe", 0.0) < 0.14 or fund.get("earnings_growth", 0.0) <= 0.0:
+            if is_fin:
+                if fund.get("roe", 0.0) < 0.12 or fund.get("earnings_growth", 0.0) < -0.05:
                     continue
             else:
-                roe_pass = fund.get("roe", 0.0) >= 0.15
-                debt_pass = fund.get("debt_to_equity", 0.0) <= 100.0  # 1.0x
-                rev_pass = fund.get("revenue_growth", 0.0) > 0.05
+                roe_pass = fund.get("roe", 0.0) >= 0.12
+                debt_pass = fund.get("debt_to_equity", 0.0) <= 150.0  # 1.5x
+                rev_pass = fund.get("revenue_growth", 0.0) >= -0.05
                 ocf_pass = fund.get("operating_cash_flow", 0.0) > 0.0
                 if not (roe_pass and debt_pass and rev_pass and ocf_pass):
                     continue
 
             cand["sector"] = sector
-            top_3.append(cand)
-            if len(top_3) >= 3:
+            top_picks.append(cand)
+            if len(top_picks) >= 5:
                 break
         except Exception as e:
             logger.debug(f"Fundamental check failed for {sym}: {e}")
             continue
 
-    logger.info(f"Quant Screener selected top {len(top_3)} candidates: {[c['ticker'] for c in top_3]}")
-    return top_3
+    logger.info(f"Quant Screener selected top {len(top_picks)} candidates: {[c['ticker'] for c in top_picks]}")
+    return top_picks
 
 
 def run_catalyst_scout() -> List[Dict[str, Any]]:
@@ -369,6 +456,7 @@ def run_point_in_time_docket(
     is_recovery = regime in ["EARLY_RECOVERY_PIVOT", "CHOPPY_ROTATION"]
 
     tech_candidates = []
+    pit_valid_frames: Dict[str, pd.DataFrame] = {}
     for item in universe_items:
         sym = item["ticker"]
         if sym in active_positions:
@@ -390,6 +478,7 @@ def run_point_in_time_docket(
             if avg_turnover_inr < 1e8:  # Rs 10 Crores minimum daily liquidity
                 continue
 
+            pit_valid_frames[sym] = pit_df
             ind = compute_point_in_time_indicators(pit_df, nifty_close_series)
             if max_share_price_inr and ind["latest_close"] > max_share_price_inr:
                 continue
@@ -445,7 +534,7 @@ def run_point_in_time_docket(
         except Exception:
             continue
 
-    tech_candidates.sort(key=lambda x: x["rank_score"], reverse=True)
+    tech_candidates = _attach_ml_scores_and_sort(tech_candidates, pit_valid_frames, nifty_close_series)
 
     # Fundamental Quality Audit on top 18 technical leaders until 5 pass
     quant_picks = []

@@ -56,6 +56,42 @@ def compute_sell_charges(trade_value: float) -> float:
     return round(trade_value * pct, 2)
 
 
+def compute_half_kelly_allocation(
+    base_alloc_pct: float,
+    ml_win_prob: Optional[float],
+    entry_price: float,
+    stop_loss_price: float,
+    target_price: float,
+    market_regime: str = "BULL_STAGE2",
+    max_correlation: float = 0.0,
+    heat_status: str = "ZERO_HEAT_FULL_CAPACITY",
+) -> float:
+    """Modulates BUY allocation via Capped Half-Kelly bounded by regime and correlation limits."""
+    if ml_win_prob is None:
+        return round(min(MAX_SINGLE_STOCK_PCT, max(0.0, float(base_alloc_pct))), 4)
+
+    p = min(0.99, max(0.01, float(ml_win_prob)))
+    risk_per_share = max(0.0, float(entry_price) - float(stop_loss_price))
+    reward_per_share = max(0.0, float(target_price) - float(entry_price))
+    b = max(2.5, (reward_per_share / risk_per_share) if risk_per_share > 1e-6 else 2.5)
+
+    # Half-Kelly fraction: 0.5 * (p*b - (1-p)) / b
+    f_star = 0.5 * ((p * b - (1.0 - p)) / b)
+
+    if market_regime in ("BEAR_RISK_OFF", "ACTIVE_LIQUIDATION_BEAR"):
+        min_b, max_b = 0.05, 0.06
+    elif market_regime in ("CHOPPY_RANGE", "CHOPPY_ROTATION"):
+        min_b, max_b = 0.08, 0.10
+    else:
+        min_b, max_b = 0.08, MAX_SINGLE_STOCK_PCT
+
+    kelly_alloc = min(max_b, max(min_b, f_star))
+    if max_correlation > 0.75 or heat_status == "HIGH_HEAT_REDUCE_SIZE":
+        kelly_alloc = min(kelly_alloc, 0.08)
+
+    return round(kelly_alloc, 4)
+
+
 def execute_buy_decision(
     decision: TradeDecision,
     state: Dict[str, Any]
@@ -91,10 +127,28 @@ def execute_buy_decision(
         logger.warning(f"[Broker] Sector {sector} already exceeds 30% cap. Vetoing buy for {ticker}.")
         return None
 
-    # Sizing calculation
+    # Sizing calculation (Capped Half-Kelly modulation when calibrated ml_win_prob is available)
     tech = state.get("technicals", {})
+    p_ctx = state.get("portfolio_context") or {}
+    risk_m = p_ctx.get("risk_metrics") or {}
+    ml_prob = state.get("ml_win_prob")
+    effective_alloc_pct = compute_half_kelly_allocation(
+        base_alloc_pct=decision.allocation_pct,
+        ml_win_prob=ml_prob,
+        entry_price=current_price,
+        stop_loss_price=decision.stop_loss_price,
+        target_price=decision.target_price,
+        market_regime=state.get("market_regime", "BULL_STAGE2"),
+        max_correlation=float(risk_m.get("max_correlation", 0.0) or 0.0),
+        heat_status=str(risk_m.get("heat_status", "ZERO_HEAT_FULL_CAPACITY")),
+    )
+    if ml_prob is not None:
+        logger.info(
+            f"[Broker Sizing] {ticker}: Half-Kelly modulated alloc {effective_alloc_pct*100:.1f}% "
+            f"(p={float(ml_prob):.1%}, PM base={decision.allocation_pct*100:.1f}%)."
+        )
     recommended_max_qty = tech.get("recommended_max_qty", int((total_nav * MAX_SINGLE_STOCK_PCT) // current_price))
-    target_alloc_qty = int((total_nav * decision.allocation_pct) // current_price)
+    target_alloc_qty = int((total_nav * effective_alloc_pct) // current_price)
     qty = min(target_alloc_qty, recommended_max_qty)
 
     if qty <= 0:

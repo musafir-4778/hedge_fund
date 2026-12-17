@@ -755,6 +755,225 @@ class TestWealthAgentOffice(unittest.TestCase):
             remove_position("TEST_POS.NS")
             reset_portfolio_account(clean_trades=False)
 
+    def test_22_ml_ranker_inference_and_fallback(self):
+        """Validates Stage -1 ML ranker feature parity, ensemble scoring, and missing-model fallback."""
+        import json
+        import joblib
+        import lightgbm as lgb
+        import xgboost as xgb
+        from ml_ranker import (
+            FEATURE_COLUMNS,
+            RANK_SOURCE_COLUMNS,
+            compute_ticker_feature_frame,
+            reset_ml_cache,
+            score_candidates,
+        )
+
+        # 1. Missing artifacts directory must fall back cleanly (returns None, no crash)
+        with tempfile.TemporaryDirectory(prefix="ml_empty_") as empty_dir:
+            reset_ml_cache()
+            dummy_df = pd.DataFrame([{"date": pd.Timestamp("2026-12-17"), "ticker": "BEL.NS", **{c: 0.1 for c in FEATURE_COLUMNS}}])
+            self.assertIsNone(score_candidates(dummy_df, models_dir=empty_dir))
+
+        # 2. Compute backward-looking features on synthetic OHLCV + Nifty + VIX
+        dates = pd.date_range("2025-01-01", periods=140, freq="B")
+        nifty_s = pd.Series(np.linspace(23000.0, 24500.0, 140), index=dates)
+        vix_s = pd.Series(np.full(140, 14.2), index=dates)
+        feat_frames = []
+        for idx_s, sym in enumerate(["SYN1.NS", "SYN2.NS", "SYN3.NS", "SYN4.NS", "SYN5.NS", "SYN6.NS"]):
+            close_vals = np.linspace(100.0, 120.0 + idx_s * 5.0, 140)
+            stk_df = pd.DataFrame(
+                {
+                    "Open": close_vals * 0.995,
+                    "High": close_vals * 1.015,
+                    "Low": close_vals * 0.985,
+                    "Close": close_vals,
+                    "Volume": np.full(140, 1_000_000.0 + idx_s * 100_000.0),
+                },
+                index=dates,
+            )
+            f_row = compute_ticker_feature_frame(sym, stk_df, nifty_s, vix_close=vix_s, latest_only=True)
+            self.assertFalse(f_row.empty)
+            feat_frames.append(f_row)
+
+        cand_df = pd.concat(feat_frames, ignore_index=True)
+
+        # 3. Export miniature LGBM + XGB models and verify ensemble inference (multi & single row)
+        rng = np.random.default_rng(7)
+        X_syn = rng.normal(0.0, 1.0, size=(80, len(FEATURE_COLUMNS))).astype("float32")
+        y_syn = (X_syn[:, 0] + X_syn[:, 1] > 0).astype(int)
+
+        with tempfile.TemporaryDirectory(prefix="ml_models_") as tmp_dir:
+            lgbm_m = lgb.LGBMClassifier(n_estimators=15, num_leaves=7, random_state=42, verbose=-1)
+            lgbm_m.fit(pd.DataFrame(X_syn, columns=FEATURE_COLUMNS), y_syn)
+            xgb_m = xgb.XGBClassifier(n_estimators=15, max_depth=3, tree_method="hist", device="cpu", eval_metric="logloss", random_state=42)
+            xgb_m.fit(X_syn, y_syn)
+
+            joblib.dump(lgbm_m, os.path.join(tmp_dir, "lgbm_swing_ranker.joblib"))
+            joblib.dump(xgb_m, os.path.join(tmp_dir, "xgb_swing_ranker.joblib"))
+            q_grid = np.linspace(0.0, 1.0, 11).tolist()
+            manifest = {
+                "feature_names": FEATURE_COLUMNS,
+                "rank_quantiles": {c: {"probs": q_grid, "values": np.linspace(-1.0, 1.0, 11).tolist()} for c in RANK_SOURCE_COLUMNS},
+                "win_prob_quantiles": {"probs": q_grid, "values": q_grid},
+            }
+            with open(os.path.join(tmp_dir, "feature_manifest.json"), "w", encoding="utf-8") as mf:
+                json.dump(manifest, mf)
+
+            reset_ml_cache()
+            scored_multi = score_candidates(cand_df, models_dir=tmp_dir)
+            self.assertIsNotNone(scored_multi)
+            self.assertEqual(len(scored_multi), 6)
+            self.assertTrue(((scored_multi["ml_win_prob"] >= 0.0) & (scored_multi["ml_win_prob"] <= 1.0)).all())
+            self.assertTrue(((scored_multi["ml_rank_percentile"] >= 0.0) & (scored_multi["ml_rank_percentile"] <= 1.0)).all())
+
+            # Single-row scoring uses quantile interpolation instead of collapsing rank to 1.0
+            scored_single = score_candidates(cand_df.iloc[[0]].copy(), models_dir=tmp_dir)
+            self.assertIsNotNone(scored_single)
+            self.assertEqual(len(scored_single), 1)
+            reset_ml_cache()
+
+    def test_23_intraday_vwap_filter(self):
+        """Validates intraday VWAP gate, time-of-day RVOL calculation, and IST window behavior."""
+        from datetime import datetime
+        import pytz
+        from data_tools import check_intraday_vwap
+
+        ist = pytz.timezone("Asia/Kolkata")
+        dates = pd.bdate_range("2026-12-01", periods=10)
+        bars = []
+        for d_idx, dt in enumerate(dates):
+            is_today = d_idx == len(dates) - 1
+            for hm in [(9, 30), (10, 30), (11, 30), (13, 30), (14, 30)]:
+                ts = ist.localize(datetime(dt.year, dt.month, dt.day, hm[0], hm[1]))
+                if is_today and hm[0] > 11:
+                    continue
+                base_vol = 200_000.0 if is_today else 100_000.0
+                if is_today and hm == (11, 30):
+                    # Last bar drops below morning VWAP (~105.0)
+                    bars.append({"ts": ts, "High": 101.0, "Low": 99.0, "Close": 100.0, "Volume": 150_000.0})
+                elif is_today:
+                    bars.append({"ts": ts, "High": 108.0, "Low": 105.0, "Close": 106.0, "Volume": base_vol})
+                else:
+                    bars.append({"ts": ts, "High": 101.0, "Low": 99.0, "Close": 100.0, "Volume": base_vol})
+
+        intraday_df = pd.DataFrame(bars).set_index("ts")
+
+        # 1. During active window (11:30 IST) below VWAP -> must block / defer
+        res_block = check_intraday_vwap(
+            "TEST_VWAP.NS",
+            intraday_df=intraday_df,
+            now_ist=datetime(2026, 12, 14, 11, 30),
+        )
+        self.assertTrue(res_block["in_intraday_window"])
+        self.assertFalse(res_block["vwap_passed"])
+        self.assertFalse(res_block["passed"])
+        self.assertGreater(res_block["rvol"], 1.5)  # Today's cumulative volume > prior avg at 11:30
+
+        # 2. Outside 09:30-14:30 window (e.g., 15:05 IST) -> allows execution
+        res_late = check_intraday_vwap(
+            "TEST_VWAP.NS",
+            intraday_df=intraday_df,
+            now_ist=datetime(2026, 12, 14, 15, 5),
+        )
+        self.assertFalse(res_late["in_intraday_window"])
+        self.assertTrue(res_late["passed"])
+
+        # 3. Raise latest Close cleanly above VWAP during 11:30 IST -> must pass
+        intraday_df.iloc[-1, intraday_df.columns.get_loc("High")] = 110.0
+        intraday_df.iloc[-1, intraday_df.columns.get_loc("Low")] = 107.0
+        intraday_df.iloc[-1, intraday_df.columns.get_loc("Close")] = 109.0
+        res_ok = check_intraday_vwap(
+            "TEST_VWAP.NS",
+            intraday_df=intraday_df,
+            now_ist=datetime(2026, 12, 14, 11, 30),
+        )
+        self.assertTrue(res_ok["vwap_passed"])
+        self.assertTrue(res_ok["passed"])
+
+        # 4. Empty dataframe -> non-blocking graceful fallback
+        res_empty = check_intraday_vwap("TEST_EMPTY.NS", intraday_df=pd.DataFrame())
+        self.assertTrue(res_empty["passed"])
+
+    def test_24_half_kelly_and_housekeeping(self):
+        """Validates Capped Half-Kelly sizing, OPPORTUNITY_UNLOCK normalization, and mock post-mortem non-persistence."""
+        from paper_broker import compute_half_kelly_allocation
+        from database import save_trade_post_mortem, get_regime_balanced_rule_records, get_db_connection
+        from reflection_engine import run_post_mortem_audit
+
+        # 1. Half-Kelly math: p=0.50, b=2.5 -> f* = 0.5*(1.25 - 0.50)/2.5 = 0.15
+        alloc_bull = compute_half_kelly_allocation(
+            base_alloc_pct=0.10,
+            ml_win_prob=0.50,
+            entry_price=100.0,
+            stop_loss_price=90.0,
+            target_price=125.0,
+            market_regime="BULL_STAGE2",
+        )
+        self.assertEqual(alloc_bull, 0.15)
+
+        # Correlation > 0.75 clamps allocation <= 8%
+        alloc_corr = compute_half_kelly_allocation(
+            base_alloc_pct=0.15,
+            ml_win_prob=0.65,
+            entry_price=100.0,
+            stop_loss_price=90.0,
+            target_price=125.0,
+            market_regime="BULL_STAGE2",
+            max_correlation=0.82,
+        )
+        self.assertLessEqual(alloc_corr, 0.08)
+
+        # Bear regime stays inside 5%-6% band
+        alloc_bear = compute_half_kelly_allocation(
+            base_alloc_pct=0.10,
+            ml_win_prob=0.55,
+            entry_price=100.0,
+            stop_loss_price=90.0,
+            target_price=125.0,
+            market_regime="BEAR_RISK_OFF",
+        )
+        self.assertGreaterEqual(alloc_bear, 0.05)
+        self.assertLessEqual(alloc_bear, 0.06)
+
+        # 2. OPPORTUNITY_UNLOCK normalized to OPPORTUNITY_LEEWAY on save
+        unlock_id = save_trade_post_mortem(
+            snapshot_id=0,
+            ticker="TEST_UNLOCK.NS",
+            sector="Technology",
+            outcome="LESSON_AUDIT",
+            pnl_pct=0.01,
+            holding_days=1,
+            primary_driver="TECHNICAL_BREAKOUT_VALID",
+            accurate_agent="RISK_COMMITTEE",
+            failed_agent="NONE",
+            root_cause="Test unlock polarity normalization.",
+            actionable_rule="Favor high-volume Technology RS leaders.",
+            applicable_regime="BULL_STAGE2",
+            rule_polarity="OPPORTUNITY_UNLOCK",
+        )
+        with get_db_connection() as conn:
+            pol = conn.execute("SELECT rule_polarity FROM trade_post_mortems WHERE id = ?;", (unlock_id,)).fetchone()[0]
+            self.assertEqual(pol, "OPPORTUNITY_LEEWAY")
+            recs = get_regime_balanced_rule_records(sector="Technology", market_regime="BULL_STAGE2", limit=5)
+            self.assertTrue(any(r["id"] == unlock_id for r in recs))
+
+            # 3. Mock-mode post-mortem audit must NOT persist synthetic rule into trade_post_mortems
+            cnt_before = conn.execute("SELECT COUNT(*) FROM trade_post_mortems;").fetchone()[0]
+
+        pm_mock = run_post_mortem_audit(
+            position={"ticker": "TEST_NOPERSIST.NS", "snapshot_id": 0, "avg_price": 100.0, "opened_at": "2026-12-10", "sector": "Industrials"},
+            exit_price=94.0,
+            exit_reason="STOP_LOSS_HIT",
+            realized_pnl=-600.0,
+        )
+        self.assertIsNotNone(pm_mock)
+        self.assertFalse(pm_mock.get("persisted", True))
+        with get_db_connection() as conn:
+            cnt_after = conn.execute("SELECT COUNT(*) FROM trade_post_mortems;").fetchone()[0]
+            self.assertEqual(cnt_before, cnt_after)
+            conn.execute("DELETE FROM trade_post_mortems WHERE id = ?;", (unlock_id,))
+            conn.commit()
 
 
 if __name__ == "__main__":
