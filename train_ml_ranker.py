@@ -50,6 +50,11 @@ from ml_ranker import (
     CHAMP_AUX_FILENAME,
     FEATURE_COLUMNS,
     GLOBAL_FACTOR_TICKERS,
+    V3_DOMAIN_GLOBAL_GROUPS,
+    V3_GLOBAL_FACTOR_TICKERS,
+    V3_NONRANK_GRAPH_FEATURES,
+    V3_RANK_SOURCE_ADDITIONS,
+    load_v3_graph_resources,
     HMM_FILENAME,
     LGBM_FILENAME,
     MANIFEST_FILENAME,
@@ -87,6 +92,7 @@ DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 DEFAULT_PARQUET_PATH = os.path.join(DATA_DIR, "training_cache_nse_max.parquet")
 FEATURES_PARQUET_PATH = os.path.join(DATA_DIR, "training_features_nse_max.parquet")
 BENCH_PARQUET_PATH = os.path.join(DATA_DIR, "training_bench_nse_max.parquet")
+MACRO_V3_PARQUET_PATH = os.path.join(DATA_DIR, "global_macro_factors_v3.parquet")
 TOTAL_MARKET_CSV_PATH = os.path.join(DATA_DIR, "ind_niftytotalmarket_list.csv")
 SECTOR_MAP_CSV_PATH = os.path.join(DATA_DIR, "nse_sector_map.csv")
 TMP_BATCH_DIR = os.path.join(DATA_DIR, "_tmp_batches")
@@ -852,9 +858,456 @@ def _log_top_feature_importances(
     pairs = sorted(zip(feature_names, avg_imp), key=lambda x: x[1], reverse=True)
     logger.info(" Top Cross-Stock & Technical Drivers (Normalized Ensemble Gain Importance):")
     for rank_i, (fname, val) in enumerate(pairs[:top_k], 1):
-        tag = "[PEER/SPILLOVER]" if (fname in PEER_INTERACTION_FEATURES or "sector" in fname or "nifty" in fname or "global" in fname or "idio" in fname or "corr" in fname or "beta" in fname) else "[STOCK/TECH]"
+        if fname in V3_NONRANK_GRAPH_FEATURES or fname in {f"rank_{c}" for c in V3_RANK_SOURCE_ADDITIONS}:
+            tag = "[V3_GRAPH]"
+        elif (
+            fname in PEER_INTERACTION_FEATURES
+            or "sector" in fname
+            or "nifty" in fname
+            or "global" in fname
+            or "idio" in fname
+            or "corr" in fname
+            or "beta" in fname
+        ):
+            tag = "[PEER/SPILLOVER]"
+        else:
+            tag = "[STOCK/TECH]"
         logger.info(f"   #{rank_i:02d} {fname:28s}: {val*100:5.2f}%  {tag}")
     return {k: round(float(v), 5) for k, v in pairs[:15]}
+
+
+def download_or_load_global_macro_v3(
+    macro_path: str = MACRO_V3_PARQUET_PATH,
+    refresh_data: bool = False,
+) -> pd.DataFrame:
+    """Loads or fetches domain-separated global ADRs, Tech/Semis, Commodities, Rates & ^NSMIDCP."""
+    req_tickers = list(dict.fromkeys(V3_GLOBAL_FACTOR_TICKERS + ["NIFTY_FIN_SERVICE.NS", "^CNXPSUBANK", "^CNXPSE", "^CNXCONSUM", "^CNXMNC"]))
+    if not refresh_data and os.path.exists(macro_path):
+        df = pd.read_parquet(macro_path)
+        df["date"] = pd.to_datetime(df["date"]).dt.tz_localize(None).dt.normalize()
+        return df
+
+    logger.info(f"[V3 Macro] Downloading {len(req_tickers)} global/domestic cross-asset series...")
+    sess = get_yf_session()
+    raw = yf.download(req_tickers, period="max", interval="1d", group_by="ticker", session=sess, threads=True, progress=False)
+    frames = []
+    if isinstance(raw.columns, pd.MultiIndex):
+        lvl0 = set(raw.columns.get_level_values(0))
+        for sym in req_tickers:
+            if sym not in lvl0:
+                continue
+            sub = raw[sym][["Close"]].dropna().copy()
+            if sub.empty:
+                continue
+            idx = pd.to_datetime(sub.index)
+            if getattr(idx, "tz", None) is not None:
+                idx = idx.tz_localize(None)
+            sub["date"] = idx.normalize()
+            sub["ticker"] = sym
+            frames.append(sub[["date", "ticker", "Close"]].drop_duplicates(subset=["date"]))
+    out = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=["date", "ticker", "Close"])
+    if not out.empty:
+        os.makedirs(os.path.dirname(macro_path), exist_ok=True)
+        out.to_parquet(macro_path, index=False)
+    return out
+
+
+def add_v3_interstock_training_features(
+    panel_df: pd.DataFrame,
+    raw_ohlcv_df: pd.DataFrame,
+    macro_df: Optional[pd.DataFrame] = None,
+) -> pd.DataFrame:
+    """Computes Multi-Layer V3 Inter-Stock Causal Graph features across the training panel cleanly."""
+    from scipy import sparse
+
+    out = panel_df.copy()
+    out["date"] = pd.to_datetime(out["date"]).dt.tz_localize(None).dt.normalize()
+    res = load_v3_graph_resources()
+
+    raw = raw_ohlcv_df[["date", "ticker", "Close", "Volume"]].copy()
+    raw["date"] = pd.to_datetime(raw["date"]).dt.tz_localize(None).dt.normalize()
+    bm = raw[raw["ticker"] == BENCHMARK_TICKER].dropna(subset=["Close"]).sort_values("date")
+    all_dates = pd.DatetimeIndex(np.sort(np.union1d(bm["date"].unique(), out["date"].unique())))
+    T = len(all_dates)
+    tickers = sorted(out["ticker"].unique().tolist())
+    N = len(tickers)
+    t2i = {t: idx for idx, t in enumerate(tickers)}
+    d2i = {d: idx for idx, d in enumerate(all_dates)}
+    logger.info(f"[V3 Graph] Aligning T={T:,} days x N={N:,} stocks for causal inter-stock graph build...")
+
+    if res is not None:
+        stat_t2i = res["ticker_to_idx"]
+        idx_map = np.array([stat_t2i.get(t, -1) for t in tickers], dtype=np.int32)
+        valid_stat = idx_map >= 0
+
+        def _remap(W_src):
+            if np.all(valid_stat):
+                return W_src[idx_map][:, idx_map].tocsr()
+            W_dense = np.zeros((N, N), dtype=np.float32)
+            vp = np.flatnonzero(valid_stat)
+            if len(vp) > 0:
+                W_dense[np.ix_(vp, vp)] = W_src[idx_map[vp]][:, idx_map[vp]].toarray()
+            return sparse.csr_matrix(W_dense)
+
+        W_text = _remap(res["W_text"])
+        W_text2 = _remap(res["W_text2"])
+        W_theme = _remap(res["W_theme"])
+        fine_map = res["fine_industry"]
+        cap_map = res["market_cap_tier"]
+        house_map = res["conglomerate_house"]
+    else:
+        W_text = W_text2 = W_theme = sparse.csr_matrix((N, N), dtype=np.float32)
+        fine_map, cap_map, house_map = {}, {}, {}
+
+    eq_raw = raw[raw["ticker"].isin(t2i) & raw["date"].isin(d2i)].copy()
+    eq_raw["ti"] = eq_raw["ticker"].map(t2i).astype(np.int32)
+    eq_raw["di"] = eq_raw["date"].map(d2i).astype(np.int32)
+    C = np.full((T, N), np.nan, dtype=np.float32)
+    V = np.zeros((T, N), dtype=np.float32)
+    di_a, ti_a = eq_raw["di"].to_numpy(), eq_raw["ti"].to_numpy()
+    C[di_a, ti_a] = eq_raw["Close"].to_numpy(dtype=np.float32)
+    V[di_a, ti_a] = np.where(np.isfinite(eq_raw["Volume"].to_numpy(dtype=np.float32)), eq_raw["Volume"].to_numpy(dtype=np.float32), 0.0)
+    del eq_raw, raw
+
+    act = np.isfinite(C) & (C > 0.0)
+    C_ff = pd.DataFrame(C).ffill(limit=1)
+    R1 = ((C_ff / C_ff.shift(1).replace(0.0, np.nan)) - 1.0).clip(-0.35, 0.35).to_numpy(dtype=np.float32)
+    R3 = ((C_ff / C_ff.shift(3).replace(0.0, np.nan)) - 1.0).clip(-0.6, 0.6).to_numpy(dtype=np.float32)
+    R5 = ((C_ff / C_ff.shift(5).replace(0.0, np.nan)) - 1.0).clip(-0.8, 1.5).to_numpy(dtype=np.float32)
+    R21 = ((C_ff / C_ff.shift(20).replace(0.0, np.nan)) - 1.0).clip(-0.9, 3.0).to_numpy(dtype=np.float32)
+    del C_ff
+    act_r1 = act & np.isfinite(R1)
+    act_r5 = act & np.isfinite(R5)
+    act_r21 = act & np.isfinite(R21)
+
+    vol_sma20 = pd.DataFrame(np.where(act, V, np.nan)).rolling(20, min_periods=10).mean().to_numpy(dtype=np.float32)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        VR20 = np.where(act & (vol_sma20 > 0), np.clip(V / vol_sma20, 0.0, 10.0), 1.0).astype(np.float32)
+    tv20 = pd.DataFrame(np.where(act, C * V, np.nan)).rolling(20, min_periods=10).mean().to_numpy(dtype=np.float32)
+    BEL = act & (tv20 >= 5e7)
+    LEAD_BEL = act & (tv20 >= 2e8)
+    del vol_sma20, tv20, C, V
+
+    bm_c = bm.drop_duplicates("date").set_index("date")["Close"].reindex(all_dates, method="ffill").bfill().to_numpy(dtype=np.float64)
+    r_bm = np.zeros(T, dtype=np.float64)
+    r_bm[1:] = (bm_c[1:] / np.where(bm_c[:-1] > 0, bm_c[:-1], np.nan)) - 1.0
+    r_bm = np.where(np.isfinite(r_bm), r_bm, 0.0)
+    r_bm3 = pd.Series(bm_c).pct_change(3).fillna(0.0).to_numpy(dtype=np.float32)
+
+    R1_z = np.where(act_r1, R1, 0.0).astype(np.float64)
+    M_z = act_r1.astype(np.float64)
+    c_xy = np.vstack([np.zeros((1, N)), np.cumsum(R1_z * r_bm[:, None], axis=0)])
+    c_x = np.vstack([np.zeros((1, N)), np.cumsum(R1_z, axis=0)])
+    c_m = np.vstack([np.zeros((1, N)), np.cumsum(M_z, axis=0)])
+    c_y = np.concatenate([[0.0], np.cumsum(r_bm)])
+    c_y2 = np.concatenate([[0.0], np.cumsum(r_bm * r_bm)])
+    beta_causal = np.ones((T, N), dtype=np.float32)
+    for t in range(25, T):
+        s = max(0, t - 63)
+        cnt_t = np.maximum(c_m[t] - c_m[s], 1.0)
+        mx = (c_x[t] - c_x[s]) / cnt_t
+        my = (c_y[t] - c_y[s]) / max(t - s, 1)
+        cov = ((c_xy[t] - c_xy[s]) / cnt_t) - (mx * my)
+        vary = ((c_y2[t] - c_y2[s]) / max(t - s, 1)) - (my * my)
+        if vary > 1e-8:
+            beta_causal[t] = np.clip(np.where(cnt_t >= 20, cov / vary, 1.0), -1.0, 3.0).astype(np.float32)
+
+    E1 = np.where(act_r1, R1 - beta_causal * r_bm[:, None].astype(np.float32), 0.0).astype(np.float32)
+    E3 = np.where(act & np.isfinite(R3), R3 - beta_causal * r_bm3[:, None], 0.0).astype(np.float32)
+    E1_lag = np.vstack([np.zeros((1, N), dtype=np.float32), E1[:-1]])
+
+    R1_safe = np.where(np.isfinite(R1), R1, 0.0).astype(np.float32)
+    R3_safe = np.where(np.isfinite(R3), R3, 0.0).astype(np.float32)
+    R5_safe = np.where(np.isfinite(R5), R5, 0.0).astype(np.float32)
+    R21_safe = np.where(np.isfinite(R21), R21, 0.0).astype(np.float32)
+
+    def _csr_prop(W_m, X_v, a_m):
+        WT = W_m.T.tocsr()
+        num = np.where(a_m, X_v, 0.0).astype(np.float32) @ WT
+        den = a_m.astype(np.float32) @ WT
+        return np.where(den > 1e-4, num / np.maximum(den, 1e-5), 0.0).astype(np.float32)
+
+    act_lag = np.vstack([np.zeros((1, N), dtype=bool), act_r1[:-1]])
+    f_text_1d = _csr_prop(W_text, R1_safe, act_r1)
+    f_text_5d = _csr_prop(W_text, R5_safe, act_r5)
+    f_text_21d = _csr_prop(W_text, R21_safe, act_r21)
+    f_text_lag1d = _csr_prop(W_text, E1_lag, act_lag)
+    f_text_vol = _csr_prop(W_text, VR20, act)
+    f_text_2hop5d = _csr_prop(W_text2, R5_safe, act_r5)
+    f_theme_5d = _csr_prop(W_theme, R5_safe, act_r5)
+    f_theme_lag1d = _csr_prop(W_theme, E1_lag, act_lag)
+
+    f_ec_1d = np.zeros((T, N), dtype=np.float32)
+    f_ec_5d = np.zeros((T, N), dtype=np.float32)
+    f_ec_21d = np.zeros((T, N), dtype=np.float32)
+    f_ec_lag1d = np.zeros((T, N), dtype=np.float32)
+    f_ec_z21 = np.zeros((T, N), dtype=np.float32)
+    f_ec_vol = np.zeros((T, N), dtype=np.float32)
+    f_ec_neg5d = np.zeros((T, N), dtype=np.float32)
+    f_ec_str = np.zeros((T, N), dtype=np.float32)
+    f_ec_2hop5d = np.zeros((T, N), dtype=np.float32)
+    f_lead1d = np.zeros((T, N), dtype=np.float32)
+    f_lead3d = np.zeros((T, N), dtype=np.float32)
+    f_lead_in = np.zeros((T, N), dtype=np.float32)
+    f_lead_out = np.zeros((T, N), dtype=np.float32)
+
+    win_len, step_days = 126, 20
+    for tk in range(win_len, T, step_days):
+        tk_end = min(T, tk + step_days)
+        m_w = act_r1[tk - win_len:tk]
+        obs_cnt = m_w.sum(axis=0)
+        send_idx = np.flatnonzero((obs_cnt >= 75) & BEL[tk - 1])
+        if len(send_idx) < 25:
+            continue
+
+        e_w = E1[tk - win_len:tk].astype(np.float64)
+        e_m = m_w.astype(np.float64)
+        cnt_f = np.maximum(obs_cnt.astype(np.float64), 1.0)
+        mu = (e_w * e_m).sum(axis=0) / cnt_f
+        centered = (e_w - mu[None, :]) * e_m
+        sd = np.sqrt(np.maximum((centered * centered).sum(axis=0) / cnt_f, 1e-8))
+        Z = (centered / sd[None, :]).astype(np.float32)
+        M_f = e_m.astype(np.float32)
+        ov = np.maximum(M_f.T @ M_f[:, send_idx], 1.0)
+        C_mat = ((Z.T @ Z[:, send_idx]) / ov) * np.clip(ov / 90.0, 0.0, 1.0)
+        for ck, si in enumerate(send_idx):
+            C_mat[si, ck] = 0.0
+
+        k_pos = min(12, len(send_idx) - 1)
+        k_neg = min(5, len(send_idx) - 1)
+        rows_ar = np.arange(N)[:, None]
+        W_pos = np.zeros((N, len(send_idx)), dtype=np.float32)
+        W_neg = np.zeros((N, len(send_idx)), dtype=np.float32)
+
+        itop = np.argpartition(C_mat, -k_pos, axis=1)[:, -k_pos:]
+        vtop = np.maximum(C_mat[rows_ar, itop] - 0.12, 0.0)
+        hp = vtop.sum(axis=1) > 0
+        W_pos[rows_ar, itop] = np.where(hp[:, None], vtop / np.maximum(vtop.sum(axis=1, keepdims=True), 1e-6), 0.0)
+        str_pos = np.where(hp, np.mean(C_mat[rows_ar, itop], axis=1), 0.0).astype(np.float32)
+
+        ibot = np.argpartition(C_mat, k_neg, axis=1)[:, :k_neg]
+        vbot = np.maximum(-C_mat[rows_ar, ibot] - 0.10, 0.0)
+        W_neg[rows_ar, ibot] = np.where(
+            vbot.sum(axis=1, keepdims=True) > 0,
+            vbot / np.maximum(vbot.sum(axis=1, keepdims=True), 1e-6),
+            0.0,
+        )
+
+        lw0 = max(0, tk - 252)
+        lm_w = act_r1[lw0:tk]
+        l_obs = lm_w.sum(axis=0)
+        l_send = np.flatnonzero((l_obs >= 140) & LEAD_BEL[tk - 1])
+        if len(l_send) < 20:
+            l_send = send_idx
+
+        le_w = E1[lw0:tk].astype(np.float64)
+        le_m = lm_w.astype(np.float64)
+        lcnt = np.maximum(l_obs.astype(np.float64), 1.0)
+        lmu = (le_w * le_m).sum(axis=0) / lcnt
+        lcent = (le_w - lmu[None, :]) * le_m
+        lsd = np.sqrt(np.maximum((lcent * lcent).sum(axis=0) / lcnt, 1e-8))
+        Zl = (lcent / lsd[None, :]).astype(np.float32)
+        Mlf = le_m.astype(np.float32)
+        ov1 = np.maximum(Mlf[1:].T @ Mlf[:-1, l_send], 1.0)
+        L1 = ((Zl[1:].T @ Zl[:-1, l_send]) / ov1) * np.clip(ov1 / 160.0, 0.0, 1.0)
+
+        e3_w = E3[lw0:tk].astype(np.float64)
+        e3_mu = e3_w.mean(axis=0)
+        e3_sd = np.sqrt(np.maximum(np.var(e3_w, axis=0), 1e-8))
+        Z3 = ((e3_w - e3_mu[None, :]) / e3_sd[None, :]).astype(np.float32)
+        ov3 = np.maximum(Mlf[3:].T @ Mlf[:-3, l_send], 1.0)
+        L3 = ((Z3[3:].T @ Z3[:-3, l_send]) / ov3) * np.clip(ov3 / 150.0, 0.0, 1.0)
+        for ck, si in enumerate(l_send):
+            L1[si, ck] = 0.0
+            L3[si, ck] = 0.0
+
+        kl = min(10, len(l_send) - 1)
+        al1 = np.abs(L1)
+        il1 = np.argpartition(al1, -kl, axis=1)[:, -kl:]
+        vl1 = L1[rows_ar, il1]
+        vl1s = np.sign(vl1) * np.maximum(np.abs(vl1) - 0.11, 0.0)
+        W_l1 = np.zeros((N, len(l_send)), dtype=np.float32)
+        W_l1[rows_ar, il1] = np.where(np.abs(vl1s).sum(axis=1, keepdims=True) > 0, vl1s / np.maximum(np.abs(vl1s).sum(axis=1, keepdims=True), 1e-6), 0.0)
+
+        al3 = np.abs(L3)
+        il3 = np.argpartition(al3, -kl, axis=1)[:, -kl:]
+        vl3 = L3[rows_ar, il3]
+        vl3s = np.sign(vl3) * np.maximum(np.abs(vl3) - 0.11, 0.0)
+        W_l3 = np.zeros((N, len(l_send)), dtype=np.float32)
+        W_l3[rows_ar, il3] = np.where(np.abs(vl3s).sum(axis=1, keepdims=True) > 0, vl3s / np.maximum(np.abs(vl3s).sum(axis=1, keepdims=True), 1e-6), 0.0)
+
+        in_str = np.mean(np.sort(al1, axis=1)[:, -kl:], axis=1).astype(np.float32)
+        out_str = np.zeros(N, dtype=np.float32)
+        out_str[l_send] = np.mean(np.maximum(al1 - 0.10, 0.0), axis=0).astype(np.float32)
+
+        W_posT, W_negT, W_l1T, W_l3T = W_pos.T, W_neg.T, W_l1.T, W_l3.T
+        A1 = act_r1[tk:tk_end][:, send_idx].astype(np.float32)
+        A5 = act_r5[tk:tk_end][:, send_idx].astype(np.float32)
+        A21 = act_r21[tk:tk_end][:, send_idx].astype(np.float32)
+
+        def _nmm(Sm, Am, WT):
+            den = Am @ WT
+            return np.where(den > 1e-4, (Sm * Am) @ WT / np.maximum(den, 1e-5), 0.0)
+
+        S_r21 = R21_safe[tk:tk_end][:, send_idx]
+        p5 = _nmm(R5_safe[tk:tk_end][:, send_idx], A5, W_posT)
+        p21 = _nmm(S_r21, A21, W_posT)
+        sd21 = np.sqrt(np.maximum(_nmm(S_r21 * S_r21, A21, W_posT) - p21 * p21, 0.0)).clip(min=0.02)
+
+        f_ec_1d[tk:tk_end] = _nmm(R1_safe[tk:tk_end][:, send_idx], A1, W_posT)
+        f_ec_5d[tk:tk_end] = p5
+        f_ec_21d[tk:tk_end] = p21
+        f_ec_z21[tk:tk_end] = np.clip((R21_safe[tk:tk_end] - p21) / sd21, -4.0, 4.0)
+        f_ec_lag1d[tk:tk_end] = E1_lag[tk:tk_end][:, send_idx] @ W_posT
+        f_ec_vol[tk:tk_end] = VR20[tk:tk_end][:, send_idx] @ W_posT
+        f_ec_neg5d[tk:tk_end] = _nmm(R5_safe[tk:tk_end][:, send_idx], A5, W_negT)
+        f_ec_str[tk:tk_end] = str_pos[None, :]
+        f_ec_2hop5d[tk:tk_end] = p5[:, send_idx] @ W_posT
+        f_lead1d[tk:tk_end] = E1[tk:tk_end][:, l_send] @ W_l1T
+        f_lead3d[tk:tk_end] = R3_safe[tk:tk_end][:, l_send] @ W_l3T
+        f_lead_in[tk:tk_end] = in_str[None, :]
+        f_lead_out[tk:tk_end] = out_str[None, :]
+
+    # Layer D global domain spillovers & ^NSMIDCP relative rotations
+    adr1 = np.zeros((T, N), dtype=np.float32)
+    adr5 = np.zeros((T, N), dtype=np.float32)
+    tech5 = np.zeros((T, N), dtype=np.float32)
+    comm5 = np.zeros((T, N), dtype=np.float32)
+    rates5 = np.zeros((T, N), dtype=np.float32)
+    nsm_r5 = np.zeros(T, dtype=np.float32)
+    nsm_r21 = np.zeros(T, dtype=np.float32)
+    if macro_df is not None and not macro_df.empty:
+        mp = macro_df.copy()
+        mp["date"] = pd.to_datetime(mp["date"]).dt.tz_localize(None).dt.normalize()
+        mpiv = mp.pivot(index="date", columns="ticker", values="Close").sort_index()
+
+        def _rbv(gv: np.ndarray, win: int = 63) -> np.ndarray:
+            g = gv.astype(np.float64)[:, None]
+            c_gxy = np.vstack([np.zeros((1, N)), np.cumsum(R1_z * g, axis=0)])
+            c_gx = np.vstack([np.zeros((1, N)), np.cumsum(R1_z, axis=0)])
+            c_gg = np.concatenate([[0.0], np.cumsum(g[:, 0])])
+            c_gg2 = np.concatenate([[0.0], np.cumsum((g * g)[:, 0])])
+            w_s = np.maximum(np.arange(T) - win, 0)
+            ei = np.arange(T)
+            ml = np.maximum(ei - w_s, 1).astype(np.float64)[:, None]
+            cov = ((c_gxy[ei] - c_gxy[w_s]) / ml) - ((c_gx[ei] - c_gx[w_s]) / ml) * ((c_gg[ei] - c_gg[w_s])[:, None] / ml)
+            vg = ((c_gg2[ei] - c_gg2[w_s])[:, None] / ml) - np.square((c_gg[ei] - c_gg[w_s])[:, None] / ml)
+            with np.errstate(divide="ignore", invalid="ignore"):
+                return np.clip(np.where(vg > 1e-8, cov / vg, 0.0), -1.5, 1.5).astype(np.float32)
+
+        for grp_k, tgt in [("adr_india", adr5), ("us_tech", tech5), ("comm_china", comm5), ("rates_fx", rates5)]:
+            for sym in V3_DOMAIN_GLOBAL_GROUPS[grp_k]:
+                if sym not in mpiv.columns:
+                    continue
+                sc = mpiv[sym].dropna()
+                if len(sc) < 30:
+                    continue
+                sc_l = sc.shift(1)
+                gr1 = sc_l.pct_change().clip(-0.25, 0.25).reindex(all_dates, method="ffill").fillna(0.0).to_numpy(dtype=np.float32)
+                gr5 = ((sc_l / sc_l.shift(5).replace(0.0, np.nan)) - 1.0).clip(-0.4, 0.4).reindex(all_dates, method="ffill").fillna(0.0).to_numpy(dtype=np.float32)
+                bg = _rbv(gr1)
+                if grp_k == "adr_india":
+                    adr1 += bg * gr1[:, None]
+                tgt += bg * gr5[:, None]
+
+        if "^NSMIDCP" in mpiv.columns:
+            ns = mpiv["^NSMIDCP"].dropna()
+            if len(ns) >= 25:
+                nsm_r5 = ((ns / ns.shift(5).replace(0.0, np.nan)) - 1.0).reindex(all_dates, method="ffill").fillna(0.0).to_numpy(dtype=np.float32)
+                nsm_r21 = ((ns / ns.shift(20).replace(0.0, np.nan)) - 1.0).reindex(all_dates, method="ffill").fillna(0.0).to_numpy(dtype=np.float32)
+
+    p_di = out["date"].map(d2i).to_numpy(dtype=np.int32)
+    p_ti = out["ticker"].map(t2i).to_numpy(dtype=np.int32)
+    r1_row = R1_safe[p_di, p_ti]
+    r5_row = out["ret_5d"].to_numpy(dtype=np.float32)
+    r21_row = out["ret_21d"].to_numpy(dtype=np.float32)
+
+    out["text_knn_ret_1d"] = f_text_1d[p_di, p_ti]
+    out["text_knn_ret_5d"] = f_text_5d[p_di, p_ti]
+    out["text_knn_ret_21d"] = f_text_21d[p_di, p_ti]
+    out["text_knn_gap_5d"] = (out["text_knn_ret_5d"].to_numpy() - r5_row).clip(-0.6, 0.6).astype(np.float32)
+    out["text_knn_lag1d"] = f_text_lag1d[p_di, p_ti]
+    out["text_knn_vol_shock"] = f_text_vol[p_di, p_ti]
+    out["text_2hop_ret_5d"] = f_text_2hop5d[p_di, p_ti]
+    out["theme_knn_ret_5d"] = f_theme_5d[p_di, p_ti]
+    out["theme_knn_gap_5d"] = (out["theme_knn_ret_5d"].to_numpy() - r5_row).clip(-0.6, 0.6).astype(np.float32)
+    out["theme_knn_lag1d"] = f_theme_lag1d[p_di, p_ti]
+
+    out["ecorr_pos_ret_1d"] = f_ec_1d[p_di, p_ti]
+    out["ecorr_pos_ret_5d"] = f_ec_5d[p_di, p_ti]
+    out["ecorr_pos_ret_21d"] = f_ec_21d[p_di, p_ti]
+    out["ecorr_pos_gap_5d"] = (out["ecorr_pos_ret_5d"].to_numpy() - r5_row).clip(-0.6, 0.6).astype(np.float32)
+    out["ecorr_pos_zscore_21d"] = f_ec_z21[p_di, p_ti]
+    out["ecorr_pos_lag1d"] = f_ec_lag1d[p_di, p_ti]
+    out["ecorr_pos_volshock"] = f_ec_vol[p_di, p_ti]
+    out["ecorr_neg_ret_5d"] = f_ec_neg5d[p_di, p_ti]
+    out["ecorr_strength_mean"] = f_ec_str[p_di, p_ti]
+    out["ecorr_decouple_1d"] = (r1_row - out["ecorr_pos_ret_1d"].to_numpy()).clip(-0.3, 0.3).astype(np.float32)
+    out["ecorr_2hop_ret_5d"] = f_ec_2hop5d[p_di, p_ti]
+
+    out["causal_lead1d_imp"] = np.clip(f_lead1d[p_di, p_ti], -0.2, 0.2)
+    out["causal_lead3d_imp"] = np.clip(f_lead3d[p_di, p_ti], -0.4, 0.4)
+    out["causal_in_strength"] = f_lead_in[p_di, p_ti]
+    out["causal_out_influence"] = f_lead_out[p_di, p_ti]
+    out["causal_net_leadership"] = (out["causal_out_influence"] - out["causal_in_strength"]).astype(np.float32)
+
+    out["adr_india_spill_1d"] = np.clip(adr1[p_di, p_ti], -0.25, 0.25)
+    out["adr_india_spill_5d"] = np.clip(adr5[p_di, p_ti], -0.40, 0.40)
+    out["us_tech_semi_spill_5d"] = np.clip(tech5[p_di, p_ti], -0.40, 0.40)
+    out["comm_china_spill_5d"] = np.clip(comm5[p_di, p_ti], -0.40, 0.40)
+    out["rates_fx_spill_5d"] = np.clip(rates5[p_di, p_ti], -0.40, 0.40)
+    out["nsmidcp_rel_5d"] = (r5_row - nsm_r5[p_di]).astype(np.float32)
+    out["nsmidcp_rel_21d"] = (r21_row - nsm_r21[p_di]).astype(np.float32)
+
+    # Layer B: Leave-One-Out 65 Fine-Industry, Cap-Tier & Business-House Spillover
+    out["fine_industry"] = out["ticker"].map(fine_map).fillna("Other").astype(str)
+    out["market_cap_tier"] = out["ticker"].map(cap_map).fillna("MICRO_OTHER").astype(str)
+    out["conglomerate_house"] = out["ticker"].map(house_map).fillna("INDEPENDENT").astype(str)
+    out["_r1"] = r1_row.astype(np.float64)
+    out["_w"] = np.square(np.maximum(out["turnover_log"].to_numpy(dtype=np.float64) - 14.0, 0.25))
+    out["_wr5"] = out["_w"] * r5_row.astype(np.float64)
+
+    fg = out.groupby(["date", "fine_industry"], sort=False)
+    fcnt = fg["ret_5d"].transform("count").to_numpy(dtype=np.float64)
+    fhas = fcnt >= 3.0
+    fden = np.maximum(fcnt - 1.0, 1.0)
+    sub_r1 = np.where(fhas, (fg["_r1"].transform("sum").to_numpy() - r1_row) / fden, out["peer_ret_5d_mean"].to_numpy() * 0.2)
+    sub_r5 = np.where(fhas, (fg["ret_5d"].transform("sum").to_numpy() - r5_row) / fden, out["peer_ret_5d_mean"].to_numpy())
+    sub_r21 = np.where(fhas, (fg["ret_21d"].transform("sum").to_numpy() - r21_row) / fden, out["peer_ret_21d_mean"].to_numpy())
+    sub_br = np.where(fhas, (fg["above_sma50"].transform("sum").to_numpy() - out["above_sma50"].to_numpy()) / fden, out["peer_breadth_sma50"].to_numpy())
+    sub_ldr = np.where(fhas, (fg["_wr5"].transform("sum").to_numpy() - out["_wr5"].to_numpy()) / np.maximum(fg["_w"].transform("sum").to_numpy() - out["_w"].to_numpy(), 1e-6), sub_r5)
+
+    out["subind_ret_1d_mean"] = np.clip(sub_r1, -0.25, 0.25).astype(np.float32)
+    out["subind_ret_5d_mean"] = np.clip(sub_r5, -0.5, 0.5).astype(np.float32)
+    out["subind_ret_21d_mean"] = np.clip(sub_r21, -0.7, 1.0).astype(np.float32)
+    out["stock_vs_subind_rel_5d"] = (r5_row - out["subind_ret_5d_mean"].to_numpy()).clip(-0.6, 0.6).astype(np.float32)
+    out["stock_vs_subind_rel_21d"] = (r21_row - out["subind_ret_21d_mean"].to_numpy()).clip(-1.0, 1.0).astype(np.float32)
+    out["subind_leader_ret_5d"] = np.clip(sub_ldr, -0.5, 0.5).astype(np.float32)
+    out["stock_vs_subind_leader_5d"] = (out["subind_leader_ret_5d"].to_numpy() - r5_row).clip(-0.6, 0.6).astype(np.float32)
+    out["subind_breadth_sma50"] = np.clip(sub_br, 0.0, 1.0).astype(np.float32)
+
+    cg = out.groupby(["date", "market_cap_tier"], sort=False)
+    ccnt = cg["ret_5d"].transform("count").to_numpy(dtype=np.float64)
+    out["captier_ret_5d_mean"] = np.clip(np.where(ccnt >= 3.0, (cg["ret_5d"].transform("sum").to_numpy() - r5_row) / np.maximum(ccnt - 1.0, 1.0), 0.0), -0.4, 0.4).astype(np.float32)
+    out["stock_vs_captier_rel_5d"] = (r5_row - out["captier_ret_5d_mean"].to_numpy()).clip(-0.6, 0.6).astype(np.float32)
+
+    hg = out.groupby(["date", "conglomerate_house"], sort=False)
+    hcnt = hg["ret_5d"].transform("count").to_numpy(dtype=np.float64)
+    h_mask = (out["conglomerate_house"].to_numpy() != "INDEPENDENT") & (hcnt >= 2.0)
+    out["house_peer_ret_5d"] = np.clip(np.where(h_mask, (hg["ret_5d"].transform("sum").to_numpy() - r5_row) / np.maximum(hcnt - 1.0, 1.0), 0.0), -0.5, 0.5).astype(np.float32)
+    out["house_peer_gap_5d"] = np.where(h_mask, out["house_peer_ret_5d"].to_numpy() - r5_row, 0.0).clip(-0.6, 0.6).astype(np.float32)
+
+    dg = out.groupby("date", sort=False)
+    for rc in V3_RANK_SOURCE_ADDITIONS:
+        out[f"rank_{rc}"] = dg[rc].rank(pct=True).fillna(0.5).astype(np.float32)
+
+    out = out.drop(columns=["_r1", "_w", "_wr5"])
+    for col in V3_NONRANK_GRAPH_FEATURES + [f"rank_{c}" for c in V3_RANK_SOURCE_ADDITIONS]:
+        vals = out[col].to_numpy(dtype=np.float32)
+        out[col] = np.where(np.isfinite(vals), vals, np.float32(0.5 if (col.startswith("rank_") or col == "subind_breadth_sma50") else 0.0)).astype(np.float32)
+
+    logger.info(f"[V3 Graph] Computed {len(V3_NONRANK_GRAPH_FEATURES) + len(V3_RANK_SOURCE_ADDITIONS)} V3 inter-stock graph features cleanly.")
+    return out
 
 
 def train_and_export(
@@ -877,8 +1330,9 @@ def train_and_export(
         and os.path.exists(BENCH_PARQUET_PATH)
     )
     req_target_cols = ["fwd_sec_neut_10d", "fwd_sec_neut_5d", "fwd_excess_ret_10d", "fwd_excess_ret_5d", "fwd_risk_adj_20d", "is_nifty500"]
+    v2_base_cols = [c for c in FEATURE_COLUMNS if c not in V3_NONRANK_GRAPH_FEATURES and c not in {f"rank_{r}" for r in V3_RANK_SOURCE_ADDITIONS}]
     if use_cached_features:
-        logger.info(f"[Features] Checking pre-computed V2 panel {FEATURES_PARQUET_PATH}...")
+        logger.info(f"[Features] Checking pre-computed V3 panel {FEATURES_PARQUET_PATH}...")
         full_panel = pd.read_parquet(FEATURES_PARQUET_PATH)
         if all(c in full_panel.columns for c in FEATURE_COLUMNS + req_target_cols):
             full_panel["date"] = pd.to_datetime(full_panel["date"]).dt.tz_localize(None).dt.normalize()
@@ -886,8 +1340,20 @@ def train_and_export(
             idx_col = "date" if "date" in bench_ctx.columns else bench_ctx.columns[0]
             bench_ctx[idx_col] = pd.to_datetime(bench_ctx[idx_col]).dt.tz_localize(None).dt.normalize()
             bench_ctx = bench_ctx.set_index(idx_col).sort_index()
+        elif all(c in full_panel.columns for c in v2_base_cols + req_target_cols) and os.path.exists(parquet_path):
+            logger.info("[Features] Upgrading existing V2 cached panel -> 133-feature V3 Inter-Stock Graph panel...")
+            raw_for_v3 = pd.read_parquet(parquet_path, columns=["date", "ticker", "Close", "Volume"])
+            macro_v3 = download_or_load_global_macro_v3(refresh_data=False)
+            full_panel = add_v3_interstock_training_features(full_panel, raw_for_v3, macro_v3)
+            del raw_for_v3, macro_v3
+            gc.collect()
+            bench_ctx = pd.read_parquet(BENCH_PARQUET_PATH)
+            idx_col = "date" if "date" in bench_ctx.columns else bench_ctx.columns[0]
+            bench_ctx[idx_col] = pd.to_datetime(bench_ctx[idx_col]).dt.tz_localize(None).dt.normalize()
+            bench_ctx = bench_ctx.set_index(idx_col).sort_index()
+            full_panel.to_parquet(FEATURES_PARQUET_PATH, index=False)
         else:
-            logger.info("[Features] Rebuilding panel for upgraded 83-feature V2 schema...")
+            logger.info("[Features] Rebuilding panel for upgraded 133-feature V3 schema...")
             use_cached_features = False
             del full_panel
             gc.collect()
@@ -913,7 +1379,9 @@ def train_and_export(
             horizon_days=horizon_days,
             min_turnover_inr=min_turnover_inr,
         )
-        del raw_panel
+        macro_v3 = download_or_load_global_macro_v3(refresh_data=refresh_data)
+        full_panel = add_v3_interstock_training_features(full_panel, raw_panel, macro_v3)
+        del raw_panel, macro_v3
         gc.collect()
         if universe_limit is None:
             full_panel.to_parquet(FEATURES_PARQUET_PATH, index=False)
@@ -1015,29 +1483,31 @@ def train_and_export(
     del X_mlp_raw
     gc.collect()
 
-    max_it = 26 if len(X_mlp_q) > 50000 else 60
+    max_it = 28 if len(X_mlp_q) > 50000 else 60
+    al_160 = 14.0 if len(X_mlp_q) > 50000 else 1.5
+    al_deep = 18.0 if len(X_mlp_q) > 50000 else 2.0
     bs_mlp = min(8192, max(128, len(X_mlp_q) // 20))
     mlp_160_a = MLPRegressor(
-        hidden_layer_sizes=(160, 80), activation="relu", alpha=12.0, batch_size=bs_mlp,
+        hidden_layer_sizes=(160, 80), activation="relu", alpha=al_160, batch_size=bs_mlp,
         learning_rate="adaptive", learning_rate_init=1e-3, max_iter=max_it,
         early_stopping=True, n_iter_no_change=5, validation_fraction=0.1, tol=5e-4, random_state=42,
     ).fit(X_mlp_q, Y_sec4)
     mlp_160_b = MLPRegressor(
-        hidden_layer_sizes=(160, 80), activation="relu", alpha=12.0, batch_size=bs_mlp,
+        hidden_layer_sizes=(160, 80), activation="relu", alpha=al_160, batch_size=bs_mlp,
         learning_rate="adaptive", learning_rate_init=1e-3, max_iter=max_it,
         early_stopping=True, n_iter_no_change=5, validation_fraction=0.1, tol=5e-4, random_state=77,
     ).fit(X_mlp_q, Y_sec4)
     mlp_256_tanh = MLPRegressor(
-        hidden_layer_sizes=(256, 64), activation="tanh", alpha=15.0, batch_size=bs_mlp,
-        learning_rate="adaptive", learning_rate_init=1e-3, max_iter=max_it + 2,
+        hidden_layer_sizes=(256, 64), activation="tanh", alpha=al_deep, batch_size=bs_mlp,
+        learning_rate="adaptive", learning_rate_init=1e-3, max_iter=max_it,
         early_stopping=True, n_iter_no_change=5, validation_fraction=0.1, tol=5e-4, random_state=42,
     ).fit(X_mlp_q, Y_sh4)
-    mlp_128_relu = MLPRegressor(
-        hidden_layer_sizes=(128, 64), activation="relu", alpha=10.0, batch_size=bs_mlp,
-        learning_rate="adaptive", learning_rate_init=1e-3, max_iter=max_it + 2,
+    mlp_256_128_relu = MLPRegressor(
+        hidden_layer_sizes=(256, 128, 64), activation="relu", alpha=al_deep, batch_size=bs_mlp,
+        learning_rate="adaptive", learning_rate_init=1e-3, max_iter=max(26, max_it - 2) if len(X_mlp_q) > 50000 else 60,
         early_stopping=True, n_iter_no_change=5, validation_fraction=0.1, tol=5e-4, random_state=42,
-    ).fit(X_mlp_q, Y_sh4)
-    logger.info("[Neural Committee] Trained 4 Rank-Gaussian Multi-Task MLPs (ReLU-160 2seed, Tanh-256, ReLU-128).")
+    ).fit(X_mlp_q, Y_sec4)
+    logger.info("[Neural Committee] Trained 4 Rank-Gaussian Multi-Task MLPs (ReLU-160 2seed, Tanh-256, Pyramid-256-128-64 ReLU).")
     del X_mlp_q, Y_sec4, Y_sh4
     gc.collect()
 
@@ -1045,7 +1515,7 @@ def train_and_export(
     expert_weights = {
         "mlp_160_80_2seed": 0.22,
         "mlp_256_64_tanh": 0.14,
-        "mlp_128_64_relu": 0.12,
+        "mlp_256_128_relu": 0.12,
         "lgb_rmse_sec10": 0.18,
         "xgb_rmse_sec10": 0.16,
         "xgb_rmse_sec5": 0.10,
@@ -1061,7 +1531,7 @@ def train_and_export(
             "cat_rmse_sec5": np.asarray(trained_cat.predict(X_arr_in), dtype=np.float64) if trained_cat is not None else np.zeros(len(X_arr_in), dtype=np.float64),
         }
         Xq_in = qt.transform(X_arr_in).astype(np.float32)
-        for mobj, mname in [(mlp_160_a, "mlp_160_a"), (mlp_160_b, "mlp_160_b"), (mlp_256_tanh, "mlp_256_64_tanh"), (mlp_128_relu, "mlp_128_64_relu")]:
+        for mobj, mname in [(mlp_160_a, "mlp_160_a"), (mlp_160_b, "mlp_160_b"), (mlp_256_tanh, "mlp_256_64_tanh"), (mlp_256_128_relu, "mlp_256_128_relu")]:
             pm = np.asarray(mobj.predict(Xq_in), dtype=np.float64)
             if pm.ndim == 1:
                 pm = pm[:, None]
@@ -1077,7 +1547,7 @@ def train_and_export(
         z_map: Dict[str, np.ndarray] = {}
         for k in ("lgb_rmse_sec10", "xgb_rmse_sec10", "xgb_rmse_sec5", "cat_rmse_sec5"):
             z_map[k] = _zscore_expert_output(raw_map[k], dates_arr)
-        for base_k, comb_k in [("mlp_160_a", "mlp_160_a"), ("mlp_160_b", "mlp_160_b"), ("mlp_256_64_tanh", "mlp_256_64_tanh"), ("mlp_128_64_relu", "mlp_128_64_relu")]:
+        for base_k, comb_k in [("mlp_160_a", "mlp_160_a"), ("mlp_160_b", "mlp_160_b"), ("mlp_256_64_tanh", "mlp_256_64_tanh"), ("mlp_256_128_relu", "mlp_256_128_relu")]:
             cols_z = [_zscore_expert_output(raw_map[f"{base_k}_col{j}"], dates_arr) for j in range(4)]
             z_map[comb_k] = _zscore_expert_output(np.mean(cols_z, axis=0), dates_arr)
         z_map["mlp_160_80_2seed"] = _zscore_expert_output(0.5 * (z_map["mlp_160_a"] + z_map["mlp_160_b"]), dates_arr)
@@ -1107,7 +1577,7 @@ def train_and_export(
     xgb_ic, _ = _compute_daily_rank_ic(val_df, val_z_map["xgb_rmse_sec10"])
     xgb5_ic, _ = _compute_daily_rank_ic(val_df, val_z_map["xgb_rmse_sec5"])
     cat_ic, _ = _compute_daily_rank_ic(val_df, val_z_map["cat_rmse_sec5"])
-    mlp_ic, _ = _compute_daily_rank_ic(val_df, 0.46 * val_z_map["mlp_160_80_2seed"] + 0.29 * val_z_map["mlp_256_64_tanh"] + 0.25 * val_z_map["mlp_128_64_relu"])
+    mlp_ic, _ = _compute_daily_rank_ic(val_df, 0.46 * val_z_map["mlp_160_80_2seed"] + 0.29 * val_z_map["mlp_256_64_tanh"] + 0.25 * val_z_map["mlp_256_128_relu"])
     ens_ic, ens_icir = _compute_daily_rank_ic(val_df, ens_z_val)
 
     pooled_ic_val = spearmanr(ens_z_val, val_df["fwd_excess_ret_20d"]).statistic
@@ -1198,14 +1668,14 @@ def train_and_export(
         "mlp_160_a": mlp_160_a,
         "mlp_160_b": mlp_160_b,
         "mlp_256_tanh": mlp_256_tanh,
-        "mlp_128_relu": mlp_128_relu,
+        "mlp_256_128_relu": mlp_256_128_relu,
     }
     joblib.dump(aux_bundle, aux_path, compress=3)
     joblib.dump(trained_hmm, hmm_path, compress=3)
 
     manifest = {
-        "dataset": "NSE_COMPLETE_MAX_HISTORY_V2_SPILLOVER",
-        "ensemble_mode": "champion_zstack_v2",
+        "dataset": "NSE_COMPLETE_MAX_HISTORY_V3_INTERSTOCK_GRAPH",
+        "ensemble_mode": "champion_zstack_v3",
         "expert_weights": expert_weights,
         "expert_stats": expert_stats,
         "win_prob_cal_a": round(cal_a, 6),
@@ -1254,7 +1724,7 @@ def train_and_export(
     reset_ml_cache()
     cat_kb = f", {CATBOOST_FILENAME} ({os.path.getsize(cat_path)/1024:.0f} KB)" if trained_cat is not None else ""
     logger.info(
-        f"[Export] Saved V2 CHAMP_A artifacts to {models_dir}: "
+        f"[Export] Saved V3 CHAMP_A artifacts to {models_dir}: "
         f"{LGBM_FILENAME} ({os.path.getsize(lgbm_path)/1024:.0f} KB), "
         f"{XGB_FILENAME} ({os.path.getsize(xgb_path)/1024:.0f} KB){cat_kb}, "
         f"{CHAMP_AUX_FILENAME} ({os.path.getsize(aux_path)/1024:.0f} KB), "

@@ -21,12 +21,51 @@ from data_tools import compute_atr, compute_wilder_rsi, get_yf_session
 logger = logging.getLogger("wealth_agent_office.ml_ranker")
 
 MODELS_DIR = os.path.join(os.path.dirname(__file__), "models")
+DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 LGBM_FILENAME = "lgbm_swing_ranker.joblib"
 XGB_FILENAME = "xgb_swing_ranker.joblib"
 CATBOOST_FILENAME = "catboost_swing_ranker.joblib"
 CHAMP_AUX_FILENAME = "champ_auxiliary_experts.joblib"
 HMM_FILENAME = "hmm_regime_model.joblib"
 MANIFEST_FILENAME = "feature_manifest.json"
+V3_STATIC_TEXT_FILE = "nse_static_graph_v3_text.npz"
+V3_STATIC_TEXT2_FILE = "nse_static_graph_v3_text2.npz"
+V3_STATIC_THEME_FILE = "nse_static_graph_v3_theme.npz"
+V3_LOOKUP_FILE = "nse_interstock_lookup.json"
+
+V3_DOMAIN_GLOBAL_GROUPS: Dict[str, List[str]] = {
+    "adr_india": ["HDB", "IBN", "INFY", "WIT", "RDY", "MMYT", "INDA", "EPI"],
+    "us_tech": ["ACN", "CTSH", "^SOX", "TSM", "XLK"],
+    "comm_china": ["HG=F", "GC=F", "SI=F", "NG=F", "XME", "FXI"],
+    "rates_fx": ["^TNX", "DX-Y.NYB"],
+}
+V3_GLOBAL_FACTOR_TICKERS: List[str] = (
+    [sym for grp in V3_DOMAIN_GLOBAL_GROUPS.values() for sym in grp] + ["^NSMIDCP"]
+)
+V3_NONRANK_GRAPH_FEATURES: List[str] = [
+    "text_knn_ret_1d", "text_knn_ret_5d", "text_knn_ret_21d", "text_knn_gap_5d",
+    "text_knn_lag1d", "text_knn_vol_shock", "text_2hop_ret_5d",
+    "theme_knn_ret_5d", "theme_knn_gap_5d", "theme_knn_lag1d",
+    "ecorr_pos_ret_1d", "ecorr_pos_ret_5d", "ecorr_pos_ret_21d", "ecorr_pos_gap_5d",
+    "ecorr_pos_zscore_21d", "ecorr_pos_lag1d", "ecorr_pos_volshock", "ecorr_neg_ret_5d",
+    "ecorr_strength_mean", "ecorr_decouple_1d", "ecorr_2hop_ret_5d",
+    "causal_lead1d_imp", "causal_lead3d_imp", "causal_in_strength",
+    "causal_out_influence", "causal_net_leadership",
+    "adr_india_spill_1d", "adr_india_spill_5d", "us_tech_semi_spill_5d",
+    "comm_china_spill_5d", "rates_fx_spill_5d", "nsmidcp_rel_5d", "nsmidcp_rel_21d",
+    "subind_ret_1d_mean", "subind_ret_5d_mean", "subind_ret_21d_mean",
+    "stock_vs_subind_rel_5d", "stock_vs_subind_rel_21d", "subind_leader_ret_5d",
+    "stock_vs_subind_leader_5d", "subind_breadth_sma50",
+    "captier_ret_5d_mean", "stock_vs_captier_rel_5d",
+    "house_peer_ret_5d", "house_peer_gap_5d",
+]
+V3_RANK_SOURCE_ADDITIONS: List[str] = [
+    "text_knn_gap_5d",
+    "ecorr_pos_gap_5d",
+    "ecorr_pos_zscore_21d",
+    "causal_lead1d_imp",
+    "stock_vs_subind_rel_21d",
+]
 
 NSE_SECTOR_INDEX_TICKERS: Dict[str, str] = {
     "FINANCIALS": "^NSEBANK",
@@ -89,6 +128,7 @@ RANK_SOURCE_COLUMNS: List[str] = [
     "clv_20d_mean",
     "bb_squeeze_20_63",
     "idio_vol_21d",
+    *V3_RANK_SOURCE_ADDITIONS,
 ]
 
 # Raw continuous columns computed per ticker before cross-sectional & peer calculations
@@ -224,7 +264,7 @@ STATIONARY_STOCK_FEATURES: List[str] = [
     "beta_up_63d",
     "beta_down_63d",
     "idio_vol_21d",
-] + PEER_INTERACTION_FEATURES
+] + PEER_INTERACTION_FEATURES + V3_NONRANK_GRAPH_FEATURES
 
 CROSS_SECTIONAL_RANK_COLUMNS: List[str] = [f"rank_{c}" for c in RANK_SOURCE_COLUMNS]
 FEATURE_COLUMNS: List[str] = STATIONARY_STOCK_FEATURES + CROSS_SECTIONAL_RANK_COLUMNS
@@ -244,6 +284,7 @@ def reset_ml_cache() -> None:
     """Clears in-memory cached `.joblib` artifacts (primarily for unit tests or hot-reloads)."""
     with _CACHE_LOCK:
         _ARTIFACT_CACHE.clear()
+        _V3_GRAPH_CACHE.clear()
 
 
 def map_industry_to_sector_group(industry: Optional[str]) -> str:
@@ -490,11 +531,12 @@ def compute_ticker_feature_frame(
         sec_rel_21d = ret_21d - bm_ret20
         corr_sec_63d = corr_nifty
 
-    # Global cross-asset rolling 63d empirical factor spillover (lagged 1 bar cleanly)
+    # Global cross-asset rolling 63d empirical factor spillover (lagged 1 bar cleanly; restricted to core V2 tickers)
     global_spillover_5d = pd.Series(0.0, index=df.index)
+    core_globals = set(GLOBAL_FACTOR_TICKERS)
     globals_map = (aux_ctx or {}).get("globals", {})
     for g_sym, g_df in globals_map.items():
-        if g_df is None or g_df.empty:
+        if g_sym not in core_globals or g_df is None or g_df.empty:
             continue
         aligned_g = g_df.reindex(df.index, method="ffill")
         g_r1 = aligned_g["ret_1d"].fillna(0.0)
@@ -638,6 +680,621 @@ def compute_ticker_feature_frame(
     for col in BASE_FEATURE_COLUMNS:
         out[col] = out[col].astype("float32")
     return out
+
+
+_V3_GRAPH_CACHE: Dict[str, Any] = {}
+
+
+def load_v3_graph_resources(data_dir: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    """Loads and caches lightweight static NLP/Thematic CSR graphs and fine-industry lookups."""
+    base_dir = os.path.abspath(data_dir or DATA_DIR)
+    with _CACHE_LOCK:
+        if base_dir in _V3_GRAPH_CACHE:
+            return _V3_GRAPH_CACHE[base_dir]
+
+    lookup_path = os.path.join(base_dir, V3_LOOKUP_FILE)
+    text_path = os.path.join(base_dir, V3_STATIC_TEXT_FILE)
+    text2_path = os.path.join(base_dir, V3_STATIC_TEXT2_FILE)
+    theme_path = os.path.join(base_dir, V3_STATIC_THEME_FILE)
+    if not all(os.path.exists(p) for p in (lookup_path, text_path, text2_path, theme_path)):
+        return None
+
+    try:
+        from scipy import sparse
+
+        with open(lookup_path, "r", encoding="utf-8") as f:
+            lookup = json.load(f)
+        stat_tickers = lookup.get("tickers", [])
+        res = {
+            "W_text": sparse.load_npz(text_path).tocsr(),
+            "W_text2": sparse.load_npz(text2_path).tocsr(),
+            "W_theme": sparse.load_npz(theme_path).tocsr(),
+            "tickers": stat_tickers,
+            "ticker_to_idx": {t: i for i, t in enumerate(stat_tickers)},
+            "fine_industry": lookup.get("fine_industry", {}),
+            "market_cap_tier": lookup.get("market_cap_tier", {}),
+            "conglomerate_house": lookup.get("conglomerate_house", {}),
+        }
+        with _CACHE_LOCK:
+            _V3_GRAPH_CACHE[base_dir] = res
+        return res
+    except Exception as e:
+        logger.debug(f"[ML Ranker] V3 static graph resources unavailable: {e}")
+        return None
+
+
+def _v3_zero_fill_defaults(out: pd.DataFrame) -> pd.DataFrame:
+    """Populates safe deterministic defaults for all V3 non-rank inter-stock graph columns."""
+    fallback_br = (
+        out["peer_breadth_sma50"].astype("float32")
+        if "peer_breadth_sma50" in out.columns
+        else np.float32(0.5)
+    )
+    for col in V3_NONRANK_GRAPH_FEATURES:
+        if col not in out.columns:
+            out[col] = fallback_br if col == "subind_breadth_sma50" else np.float32(0.0)
+        else:
+            vals = out[col].to_numpy(dtype=np.float32)
+            out[col] = np.where(np.isfinite(vals), vals, np.float32(0.5 if col == "subind_breadth_sma50" else 0.0)).astype("float32")
+    return out
+
+
+def _v3_remap_csr_matrix(W_src: Any, stat_t2i: Dict[str, int], tickers: List[str]) -> Any:
+    """Subsets a static sparse CSR graph onto the ordered `tickers` list cleanly."""
+    from scipy import sparse
+
+    n = len(tickers)
+    idx_map = np.array([stat_t2i.get(t, -1) for t in tickers], dtype=np.int32)
+    valid = idx_map >= 0
+    if np.all(valid):
+        return W_src[idx_map][:, idx_map].tocsr()
+    v_pos = np.flatnonzero(valid)
+    if len(v_pos) == 0:
+        return sparse.csr_matrix((n, n), dtype=np.float32)
+    sub_block = W_src[idx_map[v_pos]][:, idx_map[v_pos]].toarray()
+    dense = np.zeros((n, n), dtype=np.float32)
+    dense[np.ix_(v_pos, v_pos)] = sub_block
+    return sparse.csr_matrix(dense)
+
+
+def _v3_apply_layer_b_group_peers(
+    out: pd.DataFrame,
+    r1_all: Optional[np.ndarray],
+    r5_all: np.ndarray,
+    r21_all: np.ndarray,
+    ab50_all: np.ndarray,
+    tlog_all: np.ndarray,
+    all_tickers: List[str],
+    eval_date: pd.Timestamp,
+    lookup: Dict[str, Dict[str, str]],
+) -> None:
+    """Computes Layer B leave-one-out 65 fine-industry, cap-tier & conglomerate-house features in place."""
+    n_out = len(out)
+    t2pos = {t: i for i, t in enumerate(all_tickers)}
+    fine_map = lookup.get("fine_industry", {})
+    cap_map = lookup.get("market_cap_tier", {})
+    house_map = lookup.get("conglomerate_house", {})
+
+    r5_row = out["ret_5d"].to_numpy(dtype=np.float64)
+    r21_row = out["ret_21d"].to_numpy(dtype=np.float64)
+    ab_row = out["above_sma50"].to_numpy(dtype=np.float64) if "above_sma50" in out.columns else np.full(n_out, 0.5)
+    tlog_row = out["turnover_log"].to_numpy(dtype=np.float64) if "turnover_log" in out.columns else np.full(n_out, 15.0)
+    r1_row = np.zeros(n_out, dtype=np.float64)
+    if r1_all is not None:
+        for i, tk in enumerate(out["ticker"].astype(str)):
+            pi = t2pos.get(tk)
+            if pi is not None and np.isfinite(r1_all[pi]):
+                r1_row[i] = float(r1_all[pi])
+
+    # Build combined cross-section: use full universe tickers on eval_date overridden with exact survivor values
+    surv_map = {str(tk): i for i, tk in enumerate(out["ticker"].astype(str))}
+    peer_rows = []
+    seen = set()
+    for pos, tk in enumerate(all_tickers):
+        seen.add(tk)
+        if tk in surv_map:
+            si = surv_map[tk]
+            rv1, rv5, rv21, abv, tl = r1_row[si], r5_row[si], r21_row[si], ab_row[si], tlog_row[si]
+        else:
+            if not np.isfinite(r5_all[pos]):
+                continue
+            rv1 = float(r1_all[pos]) if (r1_all is not None and np.isfinite(r1_all[pos])) else 0.0
+            rv5 = float(r5_all[pos])
+            rv21 = float(r21_all[pos]) if np.isfinite(r21_all[pos]) else 0.0
+            abv = float(ab50_all[pos]) if np.isfinite(ab50_all[pos]) else 0.5
+            tl = float(tlog_all[pos]) if np.isfinite(tlog_all[pos]) else 15.0
+        w_val = float(np.square(max(tl - 14.0, 0.25)))
+        peer_rows.append((
+            tk,
+            fine_map.get(tk, "Other"),
+            cap_map.get(tk, "MICRO_OTHER"),
+            house_map.get(tk, "INDEPENDENT"),
+            rv1, rv5, rv21, abv, w_val, w_val * rv5,
+        ))
+    for tk, si in surv_map.items():
+        if tk not in seen:
+            w_val = float(np.square(max(tlog_row[si] - 14.0, 0.25)))
+            peer_rows.append((
+                tk,
+                fine_map.get(tk, "Other"),
+                cap_map.get(tk, "MICRO_OTHER"),
+                house_map.get(tk, "INDEPENDENT"),
+                r1_row[si], r5_row[si], r21_row[si], ab_row[si], w_val, w_val * r5_row[si],
+            ))
+
+    if not peer_rows:
+        return
+    pdf = pd.DataFrame(
+        peer_rows,
+        columns=["ticker", "fine_industry", "market_cap_tier", "conglomerate_house", "r1", "r5", "r21", "ab", "w", "wr5"],
+    )
+    fg = pdf.groupby("fine_industry", sort=False)
+    pdf["f_cnt"] = fg["r5"].transform("count").astype(np.float64)
+    pdf["f_r1_s"] = fg["r1"].transform("sum").astype(np.float64)
+    pdf["f_r5_s"] = fg["r5"].transform("sum").astype(np.float64)
+    pdf["f_r21_s"] = fg["r21"].transform("sum").astype(np.float64)
+    pdf["f_ab_s"] = fg["ab"].transform("sum").astype(np.float64)
+    pdf["f_w_s"] = fg["w"].transform("sum").astype(np.float64)
+    pdf["f_wr5_s"] = fg["wr5"].transform("sum").astype(np.float64)
+
+    cg = pdf.groupby("market_cap_tier", sort=False)
+    pdf["c_cnt"] = cg["r5"].transform("count").astype(np.float64)
+    pdf["c_r5_s"] = cg["r5"].transform("sum").astype(np.float64)
+
+    hg = pdf.groupby("conglomerate_house", sort=False)
+    pdf["h_cnt"] = hg["r5"].transform("count").astype(np.float64)
+    pdf["h_r5_s"] = hg["r5"].transform("sum").astype(np.float64)
+    pdf_lu = pdf.set_index("ticker")
+
+    mask_date = (out["date"] == eval_date).to_numpy() if "date" in out.columns else np.ones(n_out, dtype=bool)
+    pos_idx = np.flatnonzero(mask_date)
+    t_sub = out["ticker"].iloc[pos_idx].astype(str).tolist()
+    sub = pdf_lu.reindex(t_sub)
+
+    fcnt = sub["f_cnt"].to_numpy(dtype=np.float64)
+    fhas = fcnt >= 3.0
+    fden = np.maximum(fcnt - 1.0, 1.0)
+    pr5 = out["peer_ret_5d_mean"].to_numpy(dtype=np.float64) if "peer_ret_5d_mean" in out.columns else np.zeros(n_out)
+    pr21 = out["peer_ret_21d_mean"].to_numpy(dtype=np.float64) if "peer_ret_21d_mean" in out.columns else np.zeros(n_out)
+    pbr = out["peer_breadth_sma50"].to_numpy(dtype=np.float64) if "peer_breadth_sma50" in out.columns else np.full(n_out, 0.5)
+
+    r1_s, r5_s, r21_s, ab_s = r1_row[pos_idx], r5_row[pos_idx], r21_row[pos_idx], ab_row[pos_idx]
+    w_s = sub["w"].to_numpy(dtype=np.float64)
+    wr5_s = sub["wr5"].to_numpy(dtype=np.float64)
+
+    sub_r1 = np.where(fhas, (sub["f_r1_s"].to_numpy(dtype=np.float64) - r1_s) / fden, pr5[pos_idx] * 0.2)
+    sub_r5 = np.where(fhas, (sub["f_r5_s"].to_numpy(dtype=np.float64) - r5_s) / fden, pr5[pos_idx])
+    sub_r21 = np.where(fhas, (sub["f_r21_s"].to_numpy(dtype=np.float64) - r21_s) / fden, pr21[pos_idx])
+    sub_br = np.where(fhas, (sub["f_ab_s"].to_numpy(dtype=np.float64) - ab_s) / fden, pbr[pos_idx])
+    sub_ldr = np.where(
+        fhas,
+        (sub["f_wr5_s"].to_numpy(dtype=np.float64) - wr5_s) / np.maximum(sub["f_w_s"].to_numpy(dtype=np.float64) - w_s, 1e-6),
+        sub_r5,
+    )
+    ccnt = sub["c_cnt"].to_numpy(dtype=np.float64)
+    c_r5 = np.where(ccnt >= 3.0, (sub["c_r5_s"].to_numpy(dtype=np.float64) - r5_s) / np.maximum(ccnt - 1.0, 1.0), 0.0)
+    hcnt = sub["h_cnt"].to_numpy(dtype=np.float64)
+    hmask = (sub["conglomerate_house"].fillna("INDEPENDENT").to_numpy() != "INDEPENDENT") & (hcnt >= 2.0)
+    h_r5 = np.where(hmask, (sub["h_r5_s"].to_numpy(dtype=np.float64) - r5_s) / np.maximum(hcnt - 1.0, 1.0), 0.0)
+
+    out.iloc[pos_idx, out.columns.get_loc("subind_ret_1d_mean")] = np.clip(np.where(np.isfinite(sub_r1), sub_r1, 0.0), -0.25, 0.25).astype(np.float32)
+    out.iloc[pos_idx, out.columns.get_loc("subind_ret_5d_mean")] = np.clip(np.where(np.isfinite(sub_r5), sub_r5, 0.0), -0.5, 0.5).astype(np.float32)
+    out.iloc[pos_idx, out.columns.get_loc("subind_ret_21d_mean")] = np.clip(np.where(np.isfinite(sub_r21), sub_r21, 0.0), -0.7, 1.0).astype(np.float32)
+    out.iloc[pos_idx, out.columns.get_loc("stock_vs_subind_rel_5d")] = np.clip(r5_s - np.where(np.isfinite(sub_r5), sub_r5, 0.0), -0.6, 0.6).astype(np.float32)
+    out.iloc[pos_idx, out.columns.get_loc("stock_vs_subind_rel_21d")] = np.clip(r21_s - np.where(np.isfinite(sub_r21), sub_r21, 0.0), -1.0, 1.0).astype(np.float32)
+    ldr_c = np.clip(np.where(np.isfinite(sub_ldr), sub_ldr, 0.0), -0.5, 0.5)
+    out.iloc[pos_idx, out.columns.get_loc("subind_leader_ret_5d")] = ldr_c.astype(np.float32)
+    out.iloc[pos_idx, out.columns.get_loc("stock_vs_subind_leader_5d")] = np.clip(ldr_c - r5_s, -0.6, 0.6).astype(np.float32)
+    out.iloc[pos_idx, out.columns.get_loc("subind_breadth_sma50")] = np.clip(np.where(np.isfinite(sub_br), sub_br, 0.5), 0.0, 1.0).astype(np.float32)
+    cap_c = np.clip(np.where(np.isfinite(c_r5), c_r5, 0.0), -0.4, 0.4)
+    out.iloc[pos_idx, out.columns.get_loc("captier_ret_5d_mean")] = cap_c.astype(np.float32)
+    out.iloc[pos_idx, out.columns.get_loc("stock_vs_captier_rel_5d")] = np.clip(r5_s - cap_c, -0.6, 0.6).astype(np.float32)
+    h_c = np.clip(np.where(np.isfinite(h_r5), h_r5, 0.0), -0.5, 0.5)
+    out.iloc[pos_idx, out.columns.get_loc("house_peer_ret_5d")] = h_c.astype(np.float32)
+    out.iloc[pos_idx, out.columns.get_loc("house_peer_gap_5d")] = np.where(hmask, np.clip(h_c - r5_s, -0.6, 0.6), 0.0).astype(np.float32)
+
+
+def compute_v3_batch_interstock_features(
+    feature_df: pd.DataFrame,
+    universe_frames: Optional[Dict[str, pd.DataFrame]] = None,
+    nifty_close: Optional[pd.Series] = None,
+    global_series_map: Optional[Dict[str, pd.Series]] = None,
+    data_dir: Optional[str] = None,
+) -> pd.DataFrame:
+    """Computes live causal V3 Multi-Layer Inter-Stock Graph features matching `panel_v3` with ~35ms CPU overhead."""
+    out = _v3_zero_fill_defaults(feature_df.copy())
+    if out.empty:
+        return out
+    if "date" not in out.columns:
+        out["date"] = pd.Timestamp.today().normalize()
+
+    res = load_v3_graph_resources(data_dir=data_dir)
+    if not universe_frames or nifty_close is None or len(nifty_close) < 30:
+        return out
+
+    try:
+        bm_s = _normalize_dt_index(pd.Series(nifty_close).dropna().astype(float))
+        if bm_s.empty:
+            return out
+        eval_dates = sorted(pd.to_datetime(out["date"]).dt.tz_localize(None).dt.normalize().unique())
+        max_eval = eval_dates[-1]
+        min_eval = eval_dates[0]
+
+        cal = bm_s.index[bm_s.index <= max_eval]
+        if len(eval_dates) == 1 and len(cal) > 320:
+            cal = cal[-320:]
+        elif len(cal) > 320:
+            cut_pos = max(0, int(np.searchsorted(cal, min_eval)) - 280)
+            cal = cal[cut_pos:]
+        if len(cal) < 25:
+            return out
+
+        T = len(cal)
+        all_tickers = sorted(set(universe_frames.keys()) | set(out["ticker"].astype(str)))
+        N = len(all_tickers)
+        t2i = {t: i for i, t in enumerate(all_tickers)}
+        d2i = {d: i for i, d in enumerate(cal)}
+
+        C = np.full((T, N), np.nan, dtype=np.float32)
+        V = np.zeros((T, N), dtype=np.float32)
+        for j, tk in enumerate(all_tickers):
+            df_t = universe_frames.get(tk)
+            if df_t is None or df_t.empty or "Close" not in df_t.columns:
+                continue
+            df_n = _normalize_dt_index(df_t)
+            df_n = df_n[df_n.index.isin(d2i)]
+            if df_n.empty:
+                continue
+            di = np.array([d2i[d] for d in df_n.index], dtype=np.int32)
+            C[di, j] = df_n["Close"].to_numpy(dtype=np.float32)
+            if "Volume" in df_n.columns:
+                V[di, j] = np.nan_to_num(df_n["Volume"].to_numpy(dtype=np.float32), nan=0.0)
+
+        act = np.isfinite(C) & (C > 0.0)
+        C_ff = pd.DataFrame(C).ffill(limit=1)
+        R1 = ((C_ff / C_ff.shift(1).replace(0.0, np.nan)) - 1.0).clip(-0.35, 0.35).to_numpy(dtype=np.float32)
+        R3 = ((C_ff / C_ff.shift(3).replace(0.0, np.nan)) - 1.0).clip(-0.6, 0.6).to_numpy(dtype=np.float32)
+        R5 = ((C_ff / C_ff.shift(5).replace(0.0, np.nan)) - 1.0).clip(-0.8, 1.5).to_numpy(dtype=np.float32)
+        R21 = ((C_ff / C_ff.shift(20).replace(0.0, np.nan)) - 1.0).clip(-0.9, 3.0).to_numpy(dtype=np.float32)
+        sma50 = C_ff.rolling(50, min_periods=20).mean().to_numpy(dtype=np.float32)
+        ab50_mat = np.where(act & np.isfinite(sma50), (C > sma50).astype(np.float32), np.nan)
+        del C_ff, sma50
+
+        act_r1 = act & np.isfinite(R1)
+        act_r5 = act & np.isfinite(R5)
+        act_r21 = act & np.isfinite(R21)
+
+        V_df = pd.DataFrame(np.where(act, V, np.nan))
+        vol_sma20 = V_df.rolling(20, min_periods=10).mean().to_numpy(dtype=np.float32)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            VR20 = np.where(act & (vol_sma20 > 0.0), np.clip(V / vol_sma20, 0.0, 10.0), 1.0).astype(np.float32)
+        tv20 = pd.DataFrame(np.where(act, C * V, np.nan)).rolling(20, min_periods=10).mean().to_numpy(dtype=np.float32)
+        BEL = act & (tv20 >= 5e7)
+        LEAD_BEL = act & (tv20 >= 2e8)
+        tlog_mat = np.where(np.isfinite(tv20) & (tv20 > 0.0), np.log1p(tv20), 15.0).astype(np.float32)
+
+        bm_c = bm_s.reindex(cal, method="ffill").bfill().to_numpy(dtype=np.float64)
+        r_bm = np.zeros(T, dtype=np.float64)
+        r_bm[1:] = (bm_c[1:] / np.where(bm_c[:-1] > 0.0, bm_c[:-1], np.nan)) - 1.0
+        r_bm = np.where(np.isfinite(r_bm), r_bm, 0.0)
+        r_bm3 = pd.Series(bm_c).pct_change(3).fillna(0.0).to_numpy(dtype=np.float32)
+
+        R1_z = np.where(act_r1, R1, 0.0).astype(np.float64)
+        M_z = act_r1.astype(np.float64)
+        c_xy = np.vstack([np.zeros((1, N)), np.cumsum(R1_z * r_bm[:, None], axis=0)])
+        c_x = np.vstack([np.zeros((1, N)), np.cumsum(R1_z, axis=0)])
+        c_m = np.vstack([np.zeros((1, N)), np.cumsum(M_z, axis=0)])
+        c_y = np.concatenate([[0.0], np.cumsum(r_bm)])
+        c_y2 = np.concatenate([[0.0], np.cumsum(r_bm * r_bm)])
+        beta_causal = np.ones((T, N), dtype=np.float32)
+        for t in range(25, T):
+            s = max(0, t - 63)
+            cnt_t = np.maximum(c_m[t] - c_m[s], 1.0)
+            mx = (c_x[t] - c_x[s]) / cnt_t
+            my = (c_y[t] - c_y[s]) / max(t - s, 1)
+            cov = ((c_xy[t] - c_xy[s]) / cnt_t) - (mx * my)
+            vary = ((c_y2[t] - c_y2[s]) / max(t - s, 1)) - (my * my)
+            if vary > 1e-8:
+                beta_causal[t] = np.clip(np.where(cnt_t >= 20, cov / vary, 1.0), -1.0, 3.0).astype(np.float32)
+
+        E1 = np.where(act_r1, R1 - beta_causal * r_bm[:, None].astype(np.float32), 0.0).astype(np.float32)
+        E3 = np.where(act & np.isfinite(R3), R3 - beta_causal * r_bm3[:, None], 0.0).astype(np.float32)
+        E1_lag = np.vstack([np.zeros((1, N), dtype=np.float32), E1[:-1]])
+
+        R1_safe = np.where(np.isfinite(R1), R1, 0.0).astype(np.float32)
+        R3_safe = np.where(np.isfinite(R3), R3, 0.0).astype(np.float32)
+        R5_safe = np.where(np.isfinite(R5), R5, 0.0).astype(np.float32)
+        R21_safe = np.where(np.isfinite(R21), R21, 0.0).astype(np.float32)
+
+        # Static graph maps for Layer A & Layer B
+        if res is not None:
+            W_text = _v3_remap_csr_matrix(res["W_text"], res["ticker_to_idx"], all_tickers)
+            W_text2 = _v3_remap_csr_matrix(res["W_text2"], res["ticker_to_idx"], all_tickers)
+            W_theme = _v3_remap_csr_matrix(res["W_theme"], res["ticker_to_idx"], all_tickers)
+        else:
+            W_text = W_text2 = W_theme = None
+
+        # Precompute Layer D domain spillovers over cal
+        adr1 = np.zeros((T, N), dtype=np.float32)
+        adr5 = np.zeros((T, N), dtype=np.float32)
+        tech5 = np.zeros((T, N), dtype=np.float32)
+        comm5 = np.zeros((T, N), dtype=np.float32)
+        rates5 = np.zeros((T, N), dtype=np.float32)
+        nsm_r5 = np.zeros(T, dtype=np.float32)
+        nsm_r21 = np.zeros(T, dtype=np.float32)
+
+        if global_series_map:
+            def _rolling_beta_vec(g_vec: np.ndarray, win: int = 63) -> np.ndarray:
+                g = g_vec.astype(np.float64)[:, None]
+                c_gxy = np.vstack([np.zeros((1, N)), np.cumsum(R1_z * g, axis=0)])
+                c_gx = np.vstack([np.zeros((1, N)), np.cumsum(R1_z, axis=0)])
+                c_gg = np.concatenate([[0.0], np.cumsum(g[:, 0])])
+                c_gg2 = np.concatenate([[0.0], np.cumsum((g * g)[:, 0])])
+                w_s = np.maximum(np.arange(T) - win, 0)
+                e_i = np.arange(T)
+                m_l = np.maximum(e_i - w_s, 1).astype(np.float64)[:, None]
+                cov_g = ((c_gxy[e_i] - c_gxy[w_s]) / m_l) - ((c_gx[e_i] - c_gx[w_s]) / m_l) * ((c_gg[e_i] - c_gg[w_s])[:, None] / m_l)
+                var_g = ((c_gg2[e_i] - c_gg2[w_s])[:, None] / m_l) - np.square((c_gg[e_i] - c_gg[w_s])[:, None] / m_l)
+                with np.errstate(divide="ignore", invalid="ignore"):
+                    return np.clip(np.where(var_g > 1e-8, cov_g / var_g, 0.0), -1.5, 1.5).astype(np.float32)
+
+            for grp_key, target_5 in [("adr_india", adr5), ("us_tech", tech5), ("comm_china", comm5), ("rates_fx", rates5)]:
+                for sym in V3_DOMAIN_GLOBAL_GROUPS[grp_key]:
+                    s_raw = global_series_map.get(sym)
+                    if s_raw is None or len(s_raw) < 30:
+                        continue
+                    sc = _normalize_dt_index(pd.Series(s_raw).dropna().astype(float))
+                    sc_lag = sc.shift(1)
+                    gr1 = sc_lag.pct_change().clip(-0.25, 0.25).reindex(cal, method="ffill").fillna(0.0).to_numpy(dtype=np.float32)
+                    gr5 = ((sc_lag / sc_lag.shift(5).replace(0.0, np.nan)) - 1.0).clip(-0.4, 0.4).reindex(cal, method="ffill").fillna(0.0).to_numpy(dtype=np.float32)
+                    b_g = _rolling_beta_vec(gr1)
+                    if grp_key == "adr_india":
+                        adr1 += b_g * gr1[:, None]
+                    target_5 += b_g * gr5[:, None]
+
+            if "^NSMIDCP" in global_series_map and global_series_map["^NSMIDCP"] is not None:
+                ns = _normalize_dt_index(pd.Series(global_series_map["^NSMIDCP"]).dropna().astype(float))
+                if len(ns) >= 25:
+                    nsm_r5 = ((ns / ns.shift(5).replace(0.0, np.nan)) - 1.0).reindex(cal, method="ffill").fillna(0.0).to_numpy(dtype=np.float32)
+                    nsm_r21 = ((ns / ns.shift(20).replace(0.0, np.nan)) - 1.0).reindex(cal, method="ffill").fillna(0.0).to_numpy(dtype=np.float32)
+
+        def _csr_day(W_mat: Any, vec_val: np.ndarray, vec_act: np.ndarray) -> np.ndarray:
+            if W_mat is None:
+                return np.zeros(N, dtype=np.float32)
+            v = np.where(vec_act, vec_val, 0.0).astype(np.float32)
+            a = vec_act.astype(np.float32)
+            num = W_mat.dot(v)
+            den = W_mat.dot(a)
+            return np.where(den > 1e-4, num / np.maximum(den, 1e-5), 0.0).astype(np.float32)
+
+        for ev_dt in eval_dates:
+            if ev_dt in d2i:
+                t_idx = d2i[ev_dt]
+            else:
+                earlier = cal[cal <= ev_dt]
+                if len(earlier) == 0:
+                    continue
+                t_idx = d2i[earlier[-1]]
+
+            # Layer A on t_idx
+            a_lag = act_r1[t_idx - 1] if t_idx > 0 else np.zeros(N, dtype=bool)
+            e_lag = E1_lag[t_idx]
+            tx1 = _csr_day(W_text, R1_safe[t_idx], act_r1[t_idx])
+            tx5 = _csr_day(W_text, R5_safe[t_idx], act_r5[t_idx])
+            tx21 = _csr_day(W_text, R21_safe[t_idx], act_r21[t_idx])
+            txlag = _csr_day(W_text, e_lag, a_lag)
+            txvol = _csr_day(W_text, VR20[t_idx], act[t_idx])
+            tx2h = _csr_day(W_text2, R5_safe[t_idx], act_r5[t_idx])
+            th5 = _csr_day(W_theme, R5_safe[t_idx], act_r5[t_idx])
+            thlag = _csr_day(W_theme, e_lag, a_lag)
+
+            # Layer C Dynamic Causal Rolling Empirical Co-Movement & Lead-Lag on [t_idx-win, t_idx)
+            ec1 = np.zeros(N, dtype=np.float32)
+            ec5 = np.zeros(N, dtype=np.float32)
+            ec21 = np.zeros(N, dtype=np.float32)
+            ecz21 = np.zeros(N, dtype=np.float32)
+            eclag = np.zeros(N, dtype=np.float32)
+            ecvol = np.zeros(N, dtype=np.float32)
+            ecneg = np.zeros(N, dtype=np.float32)
+            ecstr = np.zeros(N, dtype=np.float32)
+            ec2h = np.zeros(N, dtype=np.float32)
+            ld1 = np.zeros(N, dtype=np.float32)
+            ld3 = np.zeros(N, dtype=np.float32)
+            ld_in = np.zeros(N, dtype=np.float32)
+            ld_out = np.zeros(N, dtype=np.float32)
+
+            if t_idx >= 90 and N >= 10:
+                w0 = max(0, t_idx - 126)
+                m_w = act_r1[w0:t_idx]
+                obs_cnt = m_w.sum(axis=0)
+                min_obs = 75 if (t_idx - w0) >= 115 else max(50, int(0.60 * (t_idx - w0)))
+                bel_ref = BEL[t_idx - 1]
+                if not np.any(bel_ref):
+                    bel_ref = act[t_idx - 1]
+                send_idx = np.flatnonzero((obs_cnt >= min_obs) & bel_ref)
+                if len(send_idx) >= 10:
+                    e_w = E1[w0:t_idx].astype(np.float64)
+                    e_m = m_w.astype(np.float64)
+                    cnt_f = np.maximum(obs_cnt.astype(np.float64), 1.0)
+                    mu = (e_w * e_m).sum(axis=0) / cnt_f
+                    cent = (e_w - mu[None, :]) * e_m
+                    sd = np.sqrt(np.maximum((cent * cent).sum(axis=0) / cnt_f, 1e-8))
+                    Z = (cent / sd[None, :]).astype(np.float32)
+                    M_f = e_m.astype(np.float32)
+                    ov = np.maximum(M_f.T @ M_f[:, send_idx], 1.0)
+                    C_mat = ((Z.T @ Z[:, send_idx]) / ov) * np.clip(ov / 90.0, 0.0, 1.0)
+                    for ck, si in enumerate(send_idx):
+                        C_mat[si, ck] = 0.0
+
+                    k_pos = min(12, len(send_idx) - 1)
+                    k_neg = min(5, len(send_idx) - 1)
+                    rows_ar = np.arange(N)[:, None]
+                    W_pos = np.zeros((N, len(send_idx)), dtype=np.float32)
+                    W_neg = np.zeros((N, len(send_idx)), dtype=np.float32)
+
+                    itop = np.argpartition(C_mat, -k_pos, axis=1)[:, -k_pos:]
+                    vtop = np.maximum(C_mat[rows_ar, itop] - 0.12, 0.0)
+                    hp = vtop.sum(axis=1) > 0
+                    W_pos[rows_ar, itop] = np.where(hp[:, None], vtop / np.maximum(vtop.sum(axis=1, keepdims=True), 1e-6), 0.0)
+                    ecstr = np.where(hp, np.mean(C_mat[rows_ar, itop], axis=1), 0.0).astype(np.float32)
+
+                    ibot = np.argpartition(C_mat, k_neg, axis=1)[:, :k_neg]
+                    vbot = np.maximum(-C_mat[rows_ar, ibot] - 0.10, 0.0)
+                    W_neg[rows_ar, ibot] = np.where(
+                        vbot.sum(axis=1, keepdims=True) > 0,
+                        vbot / np.maximum(vbot.sum(axis=1, keepdims=True), 1e-6),
+                        0.0,
+                    )
+
+                    a1s = act_r1[t_idx, send_idx].astype(np.float32)
+                    a5s = act_r5[t_idx, send_idx].astype(np.float32)
+                    a21s = act_r21[t_idx, send_idx].astype(np.float32)
+
+                    def _nvec(sv: np.ndarray, av: np.ndarray, W_p: np.ndarray) -> np.ndarray:
+                        den = W_p @ av
+                        return np.where(den > 1e-4, (W_p @ (sv * av)) / np.maximum(den, 1e-5), 0.0).astype(np.float32)
+
+                    ec1 = _nvec(R1_safe[t_idx, send_idx], a1s, W_pos)
+                    ec5 = _nvec(R5_safe[t_idx, send_idx], a5s, W_pos)
+                    ec21 = _nvec(R21_safe[t_idx, send_idx], a21s, W_pos)
+                    msq = _nvec(np.square(R21_safe[t_idx, send_idx]), a21s, W_pos)
+                    sd21 = np.sqrt(np.maximum(msq - ec21 * ec21, 0.0)).clip(min=0.02)
+                    ecz21 = np.clip((R21_safe[t_idx] - ec21) / sd21, -4.0, 4.0).astype(np.float32)
+                    eclag = (W_pos @ E1_lag[t_idx, send_idx]).astype(np.float32)
+                    ecvol = (W_pos @ VR20[t_idx, send_idx]).astype(np.float32)
+                    ecneg = _nvec(R5_safe[t_idx, send_idx], a5s, W_neg)
+                    ec2h = (W_pos @ ec5[send_idx]).astype(np.float32)
+
+                    # Asymmetric Causal Granger Lead-Lag over up to 252d trailing bellwethers
+                    lw0 = max(0, t_idx - 252)
+                    lm_w = act_r1[lw0:t_idx]
+                    l_obs = lm_w.sum(axis=0)
+                    l_min_obs = 140 if (t_idx - lw0) >= 200 else max(60, int(0.55 * (t_idx - lw0)))
+                    l_bel_ref = LEAD_BEL[t_idx - 1]
+                    if not np.any(l_bel_ref):
+                        l_bel_ref = bel_ref
+                    l_send = np.flatnonzero((l_obs >= l_min_obs) & l_bel_ref)
+                    if len(l_send) < 10:
+                        l_send = send_idx
+                    if len(l_send) >= 5 and (t_idx - lw0) >= 30:
+                        le_w = E1[lw0:t_idx].astype(np.float64)
+                        le_m = lm_w.astype(np.float64)
+                        lcnt = np.maximum(l_obs.astype(np.float64), 1.0)
+                        lmu = (le_w * le_m).sum(axis=0) / lcnt
+                        lcent = (le_w - lmu[None, :]) * le_m
+                        lsd = np.sqrt(np.maximum((lcent * lcent).sum(axis=0) / lcnt, 1e-8))
+                        Zl = (lcent / lsd[None, :]).astype(np.float32)
+                        Mlf = le_m.astype(np.float32)
+                        ov1 = np.maximum(Mlf[1:].T @ Mlf[:-1, l_send], 1.0)
+                        L1 = ((Zl[1:].T @ Zl[:-1, l_send]) / ov1) * np.clip(ov1 / 160.0, 0.0, 1.0)
+
+                        e3_w = E3[lw0:t_idx].astype(np.float64)
+                        e3_mu = e3_w.mean(axis=0)
+                        e3_sd = np.sqrt(np.maximum(np.var(e3_w, axis=0), 1e-8))
+                        Z3 = ((e3_w - e3_mu[None, :]) / e3_sd[None, :]).astype(np.float32)
+                        ov3 = np.maximum(Mlf[3:].T @ Mlf[:-3, l_send], 1.0)
+                        L3 = ((Z3[3:].T @ Z3[:-3, l_send]) / ov3) * np.clip(ov3 / 150.0, 0.0, 1.0)
+
+                        for ck, si in enumerate(l_send):
+                            L1[si, ck] = 0.0
+                            L3[si, ck] = 0.0
+
+                        kl = min(10, len(l_send) - 1)
+                        al1 = np.abs(L1)
+                        il1 = np.argpartition(al1, -kl, axis=1)[:, -kl:]
+                        vl1 = L1[rows_ar, il1]
+                        vl1s = np.sign(vl1) * np.maximum(np.abs(vl1) - 0.11, 0.0)
+                        W_l1 = np.zeros((N, len(l_send)), dtype=np.float32)
+                        W_l1[rows_ar, il1] = np.where(
+                            np.abs(vl1s).sum(axis=1, keepdims=True) > 0,
+                            vl1s / np.maximum(np.abs(vl1s).sum(axis=1, keepdims=True), 1e-6),
+                            0.0,
+                        )
+
+                        al3 = np.abs(L3)
+                        il3 = np.argpartition(al3, -kl, axis=1)[:, -kl:]
+                        vl3 = L3[rows_ar, il3]
+                        vl3s = np.sign(vl3) * np.maximum(np.abs(vl3) - 0.11, 0.0)
+                        W_l3 = np.zeros((N, len(l_send)), dtype=np.float32)
+                        W_l3[rows_ar, il3] = np.where(
+                            np.abs(vl3s).sum(axis=1, keepdims=True) > 0,
+                            vl3s / np.maximum(np.abs(vl3s).sum(axis=1, keepdims=True), 1e-6),
+                            0.0,
+                        )
+                        ld1 = (W_l1 @ E1[t_idx, l_send]).astype(np.float32)
+                        ld3 = (W_l3 @ R3_safe[t_idx, l_send]).astype(np.float32)
+                        ld_in = np.mean(np.sort(al1, axis=1)[:, -kl:], axis=1).astype(np.float32)
+                        ld_out[l_send] = np.mean(np.maximum(al1 - 0.10, 0.0), axis=0).astype(np.float32)
+
+            # Write Layer A, C, D onto matching (date == ev_dt) rows
+            dmask = (pd.to_datetime(out["date"]).dt.tz_localize(None).dt.normalize() == ev_dt).to_numpy()
+            pos_out = np.flatnonzero(dmask)
+            r5_vec = out["ret_5d"].iloc[pos_out].to_numpy(dtype=np.float32)
+            r21_vec = out["ret_21d"].iloc[pos_out].to_numpy(dtype=np.float32)
+            ti_arr = np.array([t2i.get(str(tk), -1) for tk in out["ticker"].iloc[pos_out]], dtype=np.int32)
+            ok = ti_arr >= 0
+            oi = pos_out[ok]
+            mi = ti_arr[ok]
+            if len(oi) > 0:
+                r5_ok = r5_vec[ok]
+                r21_ok = r21_vec[ok]
+                r1_ok = R1_safe[t_idx, mi]
+
+                out.iloc[oi, out.columns.get_loc("text_knn_ret_1d")] = tx1[mi]
+                out.iloc[oi, out.columns.get_loc("text_knn_ret_5d")] = tx5[mi]
+                out.iloc[oi, out.columns.get_loc("text_knn_ret_21d")] = tx21[mi]
+                out.iloc[oi, out.columns.get_loc("text_knn_gap_5d")] = np.clip(tx5[mi] - r5_ok, -0.6, 0.6)
+                out.iloc[oi, out.columns.get_loc("text_knn_lag1d")] = txlag[mi]
+                out.iloc[oi, out.columns.get_loc("text_knn_vol_shock")] = txvol[mi]
+                out.iloc[oi, out.columns.get_loc("text_2hop_ret_5d")] = tx2h[mi]
+                out.iloc[oi, out.columns.get_loc("theme_knn_ret_5d")] = th5[mi]
+                out.iloc[oi, out.columns.get_loc("theme_knn_gap_5d")] = np.clip(th5[mi] - r5_ok, -0.6, 0.6)
+                out.iloc[oi, out.columns.get_loc("theme_knn_lag1d")] = thlag[mi]
+
+                out.iloc[oi, out.columns.get_loc("ecorr_pos_ret_1d")] = ec1[mi]
+                out.iloc[oi, out.columns.get_loc("ecorr_pos_ret_5d")] = ec5[mi]
+                out.iloc[oi, out.columns.get_loc("ecorr_pos_ret_21d")] = ec21[mi]
+                out.iloc[oi, out.columns.get_loc("ecorr_pos_gap_5d")] = np.clip(ec5[mi] - r5_ok, -0.6, 0.6)
+                out.iloc[oi, out.columns.get_loc("ecorr_pos_zscore_21d")] = ecz21[mi]
+                out.iloc[oi, out.columns.get_loc("ecorr_pos_lag1d")] = eclag[mi]
+                out.iloc[oi, out.columns.get_loc("ecorr_pos_volshock")] = ecvol[mi]
+                out.iloc[oi, out.columns.get_loc("ecorr_neg_ret_5d")] = ecneg[mi]
+                out.iloc[oi, out.columns.get_loc("ecorr_strength_mean")] = ecstr[mi]
+                out.iloc[oi, out.columns.get_loc("ecorr_decouple_1d")] = np.clip(r1_ok - ec1[mi], -0.3, 0.3)
+                out.iloc[oi, out.columns.get_loc("ecorr_2hop_ret_5d")] = ec2h[mi]
+
+                out.iloc[oi, out.columns.get_loc("causal_lead1d_imp")] = np.clip(ld1[mi], -0.2, 0.2)
+                out.iloc[oi, out.columns.get_loc("causal_lead3d_imp")] = np.clip(ld3[mi], -0.4, 0.4)
+                out.iloc[oi, out.columns.get_loc("causal_in_strength")] = ld_in[mi]
+                out.iloc[oi, out.columns.get_loc("causal_out_influence")] = ld_out[mi]
+                out.iloc[oi, out.columns.get_loc("causal_net_leadership")] = ld_out[mi] - ld_in[mi]
+
+                out.iloc[oi, out.columns.get_loc("adr_india_spill_1d")] = np.clip(adr1[t_idx, mi], -0.25, 0.25)
+                out.iloc[oi, out.columns.get_loc("adr_india_spill_5d")] = np.clip(adr5[t_idx, mi], -0.40, 0.40)
+                out.iloc[oi, out.columns.get_loc("us_tech_semi_spill_5d")] = np.clip(tech5[t_idx, mi], -0.40, 0.40)
+                out.iloc[oi, out.columns.get_loc("comm_china_spill_5d")] = np.clip(comm5[t_idx, mi], -0.40, 0.40)
+                out.iloc[oi, out.columns.get_loc("rates_fx_spill_5d")] = np.clip(rates5[t_idx, mi], -0.40, 0.40)
+                out.iloc[oi, out.columns.get_loc("nsmidcp_rel_5d")] = r5_ok - nsm_r5[t_idx]
+                out.iloc[oi, out.columns.get_loc("nsmidcp_rel_21d")] = r21_ok - nsm_r21[t_idx]
+
+            # Layer B over universe cross-section on ev_dt
+            if res is not None:
+                _v3_apply_layer_b_group_peers(
+                    out=out,
+                    r1_all=R1[t_idx],
+                    r5_all=R5[t_idx],
+                    r21_all=R21[t_idx],
+                    ab50_all=ab50_mat[t_idx],
+                    tlog_all=tlog_mat[t_idx],
+                    all_tickers=all_tickers,
+                    eval_date=ev_dt,
+                    lookup=res,
+                )
+
+        return _v3_zero_fill_defaults(out)
+    except Exception as e:
+        logger.debug(f"[ML Ranker] Batch V3 inter-stock computation skipped: {e}")
+        return _v3_zero_fill_defaults(out)
 
 
 def add_peer_spillover_features(feature_df: pd.DataFrame) -> pd.DataFrame:
@@ -833,6 +1490,9 @@ def load_ml_artifacts(
                         x5 = aux_experts.get("xgb_sec5")
                         if x5 is not None and hasattr(x5, "set_params"):
                             x5.set_params(device="cpu", n_jobs=1)
+                        l5 = aux_experts.get("lgb_sec5")
+                        if l5 is not None and hasattr(l5, "set_params"):
+                            l5.set_params(n_jobs=1)
                 except Exception as ae:
                     logger.debug(f"[ML Ranker] Optional auxiliary experts load skipped: {ae}")
 
@@ -877,7 +1537,7 @@ def score_candidates(
     feature_df: pd.DataFrame,
     models_dir: Optional[str] = None,
 ) -> Optional[pd.DataFrame]:
-    """Scores candidate rows using the V2 CHAMP_A Neural+GBDT ensemble (or legacy binary classifiers)."""
+    """Scores candidate rows using the V3/V2 CHAMP_A Neural+GBDT ensemble (or legacy binary classifiers)."""
     if feature_df is None or feature_df.empty:
         return None
 
@@ -893,7 +1553,8 @@ def score_candidates(
         df_scored = add_cross_sectional_ranks(feature_df, rank_quantiles=rank_quantiles)
         for col in feature_names:
             if col not in df_scored.columns:
-                df_scored[col] = np.float32(0.0)
+                default_val = 0.5 if (col.startswith("rank_") or col == "subind_breadth_sma50") else 0.0
+                df_scored[col] = np.float32(default_val)
 
         X_f32 = (
             df_scored[feature_names]
@@ -904,7 +1565,7 @@ def score_candidates(
         dates_arr = pd.to_datetime(df_scored["date"]).to_numpy()
         X_np = np.ascontiguousarray(X_f32.to_numpy(dtype=np.float32))
 
-        if manifest.get("ensemble_mode") == "champion_zstack_v2" and bundle.get("aux_experts"):
+        if manifest.get("ensemble_mode") in ("champion_zstack_v2", "champion_zstack_v3") and bundle.get("aux_experts"):
             aux = bundle["aux_experts"]
             weights = manifest.get("expert_weights", {})
             stats = manifest.get("expert_stats", {})
@@ -949,6 +1610,8 @@ def score_candidates(
                     z_mlp_parts["mlp_256_64_tanh"] = _mlp_score(aux["mlp_256_tanh"], "mlp_256_64_tanh")
                 if aux.get("mlp_128_relu") is not None:
                     z_mlp_parts["mlp_128_64_relu"] = _mlp_score(aux["mlp_128_relu"], "mlp_128_64_relu")
+                if aux.get("mlp_256_128_relu") is not None:
+                    z_mlp_parts["mlp_256_128_relu"] = _mlp_score(aux["mlp_256_128_relu"], "mlp_256_128_relu")
 
             expert_vecs = {
                 "lgb_rmse_sec10": z_lgb,
@@ -957,6 +1620,8 @@ def score_candidates(
                 "cat_rmse_sec5": z_cat,
                 **z_mlp_parts,
             }
+            if aux.get("lgb_sec5") is not None:
+                expert_vecs["lgb_rmse_sec5"] = _norm_exp("lgb_rmse_sec5", aux["lgb_sec5"].predict(X_f32))
             w_sum = sum(float(weights.get(k, 0.0)) for k in expert_vecs) or 1.0
             ensemble_z = np.zeros(len(df_scored), dtype=np.float64)
             for k, vec in expert_vecs.items():

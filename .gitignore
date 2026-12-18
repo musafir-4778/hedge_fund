@@ -50,4 +50,8 @@ strategy_plan_*.md
 # Large Local ML Training Caches (Parquet regenerated locally via train_ml_ranker.py)
 data/*.parquet
 data/_tmp_batches/
+data/financedb_*.csv
+data/nse_equity_l.csv
+data/nse_stock_metadata.csv
+data/nse_indices/
 catboost_info/

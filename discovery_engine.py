@@ -82,9 +82,11 @@ def _attach_ml_scores_and_sort(
 
     try:
         from ml_ranker import (
+            add_peer_spillover_features,
             compute_auxiliary_factor_context,
             compute_benchmark_context_series,
             compute_ticker_feature_frame,
+            compute_v3_batch_interstock_features,
             load_ml_artifacts,
             load_nse_sector_lookup,
             score_candidates,
@@ -122,6 +124,13 @@ def _attach_ml_scores_and_sort(
         # Align all feature rows to the latest common benchmark date so peer spillover & ranks compare peers
         feat_df = pd.concat(feat_rows, ignore_index=True)
         feat_df["date"] = feat_df["date"].max()
+        feat_df = add_peer_spillover_features(feat_df)
+        feat_df = compute_v3_batch_interstock_features(
+            feat_df,
+            universe_frames=universe_frames,
+            nifty_close=nifty_series,
+            global_series_map=global_series_map,
+        )
         scored_df = score_candidates(feat_df)
         if scored_df is None or scored_df.empty:
             survivors.sort(key=lambda x: x["rank_score"], reverse=True)
@@ -169,12 +178,18 @@ def run_quant_screener(
     """
     logger.info(f"Running Stage -1: Quant + ML Screener (mode={horizon_mode})...")
     universe = load_nifty500_tickers(sample_limit=universe_limit)
-    from ml_ranker import GLOBAL_FACTOR_TICKERS, NSE_SECTOR_INDEX_TICKERS, map_industry_to_sector_group
+    from ml_ranker import (
+        GLOBAL_FACTOR_TICKERS,
+        NSE_SECTOR_INDEX_TICKERS,
+        V3_GLOBAL_FACTOR_TICKERS,
+        map_industry_to_sector_group,
+    )
 
     sector_idx_syms = list(dict.fromkeys(NSE_SECTOR_INDEX_TICKERS.values()))
+    all_glob_syms = list(dict.fromkeys(GLOBAL_FACTOR_TICKERS + V3_GLOBAL_FACTOR_TICKERS))
     ticker_map = {item["ticker"]: item for item in universe}
     symbols_to_download = list(
-        dict.fromkeys(list(ticker_map.keys()) + [BENCHMARK_TICKER, VIX_TICKER] + sector_idx_syms + GLOBAL_FACTOR_TICKERS)
+        dict.fromkeys(list(ticker_map.keys()) + [BENCHMARK_TICKER, VIX_TICKER] + sector_idx_syms + all_glob_syms)
     )
 
     try:
@@ -291,7 +306,7 @@ def run_quant_screener(
         except Exception:
             pass
     glob_series_map: Dict[str, pd.Series] = {}
-    for g_sym in GLOBAL_FACTOR_TICKERS:
+    for g_sym in all_glob_syms:
         try:
             if g_sym in data:
                 glob_series_map[g_sym] = data[g_sym]["Close"].dropna()
