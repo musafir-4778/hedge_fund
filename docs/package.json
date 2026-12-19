@@ -1,0 +1,11 @@
+{
+  "name": "wealth-agent-monitor",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@vercel/schedules": "^0.1.0"
+  }
+}

@@ -201,6 +201,14 @@ def init_db():
         );
         """)
 
+        # 11. Scheduler Idempotency / Metadata Key-Value Store
+        cursor.execute("""
+        CREATE TABLE IF NOT EXISTS scheduler_meta (
+            key TEXT PRIMARY KEY,
+            value TEXT NOT NULL
+        );
+        """)
+
         # Auto-migration of portfolio_account for liquid fund & tax tracking
         cursor.execute("PRAGMA table_info(portfolio_account);")
         columns = [c[1] for c in cursor.fetchall()]
@@ -1318,4 +1326,21 @@ def format_agent_scorecard_str() -> str:
     for agent, d in scorecard.items():
         lines.append(f"{agent}: {d['accuracy_pct']}% accuracy ({d['accurate']}W / {d['failed']}L)")
     return "; ".join(lines)
+
+
+def get_scheduler_meta(key: str) -> Optional[str]:
+    """Reads a scheduler state value by key safely."""
+    with get_db_connection() as conn:
+        row = conn.execute("SELECT value FROM scheduler_meta WHERE key = ?;", (key,)).fetchone()
+        return str(row["value"]) if row else None
+
+
+def set_scheduler_meta(key: str, value: str) -> None:
+    """Upserts a scheduler state key-value pair safely."""
+    with get_db_connection() as conn:
+        conn.execute(
+            "INSERT OR REPLACE INTO scheduler_meta (key, value) VALUES (?, ?);",
+            (key, str(value)),
+        )
+        conn.commit()
 

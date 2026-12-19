@@ -2,8 +2,8 @@ name: Autonomous Indian Wealth Management Runner
 
 on:
   schedule:
-    # Every hour from 09:00 AM IST (03:30 UTC) to 03:00 PM IST (09:30 UTC), Monday to Friday
-    - cron: '30 3-9 * * 1-5'
+    # Off-peak :47 UTC avoids GitHub :00/:30 global stampede -> 09:17..15:17 IST Mon-Fri
+    - cron: '47 3-9 * * 1-5'
   workflow_dispatch:
     inputs:
       job_type:
@@ -20,6 +20,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: wealth-agent-market-cycle
+  cancel-in-progress: false
 
 jobs:
   run-market-cycle:
@@ -62,8 +66,8 @@ jobs:
               python daemon.py --check-stops
             fi
           else
-            echo "=== Executing Hourly Autonomous Decision Cycle (IST) ==="
-            python daemon.py --hourly-run
+            echo "=== Executing Hourly Autonomous Decision Cycle (IST Fallback :47) ==="
+            python daemon.py --hourly-run --skip-if-ran-this-hour
           fi
 
       - name: Commit & Push Updated SQLite Database & Logs

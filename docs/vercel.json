@@ -1,3 +1,16 @@
 {
-  "cleanUrls": true
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "functions": {
+    "api/dispatch-hourly.mjs": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    }
+  },
+  "schedules": {
+    "nse-hourly-dispatch": {
+      "schedule": "0 9-15 * * 1-5",
+      "timezone": "Asia/Kolkata",
+      "function": "api/dispatch-hourly"
+    }
+  }
 }

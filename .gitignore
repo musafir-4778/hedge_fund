@@ -55,3 +55,7 @@ data/nse_equity_l.csv
 data/nse_stock_metadata.csv
 data/nse_indices/
 catboost_info/
+
+# Frontend / Vercel Node Modules
+node_modules/
+.vercel/

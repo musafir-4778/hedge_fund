@@ -32,6 +32,8 @@ from database import (
     get_all_post_mortems,
     reset_portfolio_account,
     log_vetoed_candidate,
+    get_scheduler_meta,
+    set_scheduler_meta,
 )
 from data_tools import (
     normalize_ticker,
@@ -236,7 +238,7 @@ def handle_close_run():
     job_daily_close()
 
 
-def handle_hourly_run(force: bool = False, horizon_mode: str = "SWING_5D"):
+def handle_hourly_run(force: bool = False, horizon_mode: str = "SWING_5D", skip_if_ran_this_hour: bool = False):
     """Runs an hourly autonomous market surveillance and decision cycle during IST session.
 
     1. Pure-Python stop/target exits + trailing-stop elevation every hour (0 tokens).
@@ -250,11 +252,17 @@ def handle_hourly_run(force: bool = False, horizon_mode: str = "SWING_5D"):
     ist = pytz.timezone(TIMEZONE)
     now_ist = datetime.now(ist)
     hour_ist = now_ist.hour
+    slot_key = now_ist.strftime("%Y-%m-%d-%H")
     logger.info(f"=== [HOURLY DECISION CYCLE] {now_ist.strftime('%Y-%m-%d %H:%M IST')} (mode={horizon_mode}) ===")
 
     if not force and (now_ist.weekday() >= 5 or hour_ist < 8 or hour_ist > 20):
         logger.info("Outside active NSE decision window. Skipping LLM committee calls.")
         return
+
+    if skip_if_ran_this_hour and not force:
+        if get_scheduler_meta("last_hourly_slot") == slot_key:
+            logger.info(f"[Hourly Cycle] Slot {slot_key} already completed by earlier trigger. Skipping duplicate.")
+            return
 
     # 1. Deterministic Intraday Stops/Targets & Trailing Stop Ratchet (0 LLM calls)
     job_intraday_guard()
@@ -361,6 +369,9 @@ def handle_hourly_run(force: bool = False, horizon_mode: str = "SWING_5D"):
     # 4. EOD Settlement & Robust Daily Post-Mortem Learning (3:00 PM+ IST)
     if hour_ist >= 15 or force:
         job_daily_close()
+
+    set_scheduler_meta("last_hourly_slot", slot_key)
+    set_scheduler_meta("last_hourly_completed_at_ist", datetime.now(ist).isoformat())
 
 
 def run_daemon():
@@ -934,6 +945,7 @@ def main():
     parser.add_argument("--morning-run", action="store_true", help="Run 08:30 discovery + 09:30 committee review in sequence")
     parser.add_argument("--close-run", action="store_true", help="Run 03:15 trailing stop audit + 03:45 close settlement in sequence")
     parser.add_argument("--hourly-run", action="store_true", help="Run hourly market surveillance, committee review, and EOD close")
+    parser.add_argument("--skip-if-ran-this-hour", action="store_true", help="Skip hourly cycle if this IST hour already completed")
     parser.add_argument("--view-debate", type=str, nargs="?", const="ALL", help="Inspect verbatim investment committee debate transcripts from database (e.g. ADANIPORTS.NS)")
     parser.add_argument("--daemon", action="store_true", help="Start unattended IST market hours daemon")
 
@@ -1019,7 +1031,7 @@ def main():
     elif args.close_run:
         handle_close_run()
     elif args.hourly_run:
-        handle_hourly_run()
+        handle_hourly_run(skip_if_ran_this_hour=args.skip_if_ran_this_hour)
     elif args.audit_inaction:
         from reflection_engine import audit_vetoed_opportunities
         init_db()

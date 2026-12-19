@@ -1035,6 +1035,31 @@ class TestWealthAgentOffice(unittest.TestCase):
             srv.shutdown()
             srv.server_close()
 
+    def test_26_hourly_scheduler_dedup(self):
+        """Validates scheduler_meta persistence and hourly slot dedup skipping duplicate fallback runs."""
+        from datetime import datetime
+        from unittest.mock import patch
+        import pytz
+        import daemon
+        from database import get_scheduler_meta, set_scheduler_meta
+
+        init_db()
+        set_scheduler_meta("last_hourly_slot", "2026-12-21-10")
+        self.assertEqual(get_scheduler_meta("last_hourly_slot"), "2026-12-21-10")
+
+        ist = pytz.timezone("Asia/Kolkata")
+        fake_now = ist.localize(datetime(2026, 12, 21, 10, 17, 0))
+
+        class _FakeDatetime:
+            @classmethod
+            def now(cls, tz=None):
+                return fake_now
+
+        with patch.object(daemon, "datetime", _FakeDatetime), \
+             patch.object(daemon, "job_intraday_guard") as guard_mock:
+            daemon.handle_hourly_run(force=False, skip_if_ran_this_hour=True)
+            guard_mock.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
