@@ -57,6 +57,93 @@ function normalizeTicker(tk) {
   return up.endsWith(".NS") || up.endsWith(".BO") ? up : up + ".NS";
 }
 
+function applyLiveQuotesToStatic(data, quotePayload) {
+  const quotes = quotePayload?.quotes || {};
+  if (!Object.keys(quotes).length) return false;
+
+  const positions = data.positions || [];
+  let liveHoldings = 0;
+  let prevHoldings = 0;
+  let costHoldings = 0;
+  const secTotals = {};
+
+  positions.forEach((p) => {
+    const q = quotes[p.ticker];
+    const qty = Number(p.qty || 0);
+    const avg = Number(p.avg_price || 0);
+    const sl = Number(p.stop_loss || 0);
+    const tp = Number(p.target_price || 0);
+    const lastP = Number(q?.price || p.last_price || avg);
+    const prevP = Number(q?.prev_close || p.prev_close || avg);
+    const openedStr = String(p.opened_at || "").slice(0, 10);
+    const lastDt = q?.last_date || p.last_quote_date || "";
+    const dayBase = (lastDt && openedStr === lastDt) ? avg : prevP;
+
+    const mktVal = lastP * qty;
+    const costVal = avg * qty;
+    const dayPnl = (lastP - dayBase) * qty;
+    const dayPct = dayBase > 0 ? ((lastP / dayBase) - 1.0) * 100.0 : 0.0;
+    const totPnl = (lastP - avg) * qty;
+    const totPct = avg > 0 ? ((lastP / avg) - 1.0) * 100.0 : 0.0;
+    const span = tp - sl;
+    const prog = span > 0 ? Math.min(100, Math.max(0, ((lastP - sl) / span) * 100.0)) : 50.0;
+
+    p.last_price = Number(lastP.toFixed(2));
+    p.prev_close = Number(dayBase.toFixed(2));
+    if (lastDt) p.last_quote_date = lastDt;
+    p.market_value = Number(mktVal.toFixed(2));
+    p.day_pnl = Number(dayPnl.toFixed(2));
+    p.day_pct = Number(dayPct.toFixed(2));
+    p.total_pnl = Number(totPnl.toFixed(2));
+    p.total_pct = Number(totPct.toFixed(2));
+    p.dist_to_stop_pct = lastP > 0 ? Number((((lastP - sl) / lastP) * 100.0).toFixed(2)) : 0;
+    p.dist_to_target_pct = lastP > 0 ? Number((((tp - lastP) / lastP) * 100.0).toFixed(2)) : 0;
+    p.range_progress_pct = Number(prog.toFixed(1));
+
+    liveHoldings += mktVal;
+    prevHoldings += dayBase * qty;
+    costHoldings += costVal;
+    const sec = p.sector || "Other";
+    secTotals[sec] = (secTotals[sec] || 0) + mktVal;
+  });
+
+  const s = data.summary || {};
+  const cash = Number(s.cash || 0) + Number(s.liquid_fund_balance || 0);
+  const initCap = Number(s.initial_capital || 10000);
+  const liveNav = cash + liveHoldings;
+  const prevNav = cash + prevHoldings;
+  s.invested_value = Number(liveHoldings.toFixed(2));
+  s.live_nav = Number(liveNav.toFixed(2));
+  s.day_pnl = Number((liveNav - prevNav).toFixed(2));
+  s.day_return_pct = prevNav > 0 ? Number((((liveNav / prevNav) - 1.0) * 100.0).toFixed(2)) : 0;
+  s.unrealized_pnl = Number((liveHoldings - costHoldings).toFixed(2));
+  s.total_return_inr = Number((liveNav - initCap).toFixed(2));
+  s.total_return_pct = initCap > 0 ? Number((((liveNav / initCap) - 1.0) * 100.0).toFixed(2)) : 0;
+  if (quotePayload.fetched_at_utc) s.quotes_fetched_at = quotePayload.fetched_at_utc;
+
+  const allocs = Object.entries(secTotals)
+    .sort((a, b) => b[1] - a[1])
+    .map(([label, value]) => ({
+      label,
+      value: Number(value.toFixed(2)),
+      pct: liveNav > 0 ? Number(((value / liveNav) * 100.0).toFixed(1)) : 0,
+    }));
+  if (cash > 0) {
+    allocs.push({
+      label: "Cash & Liquid Fund",
+      value: Number(cash.toFixed(2)),
+      pct: liveNav > 0 ? Number(((cash / liveNav) * 100.0).toFixed(1)) : 0,
+    });
+  }
+  data.allocations = allocs;
+
+  const bm = data.benchmarks || {};
+  if (quotes["^NSEI"] && bm.nifty50) Object.assign(bm.nifty50, quotes["^NSEI"]);
+  if (quotes["^CRSLDX"] && bm.nifty500) Object.assign(bm.nifty500, quotes["^CRSLDX"]);
+  if (quotes["^INDIAVIX"] && bm.india_vix) Object.assign(bm.india_vix, quotes["^INDIAVIX"]);
+  return true;
+}
+
 async function fetchDashboard(refreshQuotes = false) {
   const btn = $("btn-refresh");
   btn.disabled = true;
@@ -76,7 +163,7 @@ async function fetchDashboard(refreshQuotes = false) {
 
   if (!data) {
     try {
-      const statRes = await fetch("./data.json");
+      const statRes = await fetch(`./data.json?t=${Date.now()}`);
       if (statRes.ok) {
         data = await statRes.json();
         isStatic = true;
@@ -89,10 +176,25 @@ async function fetchDashboard(refreshQuotes = false) {
   btn.disabled = false;
   btn.textContent = "Refresh Live Prices";
 
-  if (isStatic) {
+  if (isStatic && data) {
     $("source-select").classList.add("hidden");
     $("btn-sync-cloud").classList.add("hidden");
-    btn.textContent = "Reload Snapshot";
+    if (data.source_meta) {
+      data.source_meta.cloud_ahead = false;
+      data.source_meta.hosted_static = true;
+    }
+    const syms = (data.positions || []).map((p) => p.ticker).join(",");
+    try {
+      const qRes = await fetch(`/api/quotes?tickers=${encodeURIComponent(syms)}&t=${Date.now()}`);
+      if (qRes.ok) {
+        const qJson = await qRes.json();
+        if (applyLiveQuotesToStatic(data, qJson)) {
+          data.source_meta.vercel_live = true;
+        }
+      }
+    } catch {
+      // Pure static host fallback
+    }
     try {
       const ghRes = await fetch("https://api.github.com/repos/musafir-4778/hedge_fund/actions/runs?per_page=8");
       if (ghRes.ok) {
@@ -128,7 +230,9 @@ function renderTopbar() {
   const b = STATE.benchmarks || {};
   const meta = STATE.source_meta || {};
 
-  const srcBadge = meta.active_source === "cloud" ? `CLOUD (${meta.origin_commit || "origin/main"})` : "LOCAL DB";
+  const srcBadge = meta.vercel_live
+    ? `VERCEL LIVE (${meta.origin_commit || "main"})`
+    : (meta.hosted_static ? "CLOUD SNAPSHOT" : (meta.active_source === "cloud" ? `CLOUD (${meta.origin_commit || "origin/main"})` : "LOCAL DB"));
   $("status-subtitle").textContent =
     `Source: ${srcBadge} | Quotes fetched: ${fmtIst(s.quotes_fetched_at)} IST`;
 
