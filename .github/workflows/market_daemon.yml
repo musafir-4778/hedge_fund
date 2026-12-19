@@ -71,7 +71,9 @@ jobs:
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action [Wealth Agent]"
           python -c "import sqlite3; c=sqlite3.connect('paper_portfolio_india.db'); c.execute('PRAGMA wal_checkpoint(TRUNCATE);'); c.close()" || true
+          python dashboard.py --export-static --source local || true
           git add -f paper_portfolio_india.db || true
+          git add docs/ || true
           if git diff --staged --quiet; then
             echo "No database changes to commit."
           else

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wealth Agent Office — Live Portfolio &amp; Trade Monitor</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-mark">WA</div>
+      <div>
+        <div class="brand-title">WEALTH AGENT OFFICE <span class="badge badge-cyan">NSE / BSE</span></div>
+        <div class="brand-sub" id="status-subtitle">Initializing telemetry...</div>
+      </div>
+    </div>
+
+    <div class="topbar-tickers">
+      <div class="ticker-chip">
+        <span class="chip-label">NIFTY 50</span>
+        <span class="chip-val" id="hdr-n50">--</span>
+        <span class="chip-chg" id="hdr-n50-chg">--</span>
+      </div>
+      <div class="ticker-chip">
+        <span class="chip-label">NIFTY 500</span>
+        <span class="chip-val" id="hdr-n500">--</span>
+        <span class="chip-chg" id="hdr-n500-chg">--</span>
+      </div>
+      <div class="ticker-chip">
+        <span class="chip-label">INDIA VIX</span>
+        <span class="chip-val" id="hdr-vix">--</span>
+        <span class="chip-chg" id="hdr-vix-chg">--</span>
+      </div>
+      <div class="regime-pill" id="hdr-regime">REGIME: --</div>
+    </div>
+
+    <div class="topbar-actions">
+      <select id="source-select" class="ctrl-select" title="Database Source">
+        <option value="auto">Auto (Freshest)</option>
+        <option value="cloud">Cloud (origin/main)</option>
+        <option value="local">Local DB</option>
+      </select>
+      <button id="btn-sync-cloud" class="btn btn-amber hidden" title="Copy latest origin/main portfolio DB into local workspace">
+        Sync Cloud &rarr; Local
+      </button>
+      <button id="btn-refresh" class="btn btn-primary">Refresh Live Prices</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="banner-alert" class="alert-banner hidden"></div>
+
+    <!-- 6-Card Executive KPI Strip -->
+    <section class="kpi-grid">
+      <article class="kpi-card">
+        <div class="kpi-label">LIVE TOTAL NAV</div>
+        <div class="kpi-value" id="kpi-nav">--</div>
+        <div class="kpi-sub" id="kpi-nav-sub">Cash -- | Invested --</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">TODAY MTM P&amp;L</div>
+        <div class="kpi-value" id="kpi-day-pnl">--</div>
+        <div class="kpi-sub" id="kpi-day-sub">Latest Quote: --</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">NET RETURN vs CAPITAL</div>
+        <div class="kpi-value" id="kpi-tot-ret">--</div>
+        <div class="kpi-sub" id="kpi-unrealized">Unrealized: --</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">ALPHA / SHARPE / MAX DD</div>
+        <div class="kpi-value" id="kpi-alpha">--</div>
+        <div class="kpi-sub" id="kpi-risk-sub">Beta -- | Sharpe -- | DD --</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">PORTFOLIO &amp; TAX LEDGER</div>
+        <div class="kpi-value" id="kpi-positions">--</div>
+        <div class="kpi-sub" id="kpi-tax-sub">Tax Paid -- | STCL Carry --</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">V3 GRAPH ML RANKER</div>
+        <div class="kpi-value" id="kpi-ml-ic">--</div>
+        <div class="kpi-sub" id="kpi-ml-sub">133f Stack | Memory Rules --</div>
+      </article>
+    </section>
+
+    <!-- Primary Tabs -->
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="overview">Positions &amp; Equity Curve</button>
+      <button class="tab-btn" data-tab="trades">Trades, Tax &amp; Theses</button>
+      <button class="tab-btn" data-tab="committee">Committee, Vetoes &amp; Rules</button>
+      <button class="tab-btn" data-tab="ml">V3 Inter-Stock Graph &amp; Cloud</button>
+    </nav>
+
+    <!-- TAB 1: Overview & Open Positions -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="split-2-1">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Normalized Performance (Base = 100)</h2>
+              <p class="panel-note">Daily logged NAV vs Nifty 50 &amp; Nifty 500 trajectory</p>
+            </div>
+            <div class="legend-row">
+              <span class="leg"><i class="dot dot-emerald"></i>Portfolio</span>
+              <span class="leg"><i class="dot dot-cyan"></i>Nifty 50</span>
+              <span class="leg"><i class="dot dot-amber"></i>Nifty 500</span>
+            </div>
+          </div>
+          <div class="chart-wrap" id="equity-chart-wrap">
+            <svg id="equity-chart" viewBox="0 0 760 240" preserveAspectRatio="none"></svg>
+            <div id="chart-tooltip" class="chart-tooltip hidden"></div>
+          </div>
+          <div class="nav-strip" id="nav-history-strip"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Exposure Allocation</h2>
+              <p class="panel-note">Live market weight by sector &amp; cash buffer</p>
+            </div>
+          </div>
+          <div id="allocation-bars" class="alloc-list"></div>
+        </div>
+      </div>
+
+      <div class="panel mt-16">
+        <div class="panel-head">
+          <div>
+            <h2>Active Open Positions (<span id="pos-count-hdr">0</span>)</h2>
+            <p class="panel-note">Click any holding to inspect Entry Thesis, Committee Debate &amp; V3 Inter-Stock Peers</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Ticker</th>
+                <th>Sector / Group</th>
+                <th class="num">Qty</th>
+                <th class="num">Avg Cost</th>
+                <th class="num">Live Price</th>
+                <th class="num">Day P&amp;L</th>
+                <th class="num">Total P&amp;L</th>
+                <th>Stop-Loss &harr; Target Range</th>
+                <th class="num">Held</th>
+                <th>Audit</th>
+              </tr>
+            </thead>
+            <tbody id="positions-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Trades, Tax & Thesis Snapshots -->
+    <section id="tab-trades" class="tab-panel">
+      <div class="panel">
+        <div class="panel-head wrap-head">
+          <div>
+            <h2>Executed Trade Ledger</h2>
+            <p class="panel-note">Complete paper broker fills with Indian STT/brokerage &amp; realized P&amp;L</p>
+          </div>
+          <div class="filter-bar">
+            <input type="text" id="trade-search" class="ctrl-input" placeholder="Search ticker..." />
+            <button class="pill-filter active" data-action-filter="ALL">All</button>
+            <button class="pill-filter" data-action-filter="BUY">BUY</button>
+            <button class="pill-filter" data-action-filter="SELL">SELL</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Timestamp (IST)</th>
+                <th>Ticker</th>
+                <th>Action</th>
+                <th class="num">Qty</th>
+                <th class="num">Fill Price</th>
+                <th class="num">Fees / STT</th>
+                <th class="num">Realized P&amp;L</th>
+                <th>Exit Reason</th>
+                <th>Rationale</th>
+              </tr>
+            </thead>
+            <tbody id="trades-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="split-1-1 mt-16">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Indian Tax Ledger (STCG / LTCG)</h2>
+              <p class="panel-note" id="tax-summary-note">FY Summary</p>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Ticker</th>
+                  <th>Term</th>
+                  <th class="num">Days</th>
+                  <th class="num">Gross P&amp;L</th>
+                  <th class="num">Tax</th>
+                  <th class="num">Net P&amp;L</th>
+                </tr>
+              </thead>
+              <tbody id="tax-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Recent AI Thesis Snapshots</h2>
+              <p class="panel-note">Immutable committee reasoning recorded at entry — click to read full debate</p>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Ticker</th>
+                  <th>Status</th>
+                  <th class="num">Entry</th>
+                  <th class="num">SL / Target</th>
+                  <th>Opened</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="snapshots-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AI Committee, Vetoes & Memory -->
+    <section id="tab-committee" class="tab-panel">
+      <div class="split-1-1">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Agent Accuracy Scorecard (Rolling 30 Audits)</h2>
+              <p class="panel-note">Attribution from closed-trade and daily post-mortems</p>
+            </div>
+          </div>
+          <div id="agent-scorecard-list" class="scorecard-list"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Counterfactual Veto Log</h2>
+              <p class="panel-note">Candidates rejected by Committee/Risk gates &amp; tracked for missed breakouts</p>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Ticker</th>
+                  <th>Stage</th>
+                  <th class="num">Price</th>
+                  <th class="num">63d RS</th>
+                  <th>Audited</th>
+                  <th>Rationale</th>
+                </tr>
+              </thead>
+              <tbody id="vetoes-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel mt-16">
+        <div class="panel-head wrap-head">
+          <div>
+            <h2>Episodic Post-Mortem Memory &amp; Learned Rules</h2>
+            <p class="panel-note">Self-improving guardrails and opportunity leeway rules injected into live committee prompts</p>
+          </div>
+          <div class="filter-bar">
+            <button class="pill-filter active" data-rule-filter="ALL">All Rules</button>
+            <button class="pill-filter" data-rule-filter="OPPORTUNITY_LEEWAY">Opportunity Leeway</button>
+            <button class="pill-filter" data-rule-filter="DEFENSIVE_GUARDRAIL">Defensive Guardrail</button>
+            <button class="pill-filter" data-rule-filter="LESSON_AUDIT">Daily Audits</button>
+          </div>
+        </div>
+        <div id="rules-list" class="rules-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: V3 Inter-Stock Graph, ML Health & Cloud Runs -->
+    <section id="tab-ml" class="tab-panel">
+      <div class="split-1-1">
+        <div class="panel">
+          <div class="panel-head wrap-head">
+            <div>
+              <h2>V3 Inter-Stock Causal Peer Graph Explorer</h2>
+              <p class="panel-note">Inspect TF-IDF Supply-Chain (`W_text`), Thematic NSE Index (`W_theme`) &amp; House Peers</p>
+            </div>
+            <div class="filter-bar">
+              <input type="text" id="peer-ticker-input" class="ctrl-input" value="TECHM.NS" placeholder="e.g. HAL.NS" />
+              <button id="btn-lookup-peers" class="btn btn-primary">Inspect Graph</button>
+            </div>
+          </div>
+          <div id="peer-quick-chips" class="quick-chips"></div>
+          <div id="peer-explorer-body" class="peer-explorer-body"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Stage -1 ML Ranker Health &amp; Experts</h2>
+              <p class="panel-note" id="ml-dataset-note">Loading manifest...</p>
+            </div>
+          </div>
+          <div id="ml-metrics-grid" class="ml-metrics-grid"></div>
+          <h3 class="sub-h3">Normalized Expert Weights</h3>
+          <div id="ml-weights-list" class="alloc-list"></div>
+        </div>
+      </div>
+
+      <div class="split-1-1 mt-16">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Top V3 Ensemble Feature Drivers</h2>
+              <p class="panel-note">Normalized GBDT gain share across 133 stock &amp; inter-stock graph features</p>
+            </div>
+          </div>
+          <div id="ml-features-list" class="alloc-list"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>GitHub Actions Cloud Runner History</h2>
+              <p class="panel-note">Latest scheduled and manual workflow executions (`musafir-4778/hedge_fund`)</p>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Run ID</th>
+                  <th>Triggered (IST)</th>
+                  <th>Event</th>
+                  <th>Commit</th>
+                  <th>Result</th>
+                </tr>
+              </thead>
+              <tbody id="cloud-runs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Thesis / Position Detail Drawer Modal -->
+  <div id="detail-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="modal-close-bg"></div>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="modal-title">Ticker Audit</h2>
+          <p class="panel-note" id="modal-subtitle"></p>
+        </div>
+        <button class="btn" id="modal-close-btn">Close</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

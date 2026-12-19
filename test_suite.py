@@ -975,6 +975,66 @@ class TestWealthAgentOffice(unittest.TestCase):
             conn.execute("DELETE FROM trade_post_mortems WHERE id = ?;", (unlock_id,))
             conn.commit()
 
+    def test_25_dashboard_snapshot_and_server(self):
+        """Validates dashboard payload generation, V3 peer graph lookup, static export & HTTP endpoints."""
+        import json
+        import threading
+        import urllib.request
+        from dashboard import build_dashboard_payload, create_server, export_static_site, get_interstock_peers
+
+        # 1. Offline payload assembly against test DB
+        payload = build_dashboard_payload(
+            db_path=_cfg.DB_PATH,
+            include_live_quotes=False,
+            include_cloud_runs=False,
+        )
+        self.assertIn("summary", payload)
+        self.assertIn("positions", payload)
+        self.assertIn("trades", payload)
+        self.assertIn("agent_scorecard", payload)
+        self.assertEqual(payload["source_label"], "custom")
+        self.assertGreaterEqual(payload["summary"]["live_nav"], 0.0)
+
+        # 2. V3 inter-stock peer lookup
+        peers = get_interstock_peers("HAL.NS")
+        self.assertEqual(peers["ticker"], "HAL.NS")
+        self.assertTrue(peers["available"])
+        self.assertGreater(len(peers["supply_chain_peers"]), 0)
+
+        # 3. Static export into temporary directory
+        with tempfile.TemporaryDirectory() as tmp_out:
+            json_path = export_static_site(
+                output_dir=tmp_out,
+                source="local",
+                include_live_quotes=False,
+                include_cloud_runs=False,
+            )
+            self.assertTrue(os.path.exists(json_path))
+            self.assertTrue(os.path.exists(os.path.join(tmp_out, "index.html")))
+            self.assertTrue(os.path.exists(os.path.join(tmp_out, "app.js")))
+
+        # 4. Ephemeral HTTP server GET routes
+        srv = create_server(host="127.0.0.1", port=0)
+        port = srv.server_address[1]
+        th = threading.Thread(target=srv.serve_forever, daemon=True)
+        th.start()
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=5) as resp:
+                self.assertEqual(resp.status, 200)
+                html = resp.read().decode("utf-8")
+                self.assertIn("WEALTH AGENT OFFICE", html)
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=5) as resp:
+                self.assertEqual(resp.status, 200)
+                health = json.loads(resp.read().decode("utf-8"))
+                self.assertEqual(health["status"], "ok")
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/peers?ticker=BEL", timeout=5) as resp:
+                self.assertEqual(resp.status, 200)
+                peer_json = json.loads(resp.read().decode("utf-8"))
+                self.assertEqual(peer_json["ticker"], "BEL.NS")
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
 
 if __name__ == "__main__":
     unittest.main()
