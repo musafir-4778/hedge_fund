@@ -92,7 +92,25 @@ async function fetchDashboard(refreshQuotes = false) {
   if (isStatic) {
     $("source-select").classList.add("hidden");
     $("btn-sync-cloud").classList.add("hidden");
-    btn.classList.add("hidden");
+    btn.textContent = "Reload Snapshot";
+    try {
+      const ghRes = await fetch("https://api.github.com/repos/musafir-4778/hedge_fund/actions/runs?per_page=8");
+      if (ghRes.ok) {
+        const ghJson = await ghRes.json();
+        data.cloud_runs = (ghJson.workflow_runs || []).map((item) => ({
+          id: item.id,
+          event: item.event,
+          status: item.status,
+          conclusion: item.conclusion,
+          created_at: item.created_at,
+          updated_at: item.updated_at,
+          head_sha: (item.head_sha || "").slice(0, 7),
+          html_url: item.html_url,
+        }));
+      }
+    } catch {
+      // Keep pre-exported cloud_runs
+    }
   }
 
   if (data && !data.error) {
