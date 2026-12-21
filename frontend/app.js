@@ -144,6 +144,16 @@ function applyLiveQuotesToStatic(data, quotePayload) {
   return true;
 }
 
+async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: ctrl.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function fetchDashboard(refreshQuotes = false) {
   const btn = $("btn-refresh");
   btn.disabled = true;
@@ -151,19 +161,23 @@ async function fetchDashboard(refreshQuotes = false) {
 
   let data = null;
   let isStatic = false;
-  try {
-    const url = `/api/dashboard?source=${encodeURIComponent(ACTIVE_SOURCE)}&refresh=${refreshQuotes ? 1 : 0}`;
-    const res = await fetch(url);
-    if (res.ok) {
-      data = await res.json();
+  const isVercelHost = window.location.hostname.endsWith(".vercel.app");
+
+  if (!isVercelHost) {
+    try {
+      const url = `/api/dashboard?source=${encodeURIComponent(ACTIVE_SOURCE)}&refresh=${refreshQuotes ? 1 : 0}`;
+      const res = await fetchWithTimeout(url, {}, 12000);
+      if (res.ok) {
+        data = await res.json();
+      }
+    } catch {
+      // Fallback below if running from static docs/ snapshot
     }
-  } catch {
-    // Fallback below if running from static docs/ snapshot
   }
 
   if (!data) {
     try {
-      const statRes = await fetch(`./data.json?t=${Date.now()}`);
+      const statRes = await fetchWithTimeout(`./data.json?t=${Date.now()}`, {}, 8000);
       if (statRes.ok) {
         data = await statRes.json();
         isStatic = true;
@@ -173,9 +187,6 @@ async function fetchDashboard(refreshQuotes = false) {
     }
   }
 
-  btn.disabled = false;
-  btn.textContent = "Refresh Live Prices";
-
   if (isStatic && data) {
     $("source-select").classList.add("hidden");
     $("btn-sync-cloud").classList.add("hidden");
@@ -183,22 +194,29 @@ async function fetchDashboard(refreshQuotes = false) {
       data.source_meta.cloud_ahead = false;
       data.source_meta.hosted_static = true;
     }
+    // Paint static snapshot immediately, then enrich with live NSE quotes & workflow runs
+    STATE = data;
+    renderAll();
+
     const syms = (data.positions || []).map((p) => p.ticker).join(",");
-    try {
-      const qRes = await fetch(`/api/quotes?tickers=${encodeURIComponent(syms)}&t=${Date.now()}`);
-      if (qRes.ok) {
-        const qJson = await qRes.json();
+    const [qResSettled, ghResSettled] = await Promise.allSettled([
+      fetchWithTimeout(`/api/quotes?tickers=${encodeURIComponent(syms)}&t=${Date.now()}`, {}, 8000),
+      fetchWithTimeout("https://api.github.com/repos/musafir-4778/hedge_fund/actions/runs?per_page=8", {}, 5000),
+    ]);
+
+    if (qResSettled.status === "fulfilled" && qResSettled.value.ok) {
+      try {
+        const qJson = await qResSettled.value.json();
         if (applyLiveQuotesToStatic(data, qJson)) {
           data.source_meta.vercel_live = true;
         }
+      } catch {
+        // Ignore malformed quote JSON
       }
-    } catch {
-      // Pure static host fallback
     }
-    try {
-      const ghRes = await fetch("https://api.github.com/repos/musafir-4778/hedge_fund/actions/runs?per_page=8");
-      if (ghRes.ok) {
-        const ghJson = await ghRes.json();
+    if (ghResSettled.status === "fulfilled" && ghResSettled.value.ok) {
+      try {
+        const ghJson = await ghResSettled.value.json();
         data.cloud_runs = (ghJson.workflow_runs || []).map((item) => ({
           id: item.id,
           event: item.event,
@@ -209,11 +227,14 @@ async function fetchDashboard(refreshQuotes = false) {
           head_sha: (item.head_sha || "").slice(0, 7),
           html_url: item.html_url,
         }));
+      } catch {
+        // Keep pre-exported cloud_runs
       }
-    } catch {
-      // Keep pre-exported cloud_runs
     }
   }
+
+  btn.disabled = false;
+  btn.textContent = "Refresh Live Prices";
 
   if (data && !data.error) {
     STATE = data;
@@ -657,7 +678,7 @@ async function loadPeers(ticker) {
       </div>
     `;
   } catch {
-    target.innerHTML = `<p class="muted">Peer graph lookup requires live server (`python dashboard.py`).</p>`;
+    target.innerHTML = `<p class="muted">Peer graph lookup requires live server (<code>python dashboard.py</code>).</p>`;
   }
 }
 
@@ -725,14 +746,23 @@ async function showThesisModal(ticker, snap, pos) {
 }
 
 function renderAll() {
-  renderTopbar();
-  renderKpis();
-  renderEquityChart();
-  renderAllocations();
-  renderPositions();
-  renderTradesAndTax();
-  renderCommitteeAndRules();
-  renderMlAndCloud();
+  try {
+    renderTopbar();
+    renderKpis();
+    renderEquityChart();
+    renderAllocations();
+    renderPositions();
+    renderTradesAndTax();
+    renderCommitteeAndRules();
+    renderMlAndCloud();
+  } catch (err) {
+    console.error("[Dashboard] Render error:", err);
+    const banner = $("banner-alert");
+    if (banner) {
+      banner.textContent = "Dashboard render error: " + (err?.message || err);
+      banner.classList.remove("hidden");
+    }
+  }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
