@@ -747,11 +747,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self._send_json({"status": "ok", "time_ist": get_ist_now()})
             return
 
-        rel = "index.html" if path in ("/", "/index.html") else path.lstrip("/")
+        rel = "index.html" if path in ("/", "/index.html") else path.strip("/")
         safe_target = os.path.abspath(os.path.join(FRONTEND_DIR, rel))
         if not safe_target.startswith(os.path.abspath(FRONTEND_DIR)):
             self.send_error(HTTPStatus.FORBIDDEN, "Forbidden")
             return
+        if not os.path.isfile(safe_target) and os.path.isfile(safe_target + ".html"):
+            safe_target += ".html"
         self._send_file(safe_target)
 
     def do_POST(self) -> None:
@@ -779,10 +781,11 @@ def export_static_site(
 ) -> str:
     """Exports standalone dashboard HTML/CSS/JS + pre-built data.json snapshot into docs/."""
     os.makedirs(output_dir, exist_ok=True)
-    for fname in ("index.html", "styles.css", "app.js"):
-        src_p = os.path.join(FRONTEND_DIR, fname)
-        if os.path.exists(src_p):
-            shutil.copy2(src_p, os.path.join(output_dir, fname))
+    for fname in os.listdir(FRONTEND_DIR):
+        if fname.endswith((".html", ".css", ".js")):
+            src_p = os.path.join(FRONTEND_DIR, fname)
+            if os.path.isfile(src_p):
+                shutil.copy2(src_p, os.path.join(output_dir, fname))
 
     payload = build_dashboard_payload(
         source=source,

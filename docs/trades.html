@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WEALTH AGENT OFFICE — Trades, Tax &amp; Theses</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body data-page="trades" data-title="Trades, Tax &amp; Theses" data-subtitle="Complete paper broker fills, Indian STCG/LTCG tax vault &amp; entry debates">
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <div class="main-wrap">
+      <header id="app-topbar" class="topbar">
+        <div class="topbar-left">
+          <div>
+            <div class="page-title-row">WEALTH AGENT OFFICE <span class="badge badge-cyan">TRADES &amp; TAX</span></div>
+            <div class="brand-sub" id="status-subtitle">Initializing telemetry...</div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-body">
+        <div id="banner-alert" class="alert-banner hidden"></div>
+
+        <!-- Trade & Tax Summary Cards -->
+        <section class="budget-grid">
+          <article class="budget-card">
+            <div class="budget-title">EXECUTED FILLS</div>
+            <div class="budget-val" id="exec-total">--</div>
+            <div class="budget-sub" id="exec-split">-- BUY / -- SELL</div>
+          </article>
+          <article class="budget-card">
+            <div class="budget-title">STATUTORY FEES &amp; STT</div>
+            <div class="budget-val" id="exec-fees">--</div>
+            <div class="budget-sub">STT 0.1% + NSE/SEBI + Stamp</div>
+          </article>
+          <article class="budget-card">
+            <div class="budget-title">GROSS REALIZED P&amp;L</div>
+            <div class="budget-val" id="exec-gross-pnl">--</div>
+            <div class="budget-sub" id="exec-tax-paid">Tax Paid: --</div>
+          </article>
+          <article class="budget-card">
+            <div class="budget-title">STCL TAX CARRYFORWARD</div>
+            <div class="budget-val" id="exec-stcl">--</div>
+            <div class="budget-sub" id="exec-fy">FY2026-27 Offset Pool</div>
+          </article>
+        </section>
+
+        <!-- Executed Trade Ledger -->
+        <section class="panel">
+          <div class="panel-head wrap-head">
+            <div>
+              <h2>Executed Trade Ledger</h2>
+              <p class="panel-note">Complete paper broker fills with Indian STT/brokerage &amp; realized P&amp;L</p>
+            </div>
+            <div class="filter-bar">
+              <input type="text" id="trade-search" class="ctrl-input" placeholder="Search ticker or reason..." />
+              <button class="pill-filter active" data-action-filter="ALL">All</button>
+              <button class="pill-filter" data-action-filter="BUY">BUY</button>
+              <button class="pill-filter" data-action-filter="SELL">SELL</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp (IST)</th>
+                  <th>Ticker</th>
+                  <th>Action</th>
+                  <th class="num">Qty</th>
+                  <th class="num">Fill Price</th>
+                  <th class="num">Fees / STT</th>
+                  <th class="num">Realized P&amp;L</th>
+                  <th>Exit Reason</th>
+                  <th>Rationale</th>
+                </tr>
+              </thead>
+              <tbody id="trades-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Tax Ledger & Thesis Snapshots -->
+        <div class="split-1-1 mt-16">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Indian Tax Ledger (STCG / LTCG)</h2>
+                <p class="panel-note" id="tax-summary-note">FY Summary</p>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Ticker</th>
+                    <th>Term</th>
+                    <th class="num">Days</th>
+                    <th class="num">Gross P&amp;L</th>
+                    <th class="num">Tax</th>
+                    <th class="num">Net P&amp;L</th>
+                  </tr>
+                </thead>
+                <tbody id="tax-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>AI Thesis Snapshots</h2>
+                <p class="panel-note">Immutable LangGraph committee reasoning logged at entry</p>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Ticker</th>
+                    <th>Status</th>
+                    <th class="num">Entry</th>
+                    <th class="num">SL / Target</th>
+                    <th>Opened</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody id="snapshots-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <nav id="mobile-nav" class="mobile-nav"></nav>
+  <div id="detail-modal" class="modal hidden" role="dialog" aria-modal="true"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

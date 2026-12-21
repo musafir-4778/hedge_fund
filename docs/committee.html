@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WEALTH AGENT OFFICE — AI Committee &amp; Memory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body data-page="committee" data-title="AI Committee &amp; Memory" data-subtitle="LangGraph agent accuracy attribution, counterfactual vetoes &amp; learned rules">
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <div class="main-wrap">
+      <header id="app-topbar" class="topbar">
+        <div class="topbar-left">
+          <div>
+            <div class="page-title-row">WEALTH AGENT OFFICE <span class="badge badge-cyan">COMMITTEE</span></div>
+            <div class="brand-sub" id="status-subtitle">Initializing telemetry...</div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-body">
+        <div id="banner-alert" class="alert-banner hidden"></div>
+
+        <!-- 6-Stage LangGraph Pipeline Strip -->
+        <section class="pipeline-strip">
+          <div class="stage-card">
+            <div class="stage-num">Stage -1</div>
+            <div class="stage-name">ML Ranker + Scout</div>
+            <div class="stage-desc" id="pipe-stage-ml">133-feature V3 stack + RSS news</div>
+          </div>
+          <div class="stage-card">
+            <div class="stage-num">Stage 1</div>
+            <div class="stage-name">3 Domain Analysts</div>
+            <div class="stage-desc" id="pipe-stage-analysts">Technical, Fundamental &amp; Macro</div>
+          </div>
+          <div class="stage-card">
+            <div class="stage-num">Stage 2</div>
+            <div class="stage-name">Bull / Bear Debate</div>
+            <div class="stage-desc" id="pipe-stage-debate">Dialectical synthesis &amp; vetoes</div>
+          </div>
+          <div class="stage-card">
+            <div class="stage-num">Stage 3</div>
+            <div class="stage-name">Risk Committee</div>
+            <div class="stage-desc" id="pipe-stage-risk">ATR stops, RVOL &amp; portfolio heat</div>
+          </div>
+          <div class="stage-card">
+            <div class="stage-num">Stage 4 &amp; Reflection</div>
+            <div class="stage-name">PM + Memory Loop</div>
+            <div class="stage-desc" id="pipe-stage-memory">Capped Half-Kelly &amp; rule feedback</div>
+          </div>
+        </section>
+
+        <!-- Agent Scorecard & Counterfactual Vetoes -->
+        <div class="split-1-1">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Agent Accuracy Scorecard (Rolling 30 Audits)</h2>
+                <p class="panel-note">Historical win/loss attribution injected into committee prompts</p>
+              </div>
+            </div>
+            <div id="agent-scorecard-list" class="scorecard-list"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Counterfactual Veto Log</h2>
+                <p class="panel-note">Rejected candidates tracked forward to detect overly defensive filters</p>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Ticker</th>
+                    <th>Stage</th>
+                    <th class="num">Price</th>
+                    <th class="num">63d RS</th>
+                    <th>Audited</th>
+                    <th>Rationale</th>
+                  </tr>
+                </thead>
+                <tbody id="vetoes-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Episodic Memory & Learned Rules -->
+        <section class="panel mt-16">
+          <div class="panel-head wrap-head">
+            <div>
+              <h2>Episodic Post-Mortem Memory &amp; Learned Rules</h2>
+              <p class="panel-note">Regime-balanced rules learned from closed trades and daily counterfactual audits</p>
+            </div>
+            <div class="filter-bar">
+              <input type="text" id="rule-search" class="ctrl-input" placeholder="Search ticker or rule..." />
+              <button class="pill-filter active" data-rule-filter="ALL">All Rules</button>
+              <button class="pill-filter" data-rule-filter="OPPORTUNITY_LEEWAY">Opportunity Leeway</button>
+              <button class="pill-filter" data-rule-filter="DEFENSIVE_GUARDRAIL">Defensive Guardrail</button>
+              <button class="pill-filter" data-rule-filter="LESSON_AUDIT">Daily Audits</button>
+            </div>
+          </div>
+          <div id="rules-list" class="rules-grid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <nav id="mobile-nav" class="mobile-nav"></nav>
+  <div id="detail-modal" class="modal hidden" role="dialog" aria-modal="true"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

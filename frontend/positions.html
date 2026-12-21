@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WEALTH AGENT OFFICE — Positions &amp; Risk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body data-page="positions" data-title="Positions &amp; Risk Desk" data-subtitle="Live equity holdings, ATR stop/target tracks &amp; portfolio budget guardrails">
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <div class="main-wrap">
+      <header id="app-topbar" class="topbar">
+        <div class="topbar-left">
+          <div>
+            <div class="page-title-row">WEALTH AGENT OFFICE <span class="badge badge-cyan">POSITIONS</span></div>
+            <div class="brand-sub" id="status-subtitle">Initializing telemetry...</div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-body">
+        <div id="banner-alert" class="alert-banner hidden"></div>
+
+        <!-- Regime Capital, Slot & Stop-Heat Capacity Strip -->
+        <section class="budget-grid">
+          <article class="budget-card">
+            <div class="budget-title">REGIME SLOT UTILIZATION</div>
+            <div class="budget-val" id="budget-slots">--</div>
+            <div class="budget-sub" id="budget-slots-sub">Bull 8 | Chop 4 | Bear 3</div>
+          </article>
+          <article class="budget-card">
+            <div class="budget-title">DEPLOYABLE CASH BUDGET</div>
+            <div class="budget-val" id="budget-cash">--</div>
+            <div class="budget-sub" id="budget-cash-sub">Share Cap (22% NAV): --</div>
+          </article>
+          <article class="budget-card">
+            <div class="budget-title">OPEN STOP-LOSS HEAT</div>
+            <div class="budget-val" id="budget-heat">--</div>
+            <div class="budget-sub" id="budget-heat-sub">1.5% max loss risk / trade</div>
+          </article>
+          <article class="budget-card">
+            <div class="budget-title">PEAK SECTOR vs 35% CAP</div>
+            <div class="budget-val" id="budget-sector">--</div>
+            <div class="budget-sub" id="budget-sector-sub">Diversification guardrail</div>
+          </article>
+        </section>
+
+        <!-- Active Open Positions Panel -->
+        <section class="panel">
+          <div class="panel-head wrap-head">
+            <div>
+              <h2>Active Open Positions (<span id="pos-count-hdr">0</span>)</h2>
+              <p class="panel-note">Track ATR stop-loss cushion, target compounder zone &amp; inspect full AI entry thesis</p>
+            </div>
+            <div class="filter-bar">
+              <select id="pos-sort-select" class="ctrl-select" title="Sort positions">
+                <option value="default">Sort: Entry Order</option>
+                <option value="weight">Sort: Portfolio Weight</option>
+                <option value="pnl_desc">Sort: Best P&amp;L %</option>
+                <option value="pnl_asc">Sort: Weakest P&amp;L %</option>
+                <option value="stop_close">Sort: Closest to Stop-Loss</option>
+              </select>
+              <button class="pill-filter active" id="btn-view-cards" data-pos-view="cards">Cards</button>
+              <button class="pill-filter" id="btn-view-table" data-pos-view="table">Table</button>
+            </div>
+          </div>
+
+          <div id="positions-cards-wrap" class="pos-cards-grid"></div>
+
+          <div id="positions-table-wrap" class="table-scroll hidden">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Ticker</th>
+                  <th>Sector / Group</th>
+                  <th class="num">Qty</th>
+                  <th class="num">Avg Cost</th>
+                  <th class="num">Live Price</th>
+                  <th class="num">Day P&amp;L</th>
+                  <th class="num">Total P&amp;L</th>
+                  <th>Stop-Loss &harr; Target Range</th>
+                  <th class="num">Held</th>
+                  <th>Audit</th>
+                </tr>
+              </thead>
+              <tbody id="positions-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <nav id="mobile-nav" class="mobile-nav"></nav>
+  <div id="detail-modal" class="modal hidden" role="dialog" aria-modal="true"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
