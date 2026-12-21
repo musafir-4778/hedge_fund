@@ -883,3 +883,148 @@ def check_intraday_vwap(
         "in_intraday_window": in_window,
         "reason": reason,
     }
+
+
+def run_pre_trade_timemachine(
+    ticker: str,
+    entry_price: float,
+    stop_loss: float,
+    target_price: float,
+    horizon_days: int = 20,
+    n_sims: int = 2000,
+    price_df: Optional[pd.DataFrame] = None,
+    seed: int = 42,
+    intraday: bool = False,
+) -> Dict[str, Any]:
+    """Bootstrap Monte Carlo & trailing-252d setup replay before BUY approval.
+
+    Samples `(open_gap, high_rel, low_rel, close_ret)` bar tuples from the ticker's
+    trailing 60–120 bars so overnight gap-down and wick stops reflect stock-specific behavior.
+    """
+    ticker_norm = normalize_ticker(ticker)
+    unavailable = {
+        "ticker": ticker_norm,
+        "available": False,
+        "prob_target_before_stop": None,
+        "prob_gap_below_stop": None,
+        "historical_setup_win_rate": None,
+        "historical_setup_matches": 0,
+        "median_max_adverse_excursion_pct": None,
+        "n_sims": 0,
+        "horizon_days": int(horizon_days),
+    }
+    if entry_price <= 0 or stop_loss <= 0 or target_price <= entry_price or stop_loss >= entry_price:
+        return unavailable
+
+    df = price_df
+    if df is None and not ticker_norm.startswith(("TEST_", "MOCK_")):
+        def _dl():
+            return yf.download(
+                ticker_norm,
+                period="5d" if intraday else "18mo",
+                interval="5m" if intraday else "1d",
+                session=get_yf_session(),
+                progress=False,
+            )
+        df = run_with_timeout(_dl, timeout_sec=8.0, default=None)
+
+    if df is None or df.empty:
+        return unavailable
+
+    bars = df.copy()
+    if isinstance(bars.columns, pd.MultiIndex):
+        bars.columns = bars.columns.get_level_values(0)
+    req = {"Open", "High", "Low", "Close"}
+    if not req.issubset(set(bars.columns)):
+        return unavailable
+    bars = bars.dropna(subset=list(req)).sort_index()
+    if len(bars) < 35:
+        return unavailable
+
+    o = bars["Open"].astype(float).to_numpy()
+    h = bars["High"].astype(float).to_numpy()
+    l = bars["Low"].astype(float).to_numpy()
+    c = bars["Close"].astype(float).to_numpy()
+
+    prev_c = c[:-1]
+    valid = prev_c > 0
+    if int(valid.sum()) < 25:
+        return unavailable
+
+    o_rel = (o[1:][valid] / prev_c[valid]) - 1.0
+    h_rel = (h[1:][valid] / prev_c[valid]) - 1.0
+    l_rel = (l[1:][valid] / prev_c[valid]) - 1.0
+    c_rel = (c[1:][valid] / prev_c[valid]) - 1.0
+
+    # Trailing 60–120 bar empirical bootstrap pool
+    pool_n = min(120, len(c_rel))
+    o_pool = o_rel[-pool_n:]
+    h_pool = h_rel[-pool_n:]
+    l_pool = l_rel[-pool_n:]
+    c_pool = c_rel[-pool_n:]
+
+    h_steps = max(1, int(horizon_days))
+    sims = max(100, int(n_sims))
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, pool_n, size=(sims, h_steps))
+
+    cur = np.full(sims, float(entry_price), dtype=np.float64)
+    min_low = cur.copy()
+    resolved = np.zeros(sims, dtype=bool)
+    hit_target = np.zeros(sims, dtype=bool)
+    gapped_stop = np.zeros(sims, dtype=bool)
+
+    for step in range(h_steps):
+        sel = idx[:, step]
+        bar_o = cur * (1.0 + o_pool[sel])
+        bar_h = cur * (1.0 + h_pool[sel])
+        bar_l = cur * (1.0 + l_pool[sel])
+        bar_c = cur * (1.0 + c_pool[sel])
+
+        min_low = np.minimum(min_low, bar_l)
+        active = ~resolved
+        gap_hit = active & (bar_o <= stop_loss)
+        gapped_stop |= gap_hit
+        # Conservative ordering: stop checked before target on same bar
+        stop_hit = active & (bar_l <= stop_loss)
+        tgt_hit = active & (~stop_hit) & (bar_h >= target_price)
+        hit_target |= tgt_hit
+        resolved |= stop_hit | tgt_hit
+        cur = np.maximum(bar_c, 0.01)
+
+    mae_pct = ((min_low / float(entry_price)) - 1.0) * 100.0
+
+    # Historical setup replay over trailing 252 bars (Close > SMA_50 & RSI_14 near current bar)
+    hist_win_rate = None
+    hist_matches = 0
+    if len(bars) >= 60 + h_steps:
+        close_s = bars["Close"].astype(float)
+        sma50_s = close_s.rolling(50).mean()
+        rsi_s = compute_wilder_rsi(close_s, 14)
+        cur_rsi = float(rsi_s.iloc[-1]) if pd.notna(rsi_s.iloc[-1]) else 55.0
+        tail_start = max(50, len(bars) - 252 - h_steps)
+        tail_end = len(bars) - h_steps
+        wins = 0
+        for i in range(tail_start, tail_end):
+            sm = sma50_s.iloc[i]
+            rv = rsi_s.iloc[i]
+            if pd.isna(sm) or pd.isna(rv):
+                continue
+            if float(close_s.iloc[i]) > float(sm) and abs(float(rv) - cur_rsi) <= 12.0:
+                hist_matches += 1
+                if float(close_s.iloc[i + h_steps]) > float(close_s.iloc[i]):
+                    wins += 1
+        if hist_matches >= 5:
+            hist_win_rate = round(wins / hist_matches, 4)
+
+    return {
+        "ticker": ticker_norm,
+        "available": True,
+        "prob_target_before_stop": round(float(hit_target.mean()), 4),
+        "prob_gap_below_stop": round(float(gapped_stop.mean()), 4),
+        "historical_setup_win_rate": hist_win_rate,
+        "historical_setup_matches": int(hist_matches),
+        "median_max_adverse_excursion_pct": round(float(np.median(mae_pct)), 2),
+        "n_sims": sims,
+        "horizon_days": h_steps,
+    }

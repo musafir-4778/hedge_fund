@@ -140,3 +140,28 @@ def notify_evening_summary(nav: float, return_pct: float, cash: float, active_po
     )
     send_telegram_message(msg)
 
+
+def notify_trade_alert_event(event_type: str, ticker: str, price: float, detail: str = "") -> bool:
+    """Dispatches concise one-shot alerts: STOP_HIT, TARGET_HIT_TRAIL_TIGHTENED, INTRADAY_FLAT_CLOSE."""
+    icons = {
+        "STOP_HIT": "🛑",
+        "TARGET_HIT_TRAIL_TIGHTENED": "🎯",
+        "INTRADAY_FLAT_CLOSE": "⏰",
+    }
+    icon = icons.get(event_type, "ℹ️")
+    extra = f"\n{detail}" if detail else ""
+    msg = f"{icon} <b>{event_type}: {ticker}</b> @ ₹{price:,.2f}{extra}"
+    return send_telegram_message(msg)
+
+
+def notify_order_ticket_pending(ticket: Dict[str, Any]) -> bool:
+    """Notifies user that a live-broker order ticket awaits confirmation."""
+    msg = (
+        f"📝 <b>ORDER TICKET PENDING CONFIRMATION</b>\n"
+        f"ID: <code>{ticket.get('ticket_id')}</code>\n"
+        f"{ticket.get('action')} <b>{ticket.get('qty')} {ticket.get('ticker')}</b> @ ₹{float(ticket.get('entry_price', 0)):,.2f}\n"
+        f"SL: ₹{float(ticket.get('stop_loss', 0)):,.2f} | TP: ₹{float(ticket.get('target_price', 0)):,.2f}\n"
+        f"Max Risk: ₹{float(ticket.get('max_loss_inr', 0)):,.2f} ({float(ticket.get('risk_pct_nav', 0)):.2f}% NAV)"
+    )
+    return send_telegram_message(msg)
+

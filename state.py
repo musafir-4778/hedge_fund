@@ -115,6 +115,10 @@ class InvestmentFirmState(TypedDict):
     ml_win_prob: Optional[float]
     ml_rank_percentile: Optional[float]
 
+    # Pre-Trade Monte Carlo TimeMachine & Institutional Disclosure Catalyst Flags
+    timemachine_stats: Optional[Dict[str, Any]]
+    catalyst_flags: Optional[Dict[str, Any]]
+
     # Point-in-time and Short-circuit State Flags
     point_in_time_date: Optional[str]
     horizon_mode: Optional[str]         # "INTRADAY_O2C" | "SWING_5D" | "POSITIONAL_60D"

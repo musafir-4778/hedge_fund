@@ -170,6 +170,15 @@ def news_macro_analyst_node(state: InvestmentFirmState) -> Dict[str, Any]:
     news = state["recent_news"]
     regime = state["market_regime"]
     vix = state["india_vix"]
+    cat_flags = state.get("catalyst_flags") or {}
+    disclosure_lines = []
+    if cat_flags.get("institutional_bulk_buy"):
+        disclosure_lines.append(f"[INSTITUTIONAL BULK/BLOCK BUY]: {cat_flags.get('bulk_deal_summary', 'Active NSE bulk/block buy')}")
+    eb_days = cat_flags.get("earnings_blackout_days")
+    if eb_days is not None and eb_days < 5:
+        disclosure_lines.append(f"[EARNINGS BLACKOUT WARNING]: Upcoming results in {eb_days} day(s) (< 5d risk threshold).")
+    if disclosure_lines:
+        news = "\n".join(disclosure_lines) + "\n\n" + news
 
     if _is_mock_mode():
         report = (
@@ -380,6 +389,20 @@ def risk_committee_node(state: InvestmentFirmState) -> Dict[str, Any]:
     corr_holding = risk_m.get("most_correlated_holding", "NONE")
     heat_status = risk_m.get("heat_status", "ZERO_HEAT_FULL_CAPACITY")
 
+    tm = state.get("timemachine_stats") or {}
+    if tm.get("available"):
+        h_wr = f"{tm['historical_setup_win_rate']:.1%} (n={tm.get('historical_setup_matches', 0)})" if tm.get("historical_setup_win_rate") is not None else "Insufficient matches"
+        tm_line = (
+            f"Pre-Trade Monte Carlo ({tm.get('n_sims', 2000)} paths, {tm.get('horizon_days', 20)}d): "
+            f"P(Target before Stop)={tm.get('prob_target_before_stop', 0.0):.1%} | "
+            f"P(Gap <= Stop)={tm.get('prob_gap_below_stop', 0.0):.1%} | "
+            f"Median MAE={tm.get('median_max_adverse_excursion_pct', 0.0):+.2f}% | "
+            f"Historical Setup Win Rate={h_wr}"
+        )
+    else:
+        tm_line = "Pre-Trade Monte Carlo: Unavailable (rely on ATR/R:R & ML probability)."
+    ml_signal = _format_ml_signal_line(state)
+
     if _is_mock_mode():
         verdict = RiskCommitteeVerdict(
             aggressive_view=f"Aggressive View: Strong RS Alpha ({tech.get('rs_alpha_63d')}) justifies deployment.",
@@ -435,6 +458,8 @@ You must conduct a rigorous, SELECTIVE three-angle risk audit on the trade propo
 
 3. Conservative CRO View (Capital Protector & Selectivity Auditor):
    - Benchmark Indicators: {bm_str}
+   - {ml_signal}
+   - {tm_line}
    - ANCHORED CURRENT MARKET PRICE (CMP): ₹{latest_close}
    - ANCHORED HARD STOP-LOSS: ₹{hard_stop} (Exact risk per share = ₹{risk_per_share})
    - MINIMUM VALID TARGET: ₹{min_target} (Satisfies >= 2.5:1 Risk-to-Reward)

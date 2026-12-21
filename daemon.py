@@ -23,13 +23,14 @@ import pytz
 from apscheduler.schedulers.blocking import BlockingScheduler
 from apscheduler.triggers.cron import CronTrigger
 
-from config import TIMEZONE
+from config import TIMEZONE, is_nse_trading_day
 from database import (
     init_db,
     get_all_positions,
     get_position,
     get_portfolio_account,
     get_all_post_mortems,
+    get_open_thesis_snapshot,
     reset_portfolio_account,
     log_vetoed_candidate,
     get_scheduler_meta,
@@ -131,6 +132,11 @@ def job_daily_committee(horizon_mode: str = "SWING_5D"):
                     "horizon_mode": horizon_mode,
                     "ml_win_prob": item.get("ml_win_prob"),
                     "ml_rank_percentile": item.get("ml_rank_percentile"),
+                    "catalyst_flags": {
+                        "institutional_bulk_buy": bool(item.get("institutional_bulk_buy")),
+                        "bulk_deal_summary": item.get("bulk_deal_summary", ""),
+                        "earnings_blackout_days": item.get("earnings_blackout_days"),
+                    },
                 },
             )
             decision_data = result.get("trade_decision")
@@ -238,6 +244,43 @@ def handle_close_run():
     job_daily_close()
 
 
+def job_intraday_flat_close(now_ist: Optional[datetime] = None) -> int:
+    """One-shot Flat-by-Close guard (`>= 15:10 IST`): force-closes open `INTRADAY_O2C` positions."""
+    import json as _json
+
+    positions = get_all_positions()
+    closed = 0
+    for pos in positions:
+        t = pos["ticker"]
+        is_intraday = False
+        try:
+            snap = get_open_thesis_snapshot(t)
+            if snap and snap.get("indicators_json"):
+                ind = _json.loads(snap["indicators_json"])
+                is_intraday = ind.get("horizon_mode") == "INTRADAY_O2C"
+        except Exception:
+            is_intraday = False
+        if not is_intraday:
+            continue
+
+        avg_p = float(pos["avg_price"])
+        try:
+            tech = calculate_technical_indicators(t)
+            cmp = float(tech.get("latest_close", avg_p) or avg_p)
+        except Exception:
+            cmp = avg_p
+        logger.warning(f"[Flat-by-Close] Closing INTRADAY_O2C position {t} @ ₹{cmp:,.2f} before market close.")
+        res = execute_sell(t, cmp, "INTRADAY_FLAT_CLOSE", "Auto square-off for INTRADAY_O2C at >= 15:10 IST.")
+        if res:
+            closed += 1
+            try:
+                from notifier import notify_trade_alert_event
+                notify_trade_alert_event("INTRADAY_FLAT_CLOSE", t, cmp, "MIS/O2C square-off before NSE close.")
+            except Exception:
+                pass
+    return closed
+
+
 def handle_hourly_run(force: bool = False, horizon_mode: str = "SWING_5D", skip_if_ran_this_hour: bool = False):
     """Runs an hourly autonomous market surveillance and decision cycle during IST session.
 
@@ -255,7 +298,11 @@ def handle_hourly_run(force: bool = False, horizon_mode: str = "SWING_5D", skip_
     slot_key = now_ist.strftime("%Y-%m-%d-%H")
     logger.info(f"=== [HOURLY DECISION CYCLE] {now_ist.strftime('%Y-%m-%d %H:%M IST')} (mode={horizon_mode}) ===")
 
-    if not force and (now_ist.weekday() >= 5 or hour_ist < 8 or hour_ist > 20):
+    if not force and not is_nse_trading_day(now_ist.date()):
+        logger.info(f"[Hourly Cycle] {now_ist.strftime('%Y-%m-%d')} is an NSE holiday or weekend. Exiting cleanly.")
+        return
+
+    if not force and (hour_ist < 8 or hour_ist > 20):
         logger.info("Outside active NSE decision window. Skipping LLM committee calls.")
         return
 
@@ -324,6 +371,11 @@ def handle_hourly_run(force: bool = False, horizon_mode: str = "SWING_5D", skip_
                     "horizon_mode": horizon_mode,
                     "ml_win_prob": item.get("ml_win_prob"),
                     "ml_rank_percentile": item.get("ml_rank_percentile"),
+                    "catalyst_flags": {
+                        "institutional_bulk_buy": bool(item.get("institutional_bulk_buy")),
+                        "bulk_deal_summary": item.get("bulk_deal_summary", ""),
+                        "earnings_blackout_days": item.get("earnings_blackout_days"),
+                    },
                 },
             )
             decision_data = result.get("trade_decision")
@@ -365,6 +417,10 @@ def handle_hourly_run(force: bool = False, horizon_mode: str = "SWING_5D", skip_
                         )
     else:
         logger.info(f"[Hourly Cycle] Skipping new buys (Positions: {len(holdings)}/{max_pos}, Deployable: ₹{deployable:,.2f}).")
+
+    # 3b. One-Shot Flat-by-Close Rule for INTRADAY_O2C positions (>= 15:10 IST)
+    if (hour_ist == 15 and now_ist.minute >= 10) or hour_ist > 15:
+        job_intraday_flat_close(now_ist=now_ist)
 
     # 4. EOD Settlement & Robust Daily Post-Mortem Learning (3:00 PM+ IST)
     if hour_ist >= 15 or force:

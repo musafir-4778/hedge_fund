@@ -19,7 +19,9 @@ import pandas as pd
 # Isolate unit tests from production paper_portfolio_india.db so test fixtures never pollute live memory
 _TEST_TMP_DIR = tempfile.TemporaryDirectory(prefix="wealth_agent_test_", ignore_cleanup_errors=True)
 _TEST_DB_PATH = os.path.join(_TEST_TMP_DIR.name, "test_paper_portfolio.db")
+_TEST_ORDERS_PATH = os.path.join(_TEST_TMP_DIR.name, "test_pending_orders.json")
 os.environ["WEALTH_AGENT_DB_PATH"] = _TEST_DB_PATH
+os.environ["WEALTH_AGENT_ORDERS_PATH"] = _TEST_ORDERS_PATH
 import config as _cfg
 _cfg.DB_PATH = _TEST_DB_PATH
 
@@ -1140,6 +1142,174 @@ class TestWealthAgentOffice(unittest.TestCase):
             self.assertIsNotNone(scored_no_gnn)
             self.assertIn("ml_win_prob", scored_no_gnn.columns)
             reset_ml_cache()
+
+    def _load_fixture(self, filename: str) -> pd.DataFrame:
+        p = os.path.join(os.path.dirname(__file__), "tests", "fixtures", filename)
+        df = pd.read_csv(p)
+        df["date"] = pd.to_datetime(df["date"])
+        return df.set_index("date").sort_index()
+
+    def test_28_pre_trade_timemachine_offline_fixtures(self):
+        """Validates bootstrap Monte Carlo timemachine, correlation & ML features using offline fixtures."""
+        from data_tools import compute_portfolio_risk_metrics, run_pre_trade_timemachine
+        from ml_ranker import compute_ticker_feature_frame
+
+        rel = self._load_fixture("RELIANCE.NS.csv")
+        lt = self._load_fixture("LT.NS.csv")
+        nsei = self._load_fixture("NSEI.csv")
+        vix = self._load_fixture("INDIAVIX.csv")
+        self.assertGreaterEqual(len(rel), 200)
+
+        entry = float(rel["Close"].iloc[-1])
+        atr_last = float(compute_atr(rel, 14).iloc[-1])
+        stop = round(entry - 2.5 * atr_last, 2)
+        target = round(entry + 6.25 * atr_last, 2)
+
+        tm = run_pre_trade_timemachine(
+            "RELIANCE.NS", entry, stop, target, horizon_days=20, n_sims=1000, price_df=rel, seed=7
+        )
+        self.assertTrue(tm["available"])
+        self.assertEqual(tm["n_sims"], 1000)
+        self.assertTrue(0.0 <= tm["prob_target_before_stop"] <= 1.0)
+        self.assertTrue(0.0 <= tm["prob_gap_below_stop"] <= 1.0)
+        self.assertLessEqual(tm["median_max_adverse_excursion_pct"], 0.0)
+
+        rm = compute_portfolio_risk_metrics(
+            "RELIANCE.NS",
+            [{"ticker": "LT.NS", "qty": 10, "avg_price": float(lt["Close"].iloc[-1]), "stop_loss": float(lt["Close"].iloc[-1]) * 0.94}],
+            total_nav=1_000_000.0,
+            price_history_map={"RELIANCE.NS": rel, "LT.NS": lt},
+        )
+        self.assertIn("max_correlation", rm)
+
+        feat = compute_ticker_feature_frame("RELIANCE.NS", rel, nsei["Close"], vix_close=vix["Close"], latest_only=True)
+        self.assertFalse(feat.empty)
+
+    def test_29_order_ticket_contract_and_stop_refusal(self):
+        """Validates durable pending_orders.json contracts, REFUSED_STOP_TOO_WIDE & live confirmation gate."""
+        from unittest.mock import patch
+        import paper_broker
+
+        # Wide stop exceeding 1.5% NAV must be refused without altering cash
+        cash_before = get_portfolio_account()["cash"]
+        tkt, ok = paper_broker.validate_and_build_order_ticket(
+            ticker="TEST_WIDE.NS",
+            action="BUY",
+            qty=100,
+            entry_price=500.0,
+            stop_loss=200.0,   # ₹30,000 loss = 3% of ₹1M NAV (> 1.5%)
+            target_price=1250.0,
+            total_nav=1_000_000.0,
+            ticket_date="2026-12-21",
+        )
+        self.assertFalse(ok)
+        self.assertEqual(tkt["status"], "REFUSED_STOP_TOO_WIDE")
+        self.assertEqual(get_portfolio_account()["cash"], cash_before)
+        saved = paper_broker.load_pending_orders()
+        self.assertTrue(any(r["ticket_id"] == "2026-12-21_TEST_WIDE.NS_BUY" and r["status"] == "REFUSED_STOP_TOO_WIDE" for r in saved))
+
+        # REQUIRE_BROKER_CONFIRMATION=True pauses before broker cash deduction
+        dec = TradeDecision(
+            ticker="TEST_GATE.NS", action="BUY", conviction="HIGH", allocation_pct=0.05,
+            entry_price=200.0, stop_loss_price=190.0, target_price=230.0, rationale="Gate test."
+        )
+        st = {"sector": "Industrials", "technicals": {"recommended_max_qty": 100}}
+        with patch.object(paper_broker, "REQUIRE_BROKER_CONFIRMATION", True):
+            res = paper_broker.execute_buy_decision(dec, st)
+            self.assertIsNotNone(res)
+            self.assertEqual(res["status"], "PENDING_CONFIRMATION")
+            self.assertIsNone(get_position("TEST_GATE.NS"))
+            self.assertEqual(get_portfolio_account()["cash"], cash_before)
+
+    def test_30_nse_holidays_and_intraday_flat_close(self):
+        """Validates NSE 2026 holiday calendar guard and INTRADAY_O2C flat-by-close force exit."""
+        from datetime import datetime
+        from unittest.mock import patch
+        import pytz
+        import daemon
+        from config import is_nse_trading_day
+
+        self.assertFalse(is_nse_trading_day("2026-01-26"))  # Republic Day
+        self.assertFalse(is_nse_trading_day("2026-12-25"))  # Christmas
+        self.assertFalse(is_nse_trading_day("2026-12-19"))  # Saturday
+        self.assertTrue(is_nse_trading_day("2026-11-08"))   # Muhurat Trading
+        self.assertTrue(is_nse_trading_day("2026-12-21"))   # Normal Monday
+
+        ist = pytz.timezone("Asia/Kolkata")
+        xmas_dt = ist.localize(datetime(2026, 12, 25, 10, 0, 0))
+
+        class _FakeHolidayDt:
+            @classmethod
+            def now(cls, tz=None):
+                return xmas_dt
+
+        with patch.object(daemon, "datetime", _FakeHolidayDt), \
+             patch.object(daemon, "job_intraday_guard") as g_mock:
+            daemon.handle_hourly_run(force=False)
+            g_mock.assert_not_called()
+
+        # Verify INTRADAY_O2C closes while SWING_5D remains untouched
+        init_db()
+        s_intra = save_thesis_snapshot(
+            "TEST_INTRA.NS", "IT", 100.0, 95.0, 112.0, {"horizon_mode": "INTRADAY_O2C"}, "", "", "", "", "", "O2C"
+        )
+        s_swing = save_thesis_snapshot(
+            "TEST_SWING.NS", "IT", 100.0, 92.0, 120.0, {"horizon_mode": "SWING_5D"}, "", "", "", "", "", "SWING"
+        )
+        add_position("TEST_INTRA.NS", "IT", 5, 100.0, 95.0, 112.0, "2026-12-21T09:30:00+05:30", "2026-12-22", s_intra)
+        add_position("TEST_SWING.NS", "IT", 5, 100.0, 92.0, 120.0, "2026-12-21T09:30:00+05:30", "2027-01-20", s_swing)
+        with patch.object(daemon, "calculate_technical_indicators", return_value={"latest_close": 102.0}):
+            closed_n = daemon.job_intraday_flat_close()
+        self.assertEqual(closed_n, 1)
+        self.assertIsNone(get_position("TEST_INTRA.NS"))
+        self.assertIsNotNone(get_position("TEST_SWING.NS"))
+        remove_position("TEST_SWING.NS")
+
+    def test_31_bulk_deals_and_earnings_blackout(self):
+        """Validates NSE Bulk/Block Deals parsing (mocked HTTP) and disclosure injection in news_macro_analyst_node."""
+        from discovery_engine import fetch_nse_bulk_block_deals
+        from agents import news_macro_analyst_node
+
+        class _FakeResp:
+            status_code = 200
+            def json(self):
+                return {
+                    "BULK_DEALS_DATA": [
+                        {"symbol": "BEL", "buySell": "BUY", "clientName": "Nippon MF", "qty": "500000", "watp": "312.50"},
+                        {"symbol": "XYZ", "buySell": "SELL", "clientName": "Seller Co", "qty": "100000", "watp": "99.00"},
+                    ],
+                    "BLOCK_DEALS_DATA": [
+                        {"symbol": "HAL", "buySell": "BUY", "clientName": "LIC", "qty": "50000", "watp": "4200.00"},
+                    ],
+                }
+
+        class _FakeSess:
+            headers = {}
+            def get(self, url, timeout=8.0):
+                return _FakeResp()
+
+        deals = fetch_nse_bulk_block_deals(session=_FakeSess())
+        self.assertIn("BEL.NS", deals)
+        self.assertTrue(deals["BEL.NS"]["institutional_bulk_buy"])
+        self.assertIn("HAL.NS", deals)
+        self.assertNotIn("XYZ.NS", deals)
+
+        from unittest.mock import patch
+        import agents
+        with patch.object(agents, "_is_mock_mode", return_value=True):
+            out = news_macro_analyst_node({
+                "ticker": "BEL.NS",
+                "market_regime": "BULL_STAGE2",
+                "india_vix": 13.5,
+                "recent_news": "Order win update.",
+                "catalyst_flags": {
+                    "institutional_bulk_buy": True,
+                    "bulk_deal_summary": deals["BEL.NS"]["bulk_deal_summary"],
+                    "earnings_blackout_days": 2,
+                },
+            })
+        self.assertIn("INSTITUTIONAL BULK/BLOCK BUY", out["news_macro_report"])
+        self.assertIn("EARNINGS BLACKOUT WARNING", out["news_macro_report"])
 
 
 if __name__ == "__main__":

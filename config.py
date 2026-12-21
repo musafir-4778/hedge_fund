@@ -92,6 +92,60 @@ BENCHMARK_TICKER = "^NSEI"           # Nifty 50 Index
 BROAD_BENCHMARK_TICKER = "^CRSLDX"   # Nifty 500 Index
 VIX_TICKER = "^INDIAVIX"             # India VIX volatility gauge
 
+# Official NSE Equity Segment Holidays (2026) & Special Sessions
+NSE_HOLIDAYS = {
+    "2026-01-26": "Republic Day",
+    "2026-03-03": "Holi",
+    "2026-03-26": "Shri Ram Navami",
+    "2026-03-31": "Shri Mahavir Jayanti",
+    "2026-04-03": "Good Friday",
+    "2026-04-14": "Dr. Baba Saheb Ambedkar Jayanti",
+    "2026-05-01": "Maharashtra Day",
+    "2026-05-28": "Bakri Id",
+    "2026-06-26": "Muharram",
+    "2026-09-14": "Ganesh Chaturthi",
+    "2026-10-02": "Mahatma Gandhi Jayanti",
+    "2026-10-20": "Dussehra",
+    "2026-11-10": "Diwali-Balipratipada",
+    "2026-11-24": "Prakash Gurpurb Sri Guru Nanak Dev",
+    "2026-12-25": "Christmas",
+}
+NSE_SPECIAL_SESSIONS = {
+    "2026-11-08": "Diwali Laxmi Pujan (Muhurat Trading)",
+}
+
+
+def is_nse_trading_day(dt_or_date: Any = None) -> bool:
+    """Returns True if the given date (default today IST) is an active NSE Equity trading day."""
+    from datetime import date as _date, datetime as _dt
+    import pytz
+
+    if dt_or_date is None:
+        d = _dt.now(pytz.timezone(TIMEZONE)).date()
+    elif isinstance(dt_or_date, str):
+        d = _date.fromisoformat(dt_or_date[:10])
+    elif isinstance(dt_or_date, _dt):
+        d = dt_or_date.date()
+    else:
+        d = dt_or_date
+
+    iso = d.isoformat()
+    if iso in NSE_SPECIAL_SESSIONS:
+        return True
+    if d.weekday() >= 5:
+        return False
+    return iso not in NSE_HOLIDAYS
+
+
+# Order-Ticket Contract & Optional Live-Broker Confirmation Gate
+PENDING_ORDERS_PATH = os.path.join(os.path.dirname(__file__), "data", "pending_orders.json")
+REQUIRE_BROKER_CONFIRMATION = os.getenv("REQUIRE_BROKER_CONFIRMATION", "false").lower() == "true"
+
+
+def get_pending_orders_path() -> str:
+    """Resolves pending_orders.json path respecting WEALTH_AGENT_ORDERS_PATH override for tests."""
+    return os.getenv("WEALTH_AGENT_ORDERS_PATH", PENDING_ORDERS_PATH)
+
 # ---------------------------------------------------------
 # Free API Rate-Limit & Docket Controls
 # ---------------------------------------------------------

@@ -452,6 +452,106 @@ If none qualify, return []."""
         return []
 
 
+def fetch_nse_bulk_block_deals(
+    session: Optional[Any] = None,
+    timeout_sec: float = 8.0,
+) -> Dict[str, Dict[str, Any]]:
+    """Fetches NSE daily Bulk & Block Deals and tags institutional BUY disclosures per ticker."""
+    import requests
+
+    url_home = "https://www.nseindia.com"
+    url_deals = "https://www.nseindia.com/api/snapshot-capital-market-largedeal"
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+        ),
+        "Accept": "application/json,text/plain,*/*",
+        "Referer": "https://www.nseindia.com/market-data/bulk-block-deals",
+    }
+    try:
+        sess = session or requests.Session()
+        sess.headers.update(headers)
+        if session is None:
+            sess.get(url_home, timeout=timeout_sec)
+        resp = sess.get(url_deals, timeout=timeout_sec)
+        if getattr(resp, "status_code", 0) != 200:
+            return {}
+        payload = resp.json() or {}
+    except Exception as e:
+        logger.debug(f"[Catalyst Feed] NSE bulk/block deals unavailable: {e}")
+        return {}
+
+    out: Dict[str, Dict[str, Any]] = {}
+    for bucket_key, label in (("BULK_DEALS_DATA", "BULK"), ("BLOCK_DEALS_DATA", "BLOCK")):
+        for row in payload.get(bucket_key) or []:
+            sym = str(row.get("symbol") or "").strip().upper()
+            side = str(row.get("buySell") or "").strip().upper()
+            if not sym or side != "BUY":
+                continue
+            tk = normalize_ticker(sym)
+            client = str(row.get("clientName") or "Institutional").strip()[:40]
+            qty = row.get("qty") or ""
+            price = row.get("watp") or ""
+            summary = f"{label} BUY by {client} ({qty} sh @ ₹{price})"
+            entry = out.setdefault(tk, {"institutional_bulk_buy": True, "deals": []})
+            entry["deals"].append(summary)
+
+    for tk, info in out.items():
+        info["bulk_deal_summary"] = "; ".join(info["deals"][:2])
+        info.pop("deals", None)
+    return out
+
+
+def fetch_earnings_blackout_days(
+    ticker: str,
+    today_date: Optional[Any] = None,
+) -> Optional[int]:
+    """Returns days until next scheduled earnings date (None if unavailable or past)."""
+    from datetime import date as _date, datetime as _dt
+    import pytz
+    from config import TIMEZONE
+    from data_tools import run_with_timeout
+
+    tk_norm = normalize_ticker(ticker)
+    if tk_norm.startswith(("TEST_", "MOCK_")):
+        return None
+    ref_d = today_date or _dt.now(pytz.timezone(TIMEZONE)).date()
+    if isinstance(ref_d, _dt):
+        ref_d = ref_d.date()
+
+    def _get_cal():
+        return yf.Ticker(tk_norm, session=get_yf_session()).calendar
+
+    cal = run_with_timeout(_get_cal, timeout_sec=4.0, default=None)
+    if cal is None:
+        return None
+
+    dates_found = []
+    try:
+        if isinstance(cal, dict):
+            raw_ed = cal.get("Earnings Date") or []
+            if not isinstance(raw_ed, (list, tuple)):
+                raw_ed = [raw_ed]
+            dates_found.extend(raw_ed)
+        elif hasattr(cal, "loc") and "Earnings Date" in getattr(cal, "index", []):
+            vals = cal.loc["Earnings Date"]
+            dates_found.extend(vals.tolist() if hasattr(vals, "tolist") else [vals])
+    except Exception:
+        return None
+
+    future_days = []
+    for item in dates_found:
+        try:
+            d_val = item.date() if hasattr(item, "date") else _date.fromisoformat(str(item)[:10])
+            diff = (d_val - ref_d).days
+            if diff >= 0:
+                future_days.append(diff)
+        except Exception:
+            continue
+    return int(min(future_days)) if future_days else None
+
+
 def get_daily_docket(
     universe_limit: Optional[int] = None,
     horizon_mode: str = "SWING_5D",
@@ -483,6 +583,13 @@ def get_daily_docket(
         if p["ticker"] not in seen_tickers and len(docket) < MAX_DAILY_DOCKET_SIZE:
             docket.append(p)
             seen_tickers.add(p["ticker"])
+
+    bulk_map = fetch_nse_bulk_block_deals()
+    for d in docket:
+        b_info = bulk_map.get(d["ticker"], {})
+        d["institutional_bulk_buy"] = bool(b_info.get("institutional_bulk_buy", False))
+        d["bulk_deal_summary"] = str(b_info.get("bulk_deal_summary", ""))
+        d["earnings_blackout_days"] = fetch_earnings_blackout_days(d["ticker"])
 
     logger.info(f"Final Daily Committee Docket ({len(docket)} tickers): {[d['ticker'] for d in docket]}")
     return docket

@@ -39,6 +39,7 @@ from data_tools import (
     fetch_fundamental_metrics,
     fetch_recent_stock_news,
     fetch_global_macro_context_and_news,
+    run_pre_trade_timemachine,
 )
 from agents import (
     technical_analyst_node,
@@ -306,6 +307,25 @@ def data_and_memory_node(state: InvestmentFirmState) -> Dict[str, Any]:
             "trade_decision": hard_veto_decision.model_dump(),
         }
 
+    # 8. Pre-Trade Monte Carlo TimeMachine (ONLY after surviving Hard Vetoes 0/1/2)
+    tm_stats = state.get("timemachine_stats")
+    if tm_stats is None and not ticker.startswith(("TEST_", "MOCK_")):
+        try:
+            hz = state.get("horizon_mode") or "SWING_5D"
+            tm_horizon = 1 if hz == "INTRADAY_O2C" else (5 if hz == "SWING_5D" else 20)
+            tm_stats = run_pre_trade_timemachine(
+                ticker=ticker,
+                entry_price=latest_close,
+                stop_loss=hard_stop,
+                target_price=min_target,
+                horizon_days=tm_horizon,
+                n_sims=2000,
+                intraday=(hz == "INTRADAY_O2C"),
+            )
+        except Exception as e:
+            logger.debug(f"[Graph] TimeMachine skipped for {ticker}: {e}")
+            tm_stats = None
+
     return {
         "ticker": ticker,
         "sector": sector,
@@ -326,6 +346,8 @@ def data_and_memory_node(state: InvestmentFirmState) -> Dict[str, Any]:
         "horizon_mode": state.get("horizon_mode") or "SWING_5D",
         "ml_win_prob": ml_win_prob,
         "ml_rank_percentile": ml_rank_pct,
+        "timemachine_stats": tm_stats,
+        "catalyst_flags": state.get("catalyst_flags"),
         "hard_veto_triggered": False,
         "injected_rule_ids": injected_rule_ids,
     }
@@ -450,6 +472,8 @@ def run_investment_committee(
         "horizon_mode": "SWING_5D",
         "ml_win_prob": None,
         "ml_rank_percentile": None,
+        "timemachine_stats": None,
+        "catalyst_flags": None,
         "hard_veto_triggered": False,
         "price_history_map": None,
         "injected_rule_ids": [],

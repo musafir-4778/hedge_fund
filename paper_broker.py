@@ -4,20 +4,25 @@ Executes paper orders with realistic delivery transaction taxes (STT, SEBI,
 stamp duty, and bid-ask slippage), and performs deterministic 5-minute stop/target checks.
 """
 
+import json
 import logging
+import os
 from datetime import datetime, timedelta
-from typing import Dict, Any, Optional
+from typing import Dict, Any, List, Optional, Tuple
 import yfinance as yf
 
 from config import (
     MAX_ACTIVE_POSITIONS,
     MAX_SINGLE_STOCK_PCT,
     MAX_SECTOR_EXPOSURE_PCT,
+    MAX_PORTFOLIO_RISK_PER_TRADE,
     DEFAULT_HOLDING_DAYS,
     STT_PCT,
     EXCHANGE_AND_SEBI_PCT,
     STAMP_DUTY_BUY_PCT,
     ESTIMATED_SLIPPAGE_PCT,
+    REQUIRE_BROKER_CONFIRMATION,
+    get_pending_orders_path,
 )
 from database import (
     get_portfolio_account,
@@ -54,6 +59,93 @@ def compute_sell_charges(trade_value: float) -> float:
     """Calculates STT, NSE turnover, SEBI, and slippage on sell (no stamp duty)."""
     pct = STT_PCT + EXCHANGE_AND_SEBI_PCT + ESTIMATED_SLIPPAGE_PCT
     return round(trade_value * pct, 2)
+
+
+def load_pending_orders(tickets_path: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Loads persisted order tickets from `data/pending_orders.json` safely."""
+    path = tickets_path or get_pending_orders_path()
+    if not os.path.exists(path):
+        return []
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def write_order_ticket(ticket: Dict[str, Any], tickets_path: Optional[str] = None) -> Dict[str, Any]:
+    """Upserts an explicit order ticket into `data/pending_orders.json` atomically."""
+    path = tickets_path or get_pending_orders_path()
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    existing = load_pending_orders(tickets_path=path)
+    tid = ticket.get("ticket_id")
+    updated = False
+    for idx, row in enumerate(existing):
+        if row.get("ticket_id") == tid:
+            existing[idx] = ticket
+            updated = True
+            break
+    if not updated:
+        existing.append(ticket)
+    tmp_path = path + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        json.dump(existing, f, indent=2)
+    os.replace(tmp_path, path)
+    return ticket
+
+
+def validate_and_build_order_ticket(
+    ticker: str,
+    action: str,
+    qty: int,
+    entry_price: float,
+    stop_loss: float,
+    target_price: float,
+    total_nav: float,
+    ticket_date: Optional[str] = None,
+    status: str = "PENDING_CONFIRMATION",
+    tickets_path: Optional[str] = None,
+) -> Tuple[Dict[str, Any], bool]:
+    """Constructs a durable order ticket and applies the REFUSED_STOP_TOO_WIDE hard gate."""
+    day_str = (ticket_date or get_ist_now())[:10]
+    ticket_id = f"{day_str}_{ticker}_{action}"
+    risk_per_share = max(0.0, float(entry_price) - float(stop_loss)) if action == "BUY" else 0.0
+    max_loss_inr = round(risk_per_share * max(0, int(qty)), 2)
+    risk_pct_nav = round((max_loss_inr / total_nav) * 100.0, 2) if total_nav > 0 else 0.0
+    max_risk_budget_inr = round(total_nav * MAX_PORTFOLIO_RISK_PER_TRADE, 2) if total_nav > 0 else 0.0
+
+    approved = True
+    refusal_reason = None
+    if int(qty) < 1:
+        approved = False
+        status = "REFUSED_ZERO_QTY"
+        refusal_reason = "Computed quantity < 1 share."
+    elif action == "BUY" and total_nav > 0 and max_loss_inr > (max_risk_budget_inr + 1e-6):
+        approved = False
+        status = "REFUSED_STOP_TOO_WIDE"
+        refusal_reason = (
+            f"Stop risk ₹{max_loss_inr:,.2f} ({risk_pct_nav:.2f}% NAV) exceeds max risk budget "
+            f"₹{max_risk_budget_inr:,.2f} ({MAX_PORTFOLIO_RISK_PER_TRADE*100:.2f}% NAV)."
+        )
+
+    ticket = {
+        "ticket_id": ticket_id,
+        "ticker": ticker,
+        "action": action,
+        "qty": int(qty),
+        "entry_price": round(float(entry_price), 2),
+        "stop_loss": round(float(stop_loss), 2),
+        "target_price": round(float(target_price), 2),
+        "max_loss_inr": max_loss_inr,
+        "risk_pct_nav": risk_pct_nav,
+        "status": status,
+        "timestamp_ist": get_ist_now(),
+    }
+    if refusal_reason:
+        ticket["refusal_reason"] = refusal_reason
+    write_order_ticket(ticket, tickets_path=tickets_path)
+    return ticket, approved
 
 
 def compute_half_kelly_allocation(
@@ -183,12 +275,37 @@ def execute_buy_decision(
                 acc = get_portfolio_account()
                 cash = acc["cash"]
 
+    # Explicit Order-Ticket Contract & REFUSED_STOP_TOO_WIDE Hard Gate
+    ticket_status = "PENDING_CONFIRMATION" if REQUIRE_BROKER_CONFIRMATION else "EXECUTED_PAPER"
+    ticket, approved = validate_and_build_order_ticket(
+        ticker=ticker,
+        action="BUY",
+        qty=qty,
+        entry_price=current_price,
+        stop_loss=decision.stop_loss_price,
+        target_price=decision.target_price,
+        total_nav=total_nav,
+        status=ticket_status,
+    )
+    if not approved:
+        logger.warning(f"[Broker Ticket] {ticket['status']} for {ticker}: {ticket.get('refusal_reason')}")
+        return None
+    if REQUIRE_BROKER_CONFIRMATION:
+        logger.info(f"[Broker Ticket] {ticket['ticket_id']} awaiting live-broker confirmation.")
+        try:
+            from notifier import notify_order_ticket_pending
+            notify_order_ticket_pending(ticket)
+        except Exception as e:
+            logger.debug(f"[Broker] Pending ticket notification failed: {e}")
+        return {"ticket": ticket, "status": "PENDING_CONFIRMATION", "ticker": ticker, "action": "BUY", "qty": qty}
+
     # Deduct cash
     new_cash = cash - total_cost
     update_cash(new_cash)
 
-    # Save thesis snapshot (include injected_rule_ids for effectiveness tracking)
+    # Save thesis snapshot (include injected_rule_ids & horizon_mode for flat-by-close checks)
     snap_indicators = dict(tech or {})
+    snap_indicators["horizon_mode"] = state.get("horizon_mode") or "SWING_5D"
     if state.get("injected_rule_ids"):
         snap_indicators["injected_rule_ids"] = state["injected_rule_ids"]
     snap_id = save_thesis_snapshot(
@@ -332,6 +449,17 @@ def execute_sell(
 
     # Remove position
     remove_position(ticker)
+    validate_and_build_order_ticket(
+        ticker=ticker,
+        action="SELL",
+        qty=qty,
+        entry_price=execution_price,
+        stop_loss=float(pos.get("stop_loss", execution_price)),
+        target_price=float(pos.get("target_price", execution_price)),
+        total_nav=max(1.0, new_cash),
+        ticket_date=actual_sell_date,
+        status="EXECUTED_PAPER",
+    )
 
     logger.info(
         f"[Broker] SOLD {qty} shares of {ticker} @ ₹{execution_price:,.2f} ({exit_reason}). "
@@ -471,6 +599,16 @@ def check_intraday_stops_and_targets() -> int:
             if tightened_stop > stop_loss:
                 update_position_stop_loss(ticker, tightened_stop)
                 logger.info(f"[Intraday Guard] TARGET CROSSED for {ticker} (₹{current_price} >= ₹{target}): Ratcheted stop to ₹{tightened_stop} (1.5x ATR) to ride winner!")
+                try:
+                    from notifier import notify_trade_alert_event
+                    notify_trade_alert_event(
+                        "TARGET_HIT_TRAIL_TIGHTENED",
+                        ticker,
+                        current_price,
+                        f"Trailing stop tightened to ₹{tightened_stop:,.2f} (1.5x ATR)",
+                    )
+                except Exception:
+                    pass
         elif now_str >= max_hold:
             logger.info(f"[Intraday Guard] TIME STOP EXPIRED for {ticker}: Max hold date reached.")
             execute_sell(ticker, current_price, "TIME_STOP_EXPIRED", "30-Day Holding Horizon Expired")
