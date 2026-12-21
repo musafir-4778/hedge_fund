@@ -1060,6 +1060,87 @@ class TestWealthAgentOffice(unittest.TestCase):
             daemon.handle_hourly_run(force=False, skip_if_ran_this_hour=True)
             guard_mock.assert_not_called()
 
+    def test_27_stock_gat_gnn_parity_and_fallback(self):
+        """Validates Tier 2 StockGAT pure-NumPy inference, PyG parity (if installed), and clean fallback."""
+        from ml_ranker import (
+            FEATURE_COLUMNS,
+            STOCK_GAT_NPZ_FILENAME,
+            build_static_graph_edges,
+            load_ml_artifacts,
+            load_v3_graph_resources,
+            predict_stock_gat_np,
+            reset_ml_cache,
+            score_candidates,
+        )
+
+        # 1. Production bundle includes StockGAT weights and produces graph_peer_score
+        reset_ml_cache()
+        bundle = load_ml_artifacts(force_reload=True)
+        self.assertIsNotNone(bundle)
+        self.assertIsNotNone(bundle.get("stock_gat"))
+        gnn_meta = (bundle["manifest"] or {}).get("gnn_model") or {}
+        self.assertGreater(float(gnn_meta.get("oos_rank_ic", 0.0)), 0.02)
+
+        res = load_v3_graph_resources()
+        self.assertIsNotNone(res)
+        tickers = res["tickers"][:18]
+        rng = np.random.default_rng(19)
+        df_syn = pd.DataFrame({
+            "date": [pd.Timestamp("2026-12-21")] * len(tickers),
+            "ticker": tickers,
+            **{c: rng.normal(0.0, 1.0, len(tickers)).astype("float32") for c in FEATURE_COLUMNS},
+        })
+
+        np_preds = predict_stock_gat_np(bundle["stock_gat"], df_syn)
+        self.assertIsNotNone(np_preds)
+        self.assertEqual(np_preds.shape, (len(tickers),))
+        self.assertTrue(np.all(np.isfinite(np_preds)))
+
+        scored = score_candidates(df_syn)
+        self.assertIsNotNone(scored)
+        self.assertIn("graph_peer_score", scored.columns)
+
+        # 2. Exact PyG vs NumPy parity when PyTorch + PyG are installed locally
+        try:
+            import torch
+            from train_stock_gnn import build_stock_gat_model
+
+            ckpt = torch.load(os.path.join(bundle["models_dir"], "stock_gat.pt"), map_location="cpu", weights_only=False)
+            model = build_stock_gat_model(
+                ckpt["in_channels"], ckpt["hidden_channels"], ckpt["heads"], ckpt["dropout"]
+            )
+            model.load_state_dict(ckpt["state_dict"])
+            model.eval()
+            src, dst = build_static_graph_edges(tickers)
+            raw = df_syn[FEATURE_COLUMNS].to_numpy(dtype=np.float32)
+            is_rl = np.array([
+                c.startswith(("rank_", "within_sec_rank_")) or c.endswith("_breadth_sma50") or c == "sma50_above_sma200"
+                for c in FEATURE_COLUMNS
+            ])
+            mu = raw.mean(axis=0, keepdims=True)
+            sd = np.maximum(raw.std(axis=0, keepdims=True), 1e-6)
+            x_n = np.clip((raw - mu) / sd, -4.0, 4.0)
+            x_n[:, is_rl] = np.clip((raw[:, is_rl] - 0.5) * 2.0, -2.0, 2.0)
+            with torch.no_grad():
+                pt_preds = model(torch.from_numpy(x_n), torch.tensor(np.vstack([src, dst]), dtype=torch.long)).numpy()
+            self.assertLess(float(np.max(np.abs(pt_preds - np_preds))), 1e-4)
+        except ImportError:
+            pass
+
+        # 3. Graceful fallback when stock_gat_weights.npz is absent
+        with tempfile.TemporaryDirectory(prefix="ml_nognn_") as no_gnn_dir:
+            for fn in os.listdir(bundle["models_dir"]):
+                if fn not in (STOCK_GAT_NPZ_FILENAME, "stock_gat.pt"):
+                    src_f = os.path.join(bundle["models_dir"], fn)
+                    if os.path.isfile(src_f):
+                        import shutil
+                        shutil.copy2(src_f, os.path.join(no_gnn_dir, fn))
+            reset_ml_cache()
+            scored_no_gnn = score_candidates(df_syn, models_dir=no_gnn_dir)
+            self.assertIsNotNone(scored_no_gnn)
+            self.assertIn("ml_win_prob", scored_no_gnn.columns)
+            reset_ml_cache()
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1425,5 +1425,29 @@
       0.701089
     ]
   },
-  "trained_at_utc": "2026-12-18T02:07:17.560235+00:00"
+  "trained_at_utc": "2026-12-18T02:07:17.560235+00:00",
+  "gnn_model": {
+    "architecture": "StockGAT(GATv2Conv, hidden=48, heads=4)",
+    "pt_artifact": "stock_gat.pt",
+    "npz_artifact": "stock_gat_weights.npz",
+    "best_epoch": 2,
+    "es_rank_ic": 0.09662,
+    "oos_rank_ic": 0.11029,
+    "oos_icir": 27.841,
+    "oos_pooled_ic": 0.10147,
+    "oos_liq10_ic": 0.10045,
+    "oos_nifty500_ic": 0.0639,
+    "decile_spread": 0.03113,
+    "top_decile_excess_ret": 0.01279,
+    "top_decile_win_rate": 0.5227,
+    "blend_weight": 0.0,
+    "v3_baseline_ic": 0.13347,
+    "blended_oos_ic": 0.13347,
+    "blended_liq10_ic": 0.12148,
+    "blended_nifty500_ic": 0.08272,
+    "gnn_z_mean": -0.076792,
+    "gnn_z_std": 0.20271,
+    "gates_passed": true,
+    "trained_at_utc": "2026-12-21T17:14:37.439208+00:00"
+  }
 }

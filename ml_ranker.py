@@ -10,7 +10,7 @@ import json
 import logging
 import os
 import threading
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
@@ -28,6 +28,8 @@ CATBOOST_FILENAME = "catboost_swing_ranker.joblib"
 CHAMP_AUX_FILENAME = "champ_auxiliary_experts.joblib"
 HMM_FILENAME = "hmm_regime_model.joblib"
 MANIFEST_FILENAME = "feature_manifest.json"
+STOCK_GAT_PT_FILENAME = "stock_gat.pt"
+STOCK_GAT_NPZ_FILENAME = "stock_gat_weights.npz"
 V3_STATIC_TEXT_FILE = "nse_static_graph_v3_text.npz"
 V3_STATIC_TEXT2_FILE = "nse_static_graph_v3_text2.npz"
 V3_STATIC_THEME_FILE = "nse_static_graph_v3_theme.npz"
@@ -1498,12 +1500,22 @@ def load_ml_artifacts(
 
             hmm_model = joblib.load(hmm_path) if os.path.exists(hmm_path) else None
 
+            stock_gat_weights = None
+            gat_npz_path = os.path.join(target_dir, STOCK_GAT_NPZ_FILENAME)
+            if os.path.exists(gat_npz_path):
+                try:
+                    with np.load(gat_npz_path, allow_pickle=True) as zf:
+                        stock_gat_weights = {k: zf[k] for k in zf.files}
+                except Exception as ge:
+                    logger.debug(f"[ML Ranker] Optional StockGAT weights load skipped: {ge}")
+
             bundle = {
                 "lgbm": lgbm_model,
                 "xgb": xgb_model,
                 "catboost": cat_model,
                 "aux_experts": aux_experts,
                 "hmm": hmm_model,
+                "stock_gat": stock_gat_weights,
                 "manifest": manifest,
                 "models_dir": target_dir,
             }
@@ -1512,6 +1524,235 @@ def load_ml_artifacts(
         except Exception as e:
             logger.warning(f"[ML Ranker] Failed to load ML artifacts from {target_dir}: {e}")
             return None
+
+
+def build_static_graph_edges(
+    tickers: List[str],
+    sector_groups: Optional[List[str]] = None,
+    data_dir: Optional[str] = None,
+    text_k: int = 8,
+    theme_k: int = 6,
+    fine_k: int = 4,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Builds sparse directed static peer edges (`src -> dst`) matching `StockGAT` training topology."""
+    n = len(tickers)
+    if n < 2:
+        return np.zeros(0, dtype=np.int32), np.zeros(0, dtype=np.int32)
+
+    t2i = {t: i for i, t in enumerate(tickers)}
+    res = load_v3_graph_resources(data_dir=data_dir)
+    src_parts: List[np.ndarray] = []
+    dst_parts: List[np.ndarray] = []
+
+    def _add_csr_topk(W_csr: Any, k: int) -> None:
+        indptr = W_csr.indptr
+        indices = W_csr.indices
+        data = W_csr.data
+        for dst_i in range(n):
+            p0, p1 = int(indptr[dst_i]), int(indptr[dst_i + 1])
+            if p1 <= p0:
+                continue
+            cols = indices[p0:p1]
+            vals = data[p0:p1]
+            if len(cols) > k:
+                top_pos = np.argpartition(vals, -k)[-k:]
+                cols = cols[top_pos]
+                vals = vals[top_pos]
+            keep = cols[vals > 0.0]
+            if len(keep) > 0:
+                src_parts.append(keep.astype(np.int32))
+                dst_parts.append(np.full(len(keep), dst_i, dtype=np.int32))
+
+    if res is not None:
+        W_text = _v3_remap_csr_matrix(res["W_text"], res["ticker_to_idx"], tickers)
+        W_theme = _v3_remap_csr_matrix(res["W_theme"], res["ticker_to_idx"], tickers)
+        _add_csr_topk(W_text, text_k)
+        _add_csr_topk(W_theme, theme_k)
+
+        fine_map = res.get("fine_industry", {})
+        by_ind: Dict[str, List[int]] = {}
+        for tk, idx in t2i.items():
+            ind = fine_map.get(tk, "Other")
+            if ind and ind != "Other":
+                by_ind.setdefault(ind, []).append(idx)
+        for members in by_ind.values():
+            if len(members) < 2:
+                continue
+            arr = np.asarray(members, dtype=np.int32)
+            for pos, dst_i in enumerate(arr):
+                peers = np.delete(arr, pos)
+                if len(peers) > fine_k:
+                    peers = peers[:fine_k]
+                src_parts.append(peers)
+                dst_parts.append(np.full(len(peers), dst_i, dtype=np.int32))
+
+    if not src_parts and sector_groups and len(sector_groups) == n:
+        by_sec: Dict[str, List[int]] = {}
+        for idx, sg in enumerate(sector_groups):
+            by_sec.setdefault(str(sg or "Other"), []).append(idx)
+        for members in by_sec.values():
+            if len(members) < 2:
+                continue
+            arr = np.asarray(members, dtype=np.int32)
+            for pos, dst_i in enumerate(arr):
+                peers = np.delete(arr, pos)[:fine_k]
+                src_parts.append(peers)
+                dst_parts.append(np.full(len(peers), dst_i, dtype=np.int32))
+
+    if not src_parts:
+        return np.zeros(0, dtype=np.int32), np.zeros(0, dtype=np.int32)
+
+    s_all = np.concatenate(src_parts)
+    d_all = np.concatenate(dst_parts)
+    keep = s_all != d_all
+    if not np.any(keep):
+        return np.zeros(0, dtype=np.int32), np.zeros(0, dtype=np.int32)
+    pairs = (s_all[keep].astype(np.int64) * n) + d_all[keep].astype(np.int64)
+    uniq = np.unique(pairs)
+    return (uniq // n).astype(np.int32), (uniq % n).astype(np.int32)
+
+
+def _layer_norm_np(x: np.ndarray, weight: np.ndarray, bias: np.ndarray, eps: float = 1e-5) -> np.ndarray:
+    """Applies exact PyTorch LayerNorm over the trailing axis."""
+    mu = x.mean(axis=-1, keepdims=True)
+    var = np.mean((x - mu) ** 2, axis=-1, keepdims=True)
+    return ((x - mu) / np.sqrt(var + eps)).astype(np.float32) * weight + bias
+
+
+def _elu_np(x: np.ndarray) -> np.ndarray:
+    """Applies exact ELU(alpha=1.0) nonlinearity."""
+    return np.where(x > 0.0, x, np.expm1(np.clip(x, -20.0, 0.0))).astype(np.float32)
+
+
+def _gatv2_conv_np(
+    x: np.ndarray,
+    src: np.ndarray,
+    dst: np.ndarray,
+    lin_l_w: np.ndarray,
+    lin_l_b: np.ndarray,
+    lin_r_w: np.ndarray,
+    lin_r_b: np.ndarray,
+    att: np.ndarray,
+    gat_bias: np.ndarray,
+    heads: int,
+    concat: bool = True,
+    negative_slope: float = 0.2,
+) -> np.ndarray:
+    """Zero-PyTorch CPU forward pass mathematically identical to PyG GATv2Conv(add_self_loops=True)."""
+    n = x.shape[0]
+    out_c = lin_l_w.shape[0] // heads
+    x_l = (x @ lin_l_w.T + lin_l_b).reshape(n, heads, out_c)
+    x_r = (x @ lin_r_w.T + lin_r_b).reshape(n, heads, out_c)
+
+    keep = src != dst
+    self_idx = np.arange(n, dtype=np.int32)
+    s_all = np.concatenate([src[keep], self_idx])
+    d_all = np.concatenate([dst[keep], self_idx])
+
+    msg = x_l[s_all] + x_r[d_all]
+    msg_act = np.where(msg >= 0.0, msg, negative_slope * msg)
+    att_scores = (msg_act * att).sum(axis=-1)
+
+    max_dst = np.full((n, heads), -1e30, dtype=np.float32)
+    np.maximum.at(max_dst, d_all, att_scores)
+    exp_s = np.exp(att_scores - max_dst[d_all]).astype(np.float32)
+    sum_dst = np.zeros((n, heads), dtype=np.float32)
+    np.add.at(sum_dst, d_all, exp_s)
+    alpha = exp_s / np.maximum(sum_dst[d_all], 1e-12)
+
+    out = np.zeros((n, heads, out_c), dtype=np.float32)
+    np.add.at(out, d_all, x_l[s_all] * alpha[:, :, None])
+    out = out.reshape(n, heads * out_c) if concat else out.mean(axis=1)
+    return (out + gat_bias).astype(np.float32)
+
+
+def predict_stock_gat_np(
+    gat_weights: Dict[str, Any],
+    df_features: pd.DataFrame,
+    edge_index: Optional[Tuple[np.ndarray, np.ndarray]] = None,
+    data_dir: Optional[str] = None,
+) -> Optional[np.ndarray]:
+    """Runs dependency-free CPU StockGAT forward pass across a daily snapshot of stocks."""
+    if not gat_weights or df_features is None or df_features.empty:
+        return None
+    try:
+        feat_names = [str(c) for c in gat_weights["__feature_names__"].tolist()]
+        meta = gat_weights["__meta__"]
+        heads = int(meta[2])
+        fb_mean = np.asarray(gat_weights["__fallback_mean__"], dtype=np.float32)
+        fb_std = np.maximum(np.asarray(gat_weights["__fallback_std__"], dtype=np.float32), 1e-6)
+
+        X_df = df_features.copy()
+        for col in feat_names:
+            if col not in X_df.columns:
+                X_df[col] = np.float32(0.5 if (col.startswith("rank_") or col == "subind_breadth_sma50") else 0.0)
+        raw = (
+            X_df[feat_names]
+            .replace([np.inf, -np.inf], np.nan)
+            .fillna(0.0)
+            .to_numpy(dtype=np.float32)
+        )
+
+        is_rank_like = np.array(
+            [c.startswith(("rank_", "within_sec_rank_")) or c.endswith("_breadth_sma50") or c == "sma50_above_sma200" for c in feat_names],
+            dtype=bool,
+        )
+        dates_arr = pd.to_datetime(X_df["date"]).to_numpy() if "date" in X_df.columns else np.zeros(len(X_df), dtype=np.int64)
+        X_norm = np.empty_like(raw, dtype=np.float32)
+        for d_val in np.unique(dates_arr):
+            mask = dates_arr == d_val
+            blk = raw[mask]
+            if len(blk) >= 5:
+                mu = blk.mean(axis=0, keepdims=True)
+                sd = np.maximum(blk.std(axis=0, keepdims=True), 1e-6)
+                z = np.clip((blk - mu) / sd, -4.0, 4.0)
+            else:
+                z = np.clip((blk - fb_mean[None, :]) / fb_std[None, :], -4.0, 4.0)
+            if np.any(is_rank_like):
+                z[:, is_rank_like] = np.clip((blk[:, is_rank_like] - 0.5) * 2.0, -2.0, 2.0)
+            X_norm[mask] = z
+
+        preds = np.zeros(len(X_df), dtype=np.float32)
+        for d_val in np.unique(dates_arr):
+            mask = dates_arr == d_val
+            idx_pos = np.flatnonzero(mask)
+            x_d = X_norm[idx_pos]
+            if edge_index is not None and len(np.unique(dates_arr)) == 1:
+                src_d, dst_d = edge_index[0].astype(np.int32), edge_index[1].astype(np.int32)
+            else:
+                tickers_d = X_df.iloc[idx_pos]["ticker"].astype(str).tolist() if "ticker" in X_df.columns else [str(i) for i in range(len(idx_pos))]
+                secs_d = X_df.iloc[idx_pos]["sector_group"].astype(str).tolist() if "sector_group" in X_df.columns else None
+                src_d, dst_d = build_static_graph_edges(tickers_d, sector_groups=secs_d, data_dir=data_dir)
+
+            h0 = _elu_np(
+                _layer_norm_np(
+                    x_d @ gat_weights["in_proj.weight"].T + gat_weights["in_proj.bias"],
+                    gat_weights["in_norm.weight"],
+                    gat_weights["in_norm.bias"],
+                )
+            )
+            g1 = _gatv2_conv_np(
+                h0, src_d, dst_d,
+                gat_weights["gat1.lin_l.weight"], gat_weights["gat1.lin_l.bias"],
+                gat_weights["gat1.lin_r.weight"], gat_weights["gat1.lin_r.bias"],
+                gat_weights["gat1.att"], gat_weights["gat1.bias"],
+                heads=heads, concat=True,
+            )
+            h1 = _elu_np(_layer_norm_np(g1, gat_weights["norm1.weight"], gat_weights["norm1.bias"]))
+            g2 = _gatv2_conv_np(
+                h1, src_d, dst_d,
+                gat_weights["gat2.lin_l.weight"], gat_weights["gat2.lin_l.bias"],
+                gat_weights["gat2.lin_r.weight"], gat_weights["gat2.lin_r.bias"],
+                gat_weights["gat2.att"], gat_weights["gat2.bias"],
+                heads=1, concat=False,
+            )
+            h2 = _layer_norm_np(_elu_np(g2), gat_weights["norm2.weight"], gat_weights["norm2.bias"])
+            fused = np.concatenate([h0, h2], axis=-1)
+            preds[idx_pos] = (fused @ gat_weights["score_head.weight"].T + gat_weights["score_head.bias"]).reshape(-1)
+        return preds
+    except Exception as ge:
+        logger.debug(f"[ML Ranker] StockGAT CPU inference skipped ({ge}).")
+        return None
 
 
 def _zscore_expert_output(
@@ -1626,6 +1867,22 @@ def score_candidates(
             ensemble_z = np.zeros(len(df_scored), dtype=np.float64)
             for k, vec in expert_vecs.items():
                 ensemble_z += (float(weights.get(k, 0.0)) / w_sum) * vec
+
+            gat_weights = bundle.get("stock_gat")
+            gnn_cfg = manifest.get("gnn_model") or {}
+            if gat_weights is not None:
+                gat_raw = predict_stock_gat_np(gat_weights, df_scored)
+                if gat_raw is not None:
+                    gnn_z = _zscore_expert_output(
+                        gat_raw,
+                        dates_arr,
+                        float(gnn_cfg.get("gnn_z_mean", 0.0)),
+                        float(gnn_cfg.get("gnn_z_std", 1.0)),
+                    )
+                    df_scored["graph_peer_score"] = np.round(gnn_z, 4)
+                    gnn_w = float(gnn_cfg.get("blend_weight", 0.0) or 0.0)
+                    if gnn_w > 0.0 and len(df_scored) >= 5:
+                        ensemble_z = (1.0 - gnn_w) * ensemble_z + gnn_w * gnn_z
 
             cal_a = float(manifest.get("win_prob_cal_a", 0.45))
             cal_b = float(manifest.get("win_prob_cal_b", -0.05))

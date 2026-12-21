@@ -136,16 +136,23 @@ def _attach_ml_scores_and_sort(
             survivors.sort(key=lambda x: x["rank_score"], reverse=True)
             return survivors
 
+        has_gnn = "graph_peer_score" in scored_df.columns
         prob_map = {
-            row["ticker"]: (float(row["ml_win_prob"]), float(row["ml_rank_percentile"]))
+            row["ticker"]: (
+                float(row["ml_win_prob"]),
+                float(row["ml_rank_percentile"]),
+                float(row["graph_peer_score"]) if has_gnn and pd.notna(row.get("graph_peer_score")) else None,
+            )
             for _, row in scored_df.iterrows()
         }
         scored_any = False
         for cand in survivors:
             if cand["ticker"] in prob_map:
-                prob, pct = prob_map[cand["ticker"]]
+                prob, pct, gnn_s = prob_map[cand["ticker"]]
                 cand["ml_win_prob"] = round(prob, 4)
                 cand["ml_rank_percentile"] = round(pct, 4)
+                if gnn_s is not None:
+                    cand["graph_peer_score"] = round(gnn_s, 4)
                 scored_any = True
 
         if scored_any:

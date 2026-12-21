@@ -1,0 +1,4 @@
+# Optional GPU Training Dependencies for Tier 2 StockGAT (local RTX 4060 training)
+# Keep lightweight CPU inference in requirements.txt for headless GitHub Actions.
+torch>=2.5.0
+torch-geometric>=2.5.0
