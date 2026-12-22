@@ -165,7 +165,7 @@ def _attach_ml_scores_and_sort(
             )
             return survivors
     except Exception as e:
-        logger.debug(f"[ML Ranker] Screener integration fallback ({e}).")
+        logger.warning(f"[ML Ranker] Screener integration fallback ({e}).")
 
     survivors.sort(key=lambda x: x["rank_score"], reverse=True)
     return survivors

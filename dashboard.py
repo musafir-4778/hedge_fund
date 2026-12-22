@@ -548,10 +548,15 @@ def build_dashboard_payload(
     tot_ret_pct = ((live_nav / init_cap) - 1.0) * 100.0 if init_cap > 0 else 0.0
     unrealized_pnl = live_holdings_val - cost_holdings_val
 
-    # Alpha, Beta, Sharpe & Max Drawdown from NAV history
-    alpha_pct, beta_val, sharpe_val, max_dd_pct = 0.0, 1.0, 0.0, 0.0
-    if len(nav_history) >= 2:
-        ndf = pd.DataFrame(nav_history)
+    # Alpha, Beta, Sharpe & Max Drawdown from real NAV history (filter legacy 24000/22000 dummy rows)
+    alpha_pct, excess_ret_pct, beta_val, sharpe_val, max_dd_pct = 0.0, 0.0, 1.0, 0.0, 0.0
+    valid_nav_history = [
+        r for r in nav_history
+        if float(r.get("nifty50_close") or 0.0) > 0.0
+        and not (abs(float(r.get("nifty50_close") or 0.0) - 24000.0) < 1e-6 and abs(float(r.get("nifty500_close") or 0.0) - 22000.0) < 1e-6)
+    ]
+    if len(valid_nav_history) >= 2:
+        ndf = pd.DataFrame(valid_nav_history)
         ndf["port_ret"] = ndf["total_nav"].pct_change()
         ndf["nifty_ret"] = ndf["nifty50_close"].pct_change()
         clean = ndf.dropna()
@@ -564,20 +569,23 @@ def build_dashboard_payload(
             var_n = float(np.var(clean["nifty_ret"]))
             if var_n > 0:
                 beta_val = round(float(np.cov(clean["port_ret"], clean["nifty_ret"])[0][1] / var_n), 2)
+            n_sessions = max(len(ndf) - 1, 1)
+            period_rf = 0.065 * (n_sessions / 252.0)
             p_cum = (ndf["total_nav"].iloc[-1] / ndf["total_nav"].iloc[0]) - 1.0
             n_cum = (ndf["nifty50_close"].iloc[-1] / ndf["nifty50_close"].iloc[0]) - 1.0
-            alpha_pct = round((p_cum - (0.065 + beta_val * (n_cum - 0.065))) * 100.0, 2)
+            excess_ret_pct = round((p_cum - n_cum) * 100.0, 2)
+            alpha_pct = round((p_cum - (period_rf + beta_val * (n_cum - period_rf))) * 100.0, 2)
         nav_s = ndf["total_nav"]
         rmax = nav_s.cummax()
         max_dd_pct = round(float(((nav_s - rmax) / rmax).min()) * 100.0, 2)
 
     # Normalized Base-100 equity curve for SVG visualization
     nav_series_norm: List[Dict[str, Any]] = []
-    if nav_history:
-        b_nav = float(nav_history[0].get("total_nav") or 1.0)
-        b_n50 = float(nav_history[0].get("nifty50_close") or 1.0)
-        b_n500 = float(nav_history[0].get("nifty500_close") or 1.0)
-        for row in nav_history:
+    if valid_nav_history:
+        b_nav = float(valid_nav_history[0].get("total_nav") or 1.0)
+        b_n50 = float(valid_nav_history[0].get("nifty50_close") or 1.0)
+        b_n500 = float(valid_nav_history[0].get("nifty500_close") or 1.0)
+        for row in valid_nav_history:
             nav_series_norm.append({
                 **row,
                 "port_idx": round((float(row["total_nav"]) / b_nav) * 100.0, 2) if b_nav > 0 else 100.0,
@@ -651,6 +659,7 @@ def build_dashboard_payload(
             "total_return_inr": round(tot_ret_inr, 2),
             "total_return_pct": round(tot_ret_pct, 2),
             "alpha_pct": alpha_pct,
+            "excess_return_pct": excess_ret_pct,
             "beta": beta_val,
             "sharpe_ratio": sharpe_val,
             "max_drawdown_pct": max_dd_pct,

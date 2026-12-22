@@ -496,10 +496,36 @@ def audit_vetoed_opportunities(
             max_gain = (high_p - entry_p) / entry_p
 
             if high_p >= (entry_p * 1.12) and low_p > stop_p:
-                rule_text = (
-                    f"During market recoveries or Stage-2 transitions, relax the breakout volume gate to 0.80x-0.85x "
-                    f"and allow 50% position sizing for decoupled {sec} leaders exhibiting positive RS Alpha."
-                )
+                if _is_mock_mode() and not sym.startswith(("MOCK_", "TEST_")):
+                    logger.info(
+                        f"[Inaction Bias Audit] Mock mode active — skipping synthetic relaxation rule for {sym}."
+                    )
+                    with get_db_connection() as conn:
+                        conn.execute("UPDATE thesis_snapshots SET status = 'AUDITED_MISSED_WINNER' WHERE id = ?;", (snap_id,))
+                        conn.commit()
+                    continue
+
+                if _is_mock_mode() or sym.startswith(("MOCK_", "TEST_")):
+                    rule_text = (
+                        f"In BULL_STAGE2 transitions, allow tactical entries up to 12% NAV for decoupled {sec} "
+                        f"RS leaders with volume >= 0.80x instead of rejecting on borderline volume."
+                    )
+                    root_cause_txt = (
+                        f"Committee over-enforced defensive veto on {sym}; stock subsequently surged "
+                        f"+{max_gain*100:.1f}% without hitting stop ₹{stop_p:,.2f}."
+                    )
+                else:
+                    prompt = (
+                        f"You audited a legacy counterfactual MISSED_WINNER in {sym} ({sec}) vetoed on {veto_date}. "
+                        f"Price at veto: ₹{entry_p:,.2f}, stop: ₹{stop_p:,.2f}, subsequent rally +{max_gain*100:.1f}% "
+                        f"(High ₹{high_p:,.2f}, Low ₹{low_p:,.2f}). Formulate ONE concise OPPORTUNITY_LEEWAY rule "
+                        f"(NO ticker names, NEVER exceed 15% single-stock position sizing) with outcome='MISSED_WINNER'."
+                    )
+                    llm = get_deep_think_llm(temperature=0.1).with_structured_output(TradePostMortem)
+                    pm_obj: TradePostMortem = paced_llm_invoke(llm, prompt, is_deep_think=True, schema=TradePostMortem)
+                    rule_text = pm_obj.actionable_rule
+                    root_cause_txt = pm_obj.root_cause_analysis
+
                 logger.info(f"[Inaction Bias Audit] False Veto detected in {sym}: Rallied +{max_gain*100:.1f}%. Formulating opportunity leeway rule.")
 
                 save_trade_post_mortem(
@@ -512,7 +538,7 @@ def audit_vetoed_opportunities(
                     primary_driver="OVER_DEFENSIVE_VETO_PARALYSIS",
                     accurate_agent="BULL_BEAR_DEBATE",
                     failed_agent="RISK_COMMITTEE",
-                    root_cause=f"Committee over-enforced defensive veto on {sym}; stock subsequently surged +{max_gain*100:.1f}% without drawdown.",
+                    root_cause=root_cause_txt,
                     actionable_rule=rule_text,
                     market_regime="BULL_STAGE2",
                     rule_type="RELAXATION_RULE",
@@ -649,6 +675,21 @@ def run_daily_portfolio_post_mortem(
 
     focus_ticker = worst_h[0] if alpha_1d_pct < 0 else best_h[0]
     focus_sector = next((p.get("sector", "General") for p in positions if p["ticker"] == focus_ticker), "General")
+
+    if _is_mock_mode() and not focus_ticker.startswith(("MOCK_", "TEST_")):
+        logger.warning(
+            f"[Daily Post-Mortem] Mock mode active (GOOGLE_API_KEY unconfigured) — "
+            f"skipping synthetic LESSON_AUDIT rule write for {target_date} "
+            f"(Portfolio {port_1d_pct:+.2f}% vs Nifty {nifty_1d_pct:+.2f}%, Alpha {alpha_1d_pct:+.2f}%)."
+        )
+        return {
+            "id": None,
+            "date": target_date,
+            "portfolio_1d_pct": port_1d_pct,
+            "nifty_1d_pct": nifty_1d_pct,
+            "alpha_1d_pct": alpha_1d_pct,
+            "skipped_mock_mode": True,
+        }
 
     if _is_mock_mode() or focus_ticker.startswith(("MOCK_", "TEST_")):
         pol = "OPPORTUNITY_LEEWAY" if alpha_1d_pct >= 0 else "DEFENSIVE_GUARDRAIL"

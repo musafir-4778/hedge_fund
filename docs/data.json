@@ -1,11 +1,11 @@
 {
-  "generated_at_ist": "2026-12-22T16:20:00.633852+05:30",
+  "generated_at_ist": "2026-12-22T21:03:06.577721+05:30",
   "source_meta": {
     "active_source": "local",
     "local_latest_date": "2026-12-22",
-    "cloud_latest_date": "2026-12-21",
+    "cloud_latest_date": "2026-12-22",
     "cloud_ahead": false,
-    "origin_commit": "628eddd"
+    "origin_commit": "9aa1630"
   },
   "summary": {
     "initial_capital": 10000.0,
@@ -19,15 +19,16 @@
     "unrealized_pnl": -178.7,
     "total_return_inr": -290.05,
     "total_return_pct": -2.9,
-    "alpha_pct": -7.09,
-    "beta": 0.2,
+    "alpha_pct": 2.28,
+    "excess_return_pct": 1.01,
+    "beta": 1.7,
     "sharpe_ratio": -2.68,
     "max_drawdown_pct": -1.21,
     "open_positions_count": 6,
     "total_trades_count": 8,
-    "active_rules_count": 23,
+    "active_rules_count": 10,
     "vetoes_count": 3,
-    "quotes_fetched_at": "2026-12-22T16:20:00.625018+05:30"
+    "quotes_fetched_at": "2026-12-22T21:03:06.556324+05:30"
   },
   "benchmarks": {
     "nifty50": {
@@ -350,9 +351,9 @@
       "total_nav": 9775.37,
       "cash": 116.67,
       "invested_value": 9658.7,
-      "nifty50_close": 24000.0,
-      "nifty500_close": 22000.0,
-      "india_vix": 15.0,
+      "nifty50_close": 25900.6,
+      "nifty500_close": 24200.5,
+      "india_vix": 14.25,
       "active_positions_count": 5,
       "port_idx": 100.0,
       "nifty50_idx": 100.0,
@@ -363,13 +364,13 @@
       "total_nav": 9666.47,
       "cash": 116.67,
       "invested_value": 9549.8,
-      "nifty50_close": 24000.0,
-      "nifty500_close": 22000.0,
-      "india_vix": 15.0,
+      "nifty50_close": 25666.7,
+      "nifty500_close": 24001.4,
+      "india_vix": 14.58,
       "active_positions_count": 5,
       "port_idx": 98.89,
-      "nifty50_idx": 100.0,
-      "nifty500_idx": 100.0
+      "nifty50_idx": 99.1,
+      "nifty500_idx": 99.18
     },
     {
       "trade_date": "2026-12-17",
@@ -381,8 +382,8 @@
       "india_vix": 14.13,
       "active_positions_count": 6,
       "port_idx": 99.49,
-      "nifty50_idx": 106.92,
-      "nifty500_idx": 109.23
+      "nifty50_idx": 99.07,
+      "nifty500_idx": 99.29
     },
     {
       "trade_date": "2026-12-18",
@@ -394,8 +395,8 @@
       "india_vix": 13.35,
       "active_positions_count": 6,
       "port_idx": 100.55,
-      "nifty50_idx": 107.56,
-      "nifty500_idx": 109.86
+      "nifty50_idx": 99.67,
+      "nifty500_idx": 99.87
     },
     {
       "trade_date": "2026-12-21",
@@ -407,8 +408,8 @@
       "india_vix": 13.61,
       "active_positions_count": 6,
       "port_idx": 99.77,
-      "nifty50_idx": 106.51,
-      "nifty500_idx": 108.71
+      "nifty50_idx": 98.69,
+      "nifty500_idx": 98.83
     },
     {
       "trade_date": "2026-12-22",
@@ -420,8 +421,8 @@
       "india_vix": 13.38,
       "active_positions_count": 6,
       "port_idx": 99.33,
-      "nifty50_idx": 106.11,
-      "nifty500_idx": 108.13
+      "nifty50_idx": 98.32,
+      "nifty500_idx": 98.3
     }
   ],
   "trades": [
@@ -592,6 +593,58 @@
   ],
   "post_mortems": [
     {
+      "id": 301,
+      "snapshot_id": 0,
+      "ticker": "RULEBOOK_V2",
+      "sector": "All",
+      "closed_at": "2026-12-22T21:00:00+05:30",
+      "outcome": "LESSON_AUDIT",
+      "pnl_pct": 0.0,
+      "holding_days": 1,
+      "primary_driver": "RULEBOOK_V2_ROTATION",
+      "accurate_agent": "BULL_BEAR_DEBATE",
+      "failed_agent": "NONE",
+      "root_cause": "Dec 2026 forensic audit: legacy oversized holdings (>25% NAV) locked up capital while lagging Nifty 50.",
+      "actionable_rule": "In BULL_STAGE2, rotate out of legacy oversized holdings (>25% NAV) breaking below 20-SMA with negative 21d RS Alpha, and redeploy into top ML-ranked near-52W-high leaders (8%-15% sizing, >= 0.80x volume).",
+      "market_regime": "BULL_STAGE2",
+      "rule_type": "OPPORTUNITY_LEEWAY",
+      "success_score": 1.0,
+      "false_veto_count": 0,
+      "is_active": 1,
+      "applicable_regime": "BULL_STAGE2",
+      "rule_polarity": "OPPORTUNITY_LEEWAY",
+      "veto_count": 0,
+      "times_injected": 0,
+      "post_injection_wins": 0,
+      "post_injection_losses": 0
+    },
+    {
+      "id": 300,
+      "snapshot_id": 0,
+      "ticker": "RULEBOOK_V2",
+      "sector": "All",
+      "closed_at": "2026-12-22T21:00:00+05:30",
+      "outcome": "LESSON_AUDIT",
+      "pnl_pct": 0.0,
+      "holding_days": 1,
+      "primary_driver": "RULEBOOK_V2_GUARDRAIL",
+      "accurate_agent": "RISK_COMMITTEE",
+      "failed_agent": "NONE",
+      "root_cause": "Dec 2026 forensic audit: thin-volume drifts, circuit-limit spikes, and negative non-financial OCF hurt live execution.",
+      "actionable_rule": "In BULL_STAGE2, reject new entries with circuit-limit warnings, volume below 0.70x 20d avg, negative non-financial OCF, or sector weight >= 35%; cap single positions at 15% NAV (22% whole-share guard under \u20b950k).",
+      "market_regime": "BULL_STAGE2",
+      "rule_type": "DEFENSIVE_GUARDRAIL",
+      "success_score": 1.0,
+      "false_veto_count": 0,
+      "is_active": 1,
+      "applicable_regime": "BULL_STAGE2",
+      "rule_polarity": "DEFENSIVE_GUARDRAIL",
+      "veto_count": 0,
+      "times_injected": 0,
+      "post_injection_wins": 0,
+      "post_injection_losses": 0
+    },
+    {
       "id": 299,
       "snapshot_id": 0,
       "ticker": "ANGELONE.NS",
@@ -609,7 +662,7 @@
       "rule_type": "DEFENSIVE_GUARDRAIL",
       "success_score": 1.0,
       "false_veto_count": 0,
-      "is_active": 1,
+      "is_active": 0,
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
@@ -635,7 +688,7 @@
       "rule_type": "OPPORTUNITY_LEEWAY",
       "success_score": 1.0,
       "false_veto_count": 0,
-      "is_active": 1,
+      "is_active": 0,
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
@@ -661,7 +714,7 @@
       "rule_type": "OPPORTUNITY_LEEWAY",
       "success_score": 1.5,
       "false_veto_count": 0,
-      "is_active": 1,
+      "is_active": 0,
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
@@ -687,7 +740,7 @@
       "rule_type": "OPPORTUNITY_LEEWAY",
       "success_score": 1.5,
       "false_veto_count": 0,
-      "is_active": 1,
+      "is_active": 0,
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
@@ -713,7 +766,7 @@
       "rule_type": "OPPORTUNITY_LEEWAY",
       "success_score": 1.0,
       "false_veto_count": 0,
-      "is_active": 1,
+      "is_active": 0,
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
@@ -739,7 +792,7 @@
       "rule_type": "OPPORTUNITY_LEEWAY",
       "success_score": 1.5,
       "false_veto_count": 0,
-      "is_active": 1,
+      "is_active": 0,
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
@@ -765,7 +818,7 @@
       "rule_type": "OPPORTUNITY_LEEWAY",
       "success_score": 1.5,
       "false_veto_count": 0,
-      "is_active": 1,
+      "is_active": 0,
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
@@ -791,7 +844,7 @@
       "rule_type": "OPPORTUNITY_LEEWAY",
       "success_score": 1.5,
       "false_veto_count": 0,
-      "is_active": 1,
+      "is_active": 0,
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
@@ -817,7 +870,7 @@
       "rule_type": "OPPORTUNITY_LEEWAY",
       "success_score": 1.5,
       "false_veto_count": 0,
-      "is_active": 1,
+      "is_active": 0,
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
@@ -843,7 +896,7 @@
       "rule_type": "OPPORTUNITY_LEEWAY",
       "success_score": 1.5,
       "false_veto_count": 0,
-      "is_active": 1,
+      "is_active": 0,
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
@@ -869,7 +922,7 @@
       "rule_type": "OPPORTUNITY_LEEWAY",
       "success_score": 1.5,
       "false_veto_count": 0,
-      "is_active": 1,
+      "is_active": 0,
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
@@ -895,7 +948,7 @@
       "rule_type": "OPPORTUNITY_LEEWAY",
       "success_score": 1.5,
       "false_veto_count": 0,
-      "is_active": 1,
+      "is_active": 0,
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
@@ -921,7 +974,7 @@
       "rule_type": "OPPORTUNITY_LEEWAY",
       "success_score": 1.5,
       "false_veto_count": 0,
-      "is_active": 1,
+      "is_active": 0,
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
@@ -947,7 +1000,7 @@
       "rule_type": "OPPORTUNITY_LEEWAY",
       "success_score": 1.0,
       "false_veto_count": 0,
-      "is_active": 1,
+      "is_active": 0,
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
@@ -1025,7 +1078,7 @@
       "rule_type": "DEFENSIVE_GUARDRAIL",
       "success_score": 1.0,
       "false_veto_count": 0,
-      "is_active": 1,
+      "is_active": 0,
       "applicable_regime": "BEAR_RISK_OFF",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
@@ -1207,14 +1260,14 @@
       "accuracy_pct": 100.0
     },
     "BULL_BEAR_DEBATE": {
-      "accurate": 13,
+      "accurate": 14,
       "failed": 0,
       "accuracy_pct": 100.0
     },
     "RISK_COMMITTEE": {
-      "accurate": 6,
+      "accurate": 7,
       "failed": 10,
-      "accuracy_pct": 37.5
+      "accuracy_pct": 41.2
     }
   },
   "thesis_snapshots": [
@@ -2246,10 +2299,10 @@
     {
       "id": 51038010427,
       "event": "schedule",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-22T10:47:52Z",
-      "updated_at": "2026-12-22T10:47:59Z",
+      "updated_at": "2026-12-22T10:50:06Z",
       "head_sha": "628eddd",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/51038010427"
     },

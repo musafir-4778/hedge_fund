@@ -1,5 +1,7 @@
 # GEMINI.md — Autonomous Multi-Agent Wealth Management Investment Office (NSE/BSE — Free Google API Edition)
 
+> **Live Rule Book Update (`2026-12-22`):** Active trading limits, Zero-Token Hard Vetoes (`V0–V7`), fail-closed mock-mode guards, alpha math, and episodic rule-book hygiene are governed by [RULEBOOK.md](RULEBOOK.md) (v2.0), which supersedes older single-stock (`12%`), sector (`30%`), and `2× ATR` numbers below.
+
 ## 1. System Mission & Alpha Thesis
 Build an autonomous, zero-cost multi-agent equity research, discovery, and paper trading system tailored for **Indian Equities (NSE/BSE)**, running exclusively on the **Free Google AI Studio API (`GOOGLE_API_KEY`)**, modeled after a **Wealth Management Investment Office** and inspired by **TauricResearch/TradingAgents**.
 

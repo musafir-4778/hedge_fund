@@ -1311,6 +1311,107 @@ class TestWealthAgentOffice(unittest.TestCase):
         self.assertIn("INSTITUTIONAL BULK/BLOCK BUY", out["news_macro_report"])
         self.assertIn("EARNINGS BLACKOUT WARNING", out["news_macro_report"])
 
+    def test_32_rulebook_v2_analytics_dedup_and_failclosed(self):
+        """Validates prorated alpha + dummy row filtering, rule dedup/pruning, V3-V5 vetoes & mock fail-closed."""
+        from unittest.mock import patch
+        import analytics
+        import agents as _agents
+        from graph import data_and_memory_node
+        from database import (
+            log_daily_nav,
+            save_trade_post_mortem,
+            prune_stale_or_invalid_rules,
+            get_db_connection,
+        )
+
+        # 1. Dummy 24000 rows must be ignored & session RF must be prorated (not full 6.5%!)
+        with get_db_connection() as conn:
+            conn.execute("DELETE FROM daily_nav_history;")
+            conn.commit()
+        log_daily_nav("2026-12-15", 9775.37, 116.67, 9658.70, 24000.0, 22000.0, 15.0, 5)
+        log_daily_nav("2026-12-17", 9725.75, 987.00, 8738.75, 25660.25, 24029.60, 14.13, 6)
+        log_daily_nav("2026-12-18", 9828.85, 987.00, 8841.85, 25728.55, 24122.05, 13.35, 6)
+        log_daily_nav("2026-12-22", 9709.95, 987.00, 8722.95, 25465.20, 23789.20, 13.38, 6)
+        m = analytics.compute_performance_metrics()
+        self.assertEqual(m["history_days"], 3)
+        self.assertAlmostEqual(m["excess_return_pct"], 0.60, places=1)
+        self.assertGreater(m["alpha"], -1.0)
+
+        # 2. Rule dedup & 50%-sizing legacy ban pruning
+        id_a = save_trade_post_mortem(
+            0, "TEST_DUP1.NS", "IT", "LOSS", -0.04, 5, "FALSE_BREAKOUT_LOW_VOLUME",
+            "RISK_COMMITTEE", "TECHNICAL", "Thin volume",
+            "Reject thin volume breakouts below 0.70x average daily volume in stage two uptrends.",
+            applicable_regime="BULL_STAGE2", rule_polarity="DEFENSIVE_GUARDRAIL", is_active=1
+        )
+        id_b = save_trade_post_mortem(
+            0, "TEST_DUP2.NS", "IT", "LOSS", -0.05, 6, "FALSE_BREAKOUT_LOW_VOLUME",
+            "RISK_COMMITTEE", "TECHNICAL", "Thin volume again",
+            "Reject thin volume breakouts below 0.70x average daily volume in stage two uptrends.",
+            applicable_regime="BULL_STAGE2", rule_polarity="DEFENSIVE_GUARDRAIL", is_active=1
+        )
+        self.assertEqual(id_a, id_b)
+        with get_db_connection() as conn:
+            conn.execute(
+                """INSERT INTO trade_post_mortems
+                (snapshot_id, ticker, sector, closed_at, outcome, pnl_pct, holding_days, primary_driver,
+                 accurate_agent, failed_agent, root_cause, actionable_rule, market_regime, rule_type,
+                 applicable_regime, rule_polarity, is_active)
+                VALUES (0, 'TEST_BAD50.NS', 'IT', '2026-12-17T00:00:00', 'MISSED_WINNER', 0.15, 5,
+                        'OVER_DEFENSIVE_VETO_PARALYSIS', 'TECHNICAL', 'RISK_COMMITTEE', 'bad',
+                        'Relax gate and allow 50% position sizing for decoupled leaders.',
+                        'BULL_STAGE2', 'RELAXATION_RULE', 'BULL_STAGE2', 'OPPORTUNITY_LEEWAY', 1);"""
+            )
+            conn.commit()
+        prune_stale_or_invalid_rules()
+        with get_db_connection() as conn:
+            act = conn.execute(
+                "SELECT is_active FROM trade_post_mortems WHERE ticker='TEST_BAD50.NS';"
+            ).fetchone()[0]
+        self.assertEqual(act, 0)
+
+        # 3. Rule Book Vetoes V3 (OCF trap), V4 (circuit spike), V5 (thin volume drift)
+        base = {
+            "sector": "Consumer Defensive", "market_regime": "BULL_STAGE2", "india_vix": 14.0,
+            "horizon_mode": "SWING_5D", "portfolio_context": {}, "recent_news": "",
+            "episodic_lessons": "", "agent_scorecard": "", "debate_round": 0,
+            "bull_arguments": [], "bear_arguments": [],
+        }
+        v3 = data_and_memory_node({
+            **base, "ticker": "TEST_OCF.NS",
+            "technicals": {"latest_close": 500.0, "atr_14": 15.0, "sma_50": 480.0, "volume_ratio_20d": 1.2, "stage2_uptrend": True},
+            "fundamentals": {"sector": "Consumer Defensive", "earnings_growth": 0.10, "operating_cash_flow": -1e9, "net_income": 2e9},
+        })
+        self.assertTrue(v3["hard_veto_triggered"])
+        self.assertIn("Cash-Flow Trap", v3["trade_decision"]["rationale"])
+
+        v4 = data_and_memory_node({
+            **base, "ticker": "TEST_CIRC.NS",
+            "technicals": {"latest_close": 500.0, "atr_14": 15.0, "sma_50": 480.0, "volume_ratio_20d": 9.0, "circuit_limit_warning": True, "stage2_uptrend": True},
+            "fundamentals": {"sector": "Consumer Defensive", "earnings_growth": 0.10, "operating_cash_flow": 1e9, "net_income": 1e9},
+        })
+        self.assertTrue(v4["hard_veto_triggered"])
+        self.assertIn("Circuit/Spike", v4["trade_decision"]["rationale"])
+
+        v5 = data_and_memory_node({
+            **base, "ticker": "TEST_LOWVOL.NS",
+            "technicals": {"latest_close": 400.0, "atr_14": 12.0, "sma_50": 370.0, "volume_ratio_20d": 0.57, "stage2_uptrend": True},
+            "fundamentals": {"sector": "Financial Services", "earnings_growth": 0.10},
+        })
+        self.assertTrue(v5["hard_veto_triggered"])
+        self.assertIn("Volume Floor", v5["trade_decision"]["rationale"])
+
+        # 4. Fail-Closed Mock Mode blocks real-ticker live BUY
+        with patch.object(_agents, "_is_mock_mode", return_value=True):
+            pm_fc = _agents.portfolio_manager_node({
+                "ticker": "RELIANCE.NS", "sector": "Energy", "market_regime": "BULL_STAGE2",
+                "india_vix": 13.5, "portfolio_context": {"cash": 10000.0, "total_nav": 10000.0, "active_positions": []},
+                "technicals": {"latest_close": 1200.0, "hard_stop_price": 1100.0, "min_valid_target": 1450.0, "sma_50": 1150.0, "stage2_uptrend": True, "rs_alpha_63d": 0.08},
+                "fundamentals": {"sector": "Energy", "earnings_growth": 0.12},
+            })
+        self.assertEqual(pm_fc["trade_decision"]["action"], "HOLD")
+        self.assertIn("Fail-Closed", pm_fc["trade_decision"]["rationale"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -682,13 +682,28 @@ def portfolio_manager_node(state: InvestmentFirmState) -> Dict[str, Any]:
 
     print(f"  -> [8/8] Lead Portfolio Manager synthesizing & issuing final order for {ticker}...", flush=True)
 
-    # Fallback / Mock Mode
+    # Fallback / Mock Mode (Rule Book v2.0 Fail-Closed Policy)
     if _is_mock_mode():
         rs21_m = float(tech.get("rs_alpha_21d", 0.0) or 0.0)
-        if is_held and sma_50 > 0 and latest_close < sma_50 and (rs21_m < 0.0 or rs_alpha < 0.0):
+        sma_20 = float(tech.get("sma_20", 0.0) or 0.0)
+        nav_m = max(float(p_ctx.get("total_nav", 1.0) or 1.0), 1.0)
+        held_wt_m = (int(held_pos.get("qty", 1) or 1) * latest_close / nav_m) if (is_held and held_pos) else 0.0
+        broken_50 = is_held and sma_50 > 0 and latest_close < sma_50 and (rs21_m < 0.0 or rs_alpha < 0.0)
+        oversized_broken_20 = is_held and held_wt_m > 0.25 and sma_20 > 0 and latest_close < sma_20 and rs21_m < 0.0
+
+        if broken_50 or oversized_broken_20:
             action = "SELL"
+            rat = (
+                f"Defensive mock-mode EXIT for {ticker}: "
+                + ("broken below 50-SMA with negative RS." if broken_50 else f"oversized ({held_wt_m*100:.1f}% NAV) below 20-SMA with negative 21d RS.")
+            )
+        elif not is_held and not ticker.startswith(("MOCK_", "TEST_")):
+            # Fail-Closed: Never execute blind live BUYs when GOOGLE_API_KEY is unconfigured
+            action = "HOLD"
+            rat = f"Fail-Closed Rule Book Guard: Live BUY for {ticker} blocked while GOOGLE_API_KEY is unconfigured (mock mode)."
         else:
             action = "BUY" if (tech.get("stage2_uptrend") and regime != "BEAR_RISK_OFF") else "HOLD"
+            rat = f"Automated evaluation for {ticker}: Regime {regime}, Stage-2={tech.get('stage2_uptrend')}, Held={is_held}."
         alloc = min(MAX_SINGLE_STOCK_PCT, 0.08) if action == "BUY" else 0.0
         decision = TradeDecision(
             ticker=ticker,
@@ -699,7 +714,7 @@ def portfolio_manager_node(state: InvestmentFirmState) -> Dict[str, Any]:
             stop_loss_price=hard_stop,
             target_price=min_target,
             holding_horizon_days=30,
-            rationale=f"Automated evaluation for {ticker}: Regime {regime}, Stage-2={tech.get('stage2_uptrend')}, Held={is_held}."
+            rationale=rat,
         )
         return {"trade_decision": decision.model_dump()}
 
@@ -743,6 +758,7 @@ Mandatory Rules:
 \"\"\"
 3. Selective Conviction & Alpha Discipline (Reject Marginal Setups!):
    - Do NOT rubber-stamp every Stage-1 stock with BUY. Concentrating capital into the top 3-4 highest-edge setups (or holding 6.75% Liquid Fund) beats owning mediocre marginal candidates that lag Nifty 50.
+   - Follow RULEBOOK.md v2.0 strictly: reject `circuit_limit_warning = True`, thin-volume drift (`vol < 0.80x` standard, `0.70x` hard floor), sector weights above {MAX_SECTOR_EXPOSURE_PCT*100:.0f}%, non-financial negative OCF, and entries inside 3-day earnings blackouts.
    - If the Risk Committee issued `risk_approved = False` or `recommended_action = "HOLD"` due to overextension (`RSI_14 > 70`), weak 21d RS momentum, low volume, or global macro mismatch, issue `action = "HOLD"` and `allocation_pct = 0.0`.
    - Horizon Alignment ({horizon}):
      * INTRADAY_O2C: Set holding_horizon_days = 1. Only BUY clean bull-thrust volume breakouts (`Vol >= 1.3x`, `RSI <= 70`) or sharp >200-SMA pullbacks (`RSI(2) < 25`); reject tired multi-day rallies or conflicting sector macro bets.

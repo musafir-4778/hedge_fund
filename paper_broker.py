@@ -303,9 +303,19 @@ def execute_buy_decision(
     new_cash = cash - total_cost
     update_cash(new_cash)
 
-    # Save thesis snapshot (include injected_rule_ids & horizon_mode for flat-by-close checks)
+    # Save thesis snapshot (persist ML scores, TimeMachine stats, injected_rule_ids & horizon_mode)
     snap_indicators = dict(tech or {})
     snap_indicators["horizon_mode"] = state.get("horizon_mode") or "SWING_5D"
+    if state.get("ml_win_prob") is not None:
+        snap_indicators["ml_win_prob"] = round(float(state["ml_win_prob"]), 4)
+    if state.get("ml_rank_percentile") is not None:
+        snap_indicators["ml_rank_percentile"] = round(float(state["ml_rank_percentile"]), 4)
+    if state.get("graph_peer_score") is not None:
+        snap_indicators["graph_peer_score"] = round(float(state["graph_peer_score"]), 4)
+    tm_stats = state.get("timemachine_stats") or {}
+    if tm_stats.get("available"):
+        snap_indicators["timemachine_prob_target"] = tm_stats.get("prob_target_before_stop")
+        snap_indicators["timemachine_gap_prob"] = tm_stats.get("prob_gap_below_stop")
     if state.get("injected_rule_ids"):
         snap_indicators["injected_rule_ids"] = state["injected_rule_ids"]
     snap_id = save_thesis_snapshot(

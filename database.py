@@ -822,6 +822,32 @@ def save_trade_post_mortem(
         cursor.execute("PRAGMA table_info(trade_post_mortems);")
         cols = [c[1] for c in cursor.fetchall()]
 
+        # Deduplicate against active rules in the same (regime, polarity) bucket
+        rule_clean = (actionable_rule or "").strip()
+        if rule_clean:
+            has_app = "applicable_regime" in cols
+            has_pol = "rule_polarity" in cols
+            has_act = "is_active" in cols
+            dup_q = "SELECT id, actionable_rule FROM trade_post_mortems WHERE actionable_rule != ''"
+            dup_p: List[Any] = []
+            if has_act:
+                dup_q += " AND COALESCE(is_active, 1) = 1"
+            if has_app:
+                dup_q += " AND COALESCE(applicable_regime, market_regime, 'ALL_REGIMES') = ?"
+                dup_p.append(final_regime)
+            if has_pol:
+                dup_q += " AND COALESCE(rule_polarity, rule_type, 'DEFENSIVE_GUARDRAIL') = ?"
+                dup_p.append(final_polarity)
+            dup_q += " ORDER BY id DESC LIMIT 100;"
+            for existing in cursor.execute(dup_q, tuple(dup_p)).fetchall():
+                ex_rule = str(existing["actionable_rule"] or "").strip()
+                if ex_rule.lower() == rule_clean.lower() or _jaccard_similarity(ex_rule, rule_clean) >= 0.78:
+                    logger.info(
+                        f"[Rule Dedup] Skipped duplicate rule matching #{existing['id']} "
+                        f"({final_regime}/{final_polarity})."
+                    )
+                    return int(existing["id"])
+
         if "applicable_regime" in cols and "rule_polarity" in cols:
             cursor.execute(
                 """
@@ -1251,7 +1277,7 @@ def prune_stale_or_invalid_rules(max_age_days: int = 180, max_false_vetoes: int 
         )
         pruned_false = cursor.rowcount
 
-        # 2. Deactivate obsolete blanket bans
+        # 2. Deactivate obsolete blanket bans & legacy cap-violating sizing rules
         cursor.execute(
             """
             UPDATE trade_post_mortems
@@ -1259,10 +1285,35 @@ def prune_stale_or_invalid_rules(max_age_days: int = 180, max_false_vetoes: int 
             WHERE is_active = 1 AND (
                 actionable_rule LIKE '%all long positions must be liquidated%'
                 OR actionable_rule LIKE '%prohibit new long positions if%'
+                OR actionable_rule LIKE '%50% position sizing%'
+                OR actionable_rule LIKE '%allow 50%%'
             );
             """
         )
         pruned_stale = cursor.rowcount
+
+        # 3. Deactivate exact/near-duplicate active rules within the same (regime, polarity) bucket
+        has_app = "applicable_regime" in cols
+        has_pol = "rule_polarity" in cols
+        dup_sql = "SELECT id, actionable_rule"
+        dup_sql += ", COALESCE(applicable_regime, market_regime, 'ALL_REGIMES') AS reg" if has_app else ", COALESCE(market_regime, 'ALL_REGIMES') AS reg"
+        dup_sql += ", COALESCE(rule_polarity, rule_type, 'DEFENSIVE_GUARDRAIL') AS pol" if has_pol else ", COALESCE(rule_type, 'DEFENSIVE_GUARDRAIL') AS pol"
+        dup_sql += " FROM trade_post_mortems WHERE COALESCE(is_active, 1) = 1 ORDER BY id DESC;"
+        kept_by_bucket: Dict[tuple, List[str]] = {}
+        dup_ids: List[int] = []
+        for row in cursor.execute(dup_sql).fetchall():
+            bucket = (str(row["reg"]), str(row["pol"]))
+            txt = str(row["actionable_rule"] or "").strip()
+            prior_txts = kept_by_bucket.setdefault(bucket, [])
+            if any(txt.lower() == p.lower() or _jaccard_similarity(txt, p) >= 0.78 for p in prior_txts):
+                dup_ids.append(int(row["id"]))
+            else:
+                prior_txts.append(txt)
+        if dup_ids:
+            ph = ",".join("?" for _ in dup_ids)
+            cursor.execute(f"UPDATE trade_post_mortems SET is_active = 0 WHERE id IN ({ph});", tuple(dup_ids))
+            pruned_stale += len(dup_ids)
+
         conn.commit()
 
     obs = prune_obsolete_rules()

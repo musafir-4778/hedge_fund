@@ -280,6 +280,68 @@ def data_and_memory_node(state: InvestmentFirmState) -> Dict[str, Any]:
             rationale=f"Deterministic Hard {'Exit' if is_active_holding else 'Veto'}: In benchmark downtrend, Close (₹{latest_close}) broke below 50-SMA (₹{sma_50}) without positive RS Alpha."
         )
 
+    # Rule Book v2.0 New-Entry Zero-Token Guardrails (Vetoes 3-7)
+    if not hard_veto_decision and not is_active_holding:
+        from config import MAX_SECTOR_EXPOSURE_PCT
+        ocf_val = fundamentals.get("operating_cash_flow")
+        ni_val = fundamentals.get("net_income")
+        vol_ratio_raw = technicals.get("volume_ratio_20d")
+        cat_flags = state.get("catalyst_flags") or {}
+        eb_days = cat_flags.get("earnings_blackout_days")
+        cur_sec_wt = float(sector_weights.get(sector, 0.0) or 0.0)
+
+        # Hard Veto 3: Non-financial negative operating cash flow despite positive net income
+        if (
+            not is_financial
+            and ocf_val is not None
+            and ni_val is not None
+            and float(ocf_val) < 0.0
+            and float(ni_val) > 0.0
+        ):
+            logger.info(f"[Zero-Token Short-Circuit] Hard Veto 3 (OCF Trap) for {ticker}: OCF ₹{float(ocf_val):,.0f} < 0 while NI ₹{float(ni_val):,.0f} > 0.")
+            hard_veto_decision = TradeDecision(
+                ticker=ticker, action="HOLD", conviction="LOW", allocation_pct=0.0,
+                entry_price=latest_close, stop_loss_price=hard_stop, target_price=min_target,
+                holding_horizon_days=5,
+                rationale=f"Rule Book Veto 3 (Cash-Flow Trap): Non-financial stock reports negative operating cash flow despite positive net income."
+            )
+        # Hard Veto 4: Circuit-limit / blow-off spike warning
+        elif bool(technicals.get("circuit_limit_warning")):
+            logger.info(f"[Zero-Token Short-Circuit] Hard Veto 4 (Circuit/Exhaustion) for {ticker}.")
+            hard_veto_decision = TradeDecision(
+                ticker=ticker, action="HOLD", conviction="LOW", allocation_pct=0.0,
+                entry_price=latest_close, stop_loss_price=hard_stop, target_price=min_target,
+                holding_horizon_days=5,
+                rationale=f"Rule Book Veto 4 (Circuit/Spike Guard): {ticker} triggered circuit-limit/blow-off warning; refusing to chase locked spike."
+            )
+        # Hard Veto 5: Thin-volume unconfirmed breakout drift (< 0.70x 20d avg volume)
+        elif vol_ratio_raw is not None and 0.0 < float(vol_ratio_raw) < 0.70 and not (is_defensive and rs_alpha >= 0.05):
+            logger.info(f"[Zero-Token Short-Circuit] Hard Veto 5 (Low Volume {float(vol_ratio_raw):.2f}x) for {ticker}.")
+            hard_veto_decision = TradeDecision(
+                ticker=ticker, action="HOLD", conviction="LOW", allocation_pct=0.0,
+                entry_price=latest_close, stop_loss_price=hard_stop, target_price=min_target,
+                holding_horizon_days=5,
+                rationale=f"Rule Book Veto 5 (Volume Floor): 20d volume ratio {float(vol_ratio_raw):.2f}x is below the 0.70x institutional confirmation floor."
+            )
+        # Hard Veto 6: Sector exposure cap reached (>= 35% NAV)
+        elif cur_sec_wt >= MAX_SECTOR_EXPOSURE_PCT:
+            logger.info(f"[Zero-Token Short-Circuit] Hard Veto 6 (Sector Cap) for {ticker}: {sector} already {cur_sec_wt*100:.1f}% >= {MAX_SECTOR_EXPOSURE_PCT*100:.0f}%.")
+            hard_veto_decision = TradeDecision(
+                ticker=ticker, action="HOLD", conviction="LOW", allocation_pct=0.0,
+                entry_price=latest_close, stop_loss_price=hard_stop, target_price=min_target,
+                holding_horizon_days=5,
+                rationale=f"Rule Book Veto 6 (Sector Cap): {sector} exposure ({cur_sec_wt*100:.1f}%) already meets/exceeds {MAX_SECTOR_EXPOSURE_PCT*100:.0f}% limit."
+            )
+        # Hard Veto 7: Earnings blackout (0-3 trading days before results)
+        elif eb_days is not None and 0 <= float(eb_days) <= 3:
+            logger.info(f"[Zero-Token Short-Circuit] Hard Veto 7 (Earnings Blackout) for {ticker}: {eb_days}d away.")
+            hard_veto_decision = TradeDecision(
+                ticker=ticker, action="HOLD", conviction="LOW", allocation_pct=0.0,
+                entry_price=latest_close, stop_loss_price=hard_stop, target_price=min_target,
+                holding_horizon_days=5,
+                rationale=f"Rule Book Veto 7 (Earnings Blackout): Quarterly results due within {eb_days} trading days; awaiting post-print clarity."
+            )
+
     if hard_veto_decision:
         return {
             "ticker": ticker,
