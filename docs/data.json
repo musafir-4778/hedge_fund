@@ -1,11 +1,11 @@
 {
-  "generated_at_ist": "2026-12-23T14:12:06.200137+05:30",
+  "generated_at_ist": "2026-12-23T15:12:56.716868+05:30",
   "source_meta": {
     "active_source": "local",
-    "local_latest_date": "2026-12-22",
+    "local_latest_date": "2026-12-23",
     "cloud_latest_date": "2026-12-22",
     "cloud_ahead": false,
-    "origin_commit": "c8b9e4d"
+    "origin_commit": "90e6122"
   },
   "summary": {
     "initial_capital": 10000.0,
@@ -19,37 +19,37 @@
     "unrealized_pnl": 0.0,
     "total_return_inr": -307.08,
     "total_return_pct": -3.07,
-    "alpha_pct": 2.28,
-    "excess_return_pct": 1.01,
-    "beta": 1.7,
-    "sharpe_ratio": -2.68,
-    "max_drawdown_pct": -1.21,
+    "alpha_pct": 2.15,
+    "excess_return_pct": 0.97,
+    "beta": 1.6,
+    "sharpe_ratio": -3.13,
+    "max_drawdown_pct": -1.38,
     "open_positions_count": 0,
     "total_trades_count": 14,
     "active_rules_count": 16,
-    "vetoes_count": 19,
-    "quotes_fetched_at": "2026-12-23T14:12:06.189561+05:30"
+    "vetoes_count": 22,
+    "quotes_fetched_at": "2026-12-23T15:12:56.702653+05:30"
   },
   "benchmarks": {
     "nifty50": {
-      "price": 25447.2,
-      "change_pct": -0.45,
+      "price": 25431.8,
+      "change_pct": -0.51,
       "last_date": "2026-12-23"
     },
     "nifty500": {
-      "price": 23799.85,
+      "price": 23799.55,
       "change_pct": -0.49,
       "last_date": "2026-12-23"
     },
     "india_vix": {
-      "price": 13.15,
-      "change_pct": -3.49
+      "price": 13.18,
+      "change_pct": -3.23
     },
     "deterministic_regime": "BULL_STAGE2",
     "hmm": {
       "hmm_state": 3,
       "hmm_regime": "EARLY_RECOVERY_PIVOT",
-      "hmm_confidence": 0.9398
+      "hmm_confidence": 0.9416
     }
   },
   "positions": [],
@@ -138,6 +138,19 @@
       "port_idx": 99.33,
       "nifty50_idx": 98.32,
       "nifty500_idx": 98.3
+    },
+    {
+      "trade_date": "2026-12-23",
+      "total_nav": 9692.92,
+      "cash": 9692.92,
+      "invested_value": 0.0,
+      "nifty50_close": 25430.6,
+      "nifty500_close": 23798.95,
+      "india_vix": 13.16,
+      "active_positions_count": 0,
+      "port_idx": 99.16,
+      "nifty50_idx": 98.19,
+      "nifty500_idx": 98.34
     }
   ],
   "trades": [
@@ -435,6 +448,45 @@
   ],
   "vetoes": [
     {
+      "id": 22,
+      "veto_date": "2026-12-23",
+      "ticker": "ZYDUSLIFE.NS",
+      "sector": "Healthcare",
+      "market_regime": "BULL_STAGE2",
+      "price_at_veto": 1325.7,
+      "stop_at_veto": 1228.08,
+      "rs_alpha_at_veto": 0.0544,
+      "vetoing_stage": "HARD_VETO",
+      "rationale": "Rule Book Veto 4 (Circuit/Spike Guard): ZYDUSLIFE.NS triggered circuit-limit/blow-off warning; refusing to chase locked spike.",
+      "audited": 0
+    },
+    {
+      "id": 21,
+      "veto_date": "2026-12-23",
+      "ticker": "NYKAA.NS",
+      "sector": "Consumer Cyclical",
+      "market_regime": "BULL_STAGE2",
+      "price_at_veto": 375.3,
+      "stop_at_veto": 345.75,
+      "rs_alpha_at_veto": 0.0388,
+      "vetoing_stage": "RISK_COMMITTEE",
+      "rationale": "The setup is rejected due to the Risk Committee VETO on low-volume (0.72x) breakouts. Capital remains parked in the 6.75% liquid sweep to await a higher-conviction, volume-confirmed entry.",
+      "audited": 0
+    },
+    {
+      "id": 20,
+      "veto_date": "2026-12-23",
+      "ticker": "MINDACORP.NS",
+      "sector": "Consumer Cyclical",
+      "market_regime": "BULL_STAGE2",
+      "price_at_veto": 812.95,
+      "stop_at_veto": 731.38,
+      "rs_alpha_at_veto": 0.0997,
+      "vetoing_stage": "HARD_VETO",
+      "rationale": "Rule Book Veto 5 (Volume Floor): 20d volume ratio 0.18x is below the 0.70x institutional confirmation floor.",
+      "audited": 0
+    },
+    {
       "id": 19,
       "veto_date": "2026-12-23",
       "ticker": "MINDACORP.NS",
@@ -684,6 +736,32 @@
   ],
   "post_mortems": [
     {
+      "id": 308,
+      "snapshot_id": 0,
+      "ticker": "NONE",
+      "sector": "General",
+      "closed_at": "2026-12-23T15:35:00+05:30",
+      "outcome": "LESSON_AUDIT",
+      "pnl_pct": 0.0051,
+      "holding_days": 1,
+      "primary_driver": "TECHNICAL_BREAKOUT_VALID",
+      "accurate_agent": "RISK_COMMITTEE",
+      "failed_agent": "NONE",
+      "root_cause": "The portfolio successfully preserved capital by liquidating positions showing negative relative strength during a broader market pullback. The high volume of vetoes prevented exposure to deteriorating technical setups, effectively capturing alpha through defensive rotation.",
+      "actionable_rule": "In BULL_STAGE2, if a holding exhibits negative relative strength against the index for three consecutive sessions, rotate capital into assets maintaining a positive slope on the 20-day moving average rather than holding through potential trend reversals.",
+      "market_regime": "BULL_STAGE2",
+      "rule_type": "OPPORTUNITY_LEEWAY",
+      "success_score": 1.0,
+      "false_veto_count": 0,
+      "is_active": 1,
+      "applicable_regime": "BULL_STAGE2",
+      "rule_polarity": "OPPORTUNITY_LEEWAY",
+      "veto_count": 0,
+      "times_injected": 0,
+      "post_injection_wins": 0,
+      "post_injection_losses": 0
+    },
+    {
       "id": 307,
       "snapshot_id": 381,
       "ticker": "KOTAKBANK.NS",
@@ -705,7 +783,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 15,
+      "times_injected": 18,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -731,7 +809,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 19,
+      "times_injected": 22,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -757,7 +835,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
-      "times_injected": 20,
+      "times_injected": 23,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -835,7 +913,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 12,
+      "times_injected": 14,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -1429,7 +1507,7 @@
       "rule_type": "DEFENSIVE_GUARDRAIL",
       "success_score": 1.0,
       "false_veto_count": 0,
-      "is_active": 1,
+      "is_active": 0,
       "applicable_regime": "BEAR_RISK_OFF",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
@@ -1485,7 +1563,7 @@
       "applicable_regime": "CHOPPY_RANGE",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 11,
+      "times_injected": 12,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     }
@@ -1493,13 +1571,13 @@
   "agent_scorecard": {
     "TECHNICAL": {
       "accurate": 2,
-      "failed": 13,
-      "accuracy_pct": 13.3
+      "failed": 12,
+      "accuracy_pct": 14.3
     },
     "FUNDAMENTAL": {
-      "accurate": 1,
+      "accurate": 0,
       "failed": 1,
-      "accuracy_pct": 50.0
+      "accuracy_pct": 0.0
     },
     "NEWS_MACRO": {
       "accurate": 2,
@@ -1512,9 +1590,9 @@
       "accuracy_pct": 100.0
     },
     "RISK_COMMITTEE": {
-      "accurate": 9,
+      "accurate": 10,
       "failed": 11,
-      "accuracy_pct": 45.0
+      "accuracy_pct": 47.6
     }
   },
   "thesis_snapshots": [
@@ -2544,12 +2622,22 @@
   },
   "cloud_runs": [
     {
-      "id": 51288912373,
+      "id": 51300261813,
       "event": "workflow_dispatch",
       "status": "in_progress",
       "conclusion": null,
+      "created_at": "2026-12-23T09:40:04Z",
+      "updated_at": "2026-12-23T09:40:15Z",
+      "head_sha": "90e6122",
+      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/51300261813"
+    },
+    {
+      "id": 51288912373,
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-23T08:40:04Z",
-      "updated_at": "2026-12-23T08:40:17Z",
+      "updated_at": "2026-12-23T08:42:13Z",
       "head_sha": "c8b9e4d",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/51288912373"
     },
@@ -2612,16 +2700,6 @@
       "updated_at": "2026-12-22T10:50:06Z",
       "head_sha": "628eddd",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/51038010427"
-    },
-    {
-      "id": 50787854890,
-      "event": "schedule",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-21T11:12:17Z",
-      "updated_at": "2026-12-21T11:14:22Z",
-      "head_sha": "5d88cc7",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/50787854890"
     }
   ],
   "source_label": "local",
