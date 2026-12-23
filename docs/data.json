@@ -1,190 +1,58 @@
 {
-  "generated_at_ist": "2026-12-22T21:03:06.577721+05:30",
+  "generated_at_ist": "2026-12-23T09:17:35.931557+05:30",
   "source_meta": {
     "active_source": "local",
     "local_latest_date": "2026-12-22",
     "cloud_latest_date": "2026-12-22",
     "cloud_ahead": false,
-    "origin_commit": "9aa1630"
+    "origin_commit": "6254493"
   },
   "summary": {
     "initial_capital": 10000.0,
-    "live_nav": 9709.95,
-    "cash": 987.0,
+    "live_nav": 9700.99,
+    "cash": 8670.09,
     "liquid_fund_balance": 0.0,
-    "invested_value": 8722.95,
-    "cost_value": 8901.65,
-    "day_pnl": -42.7,
-    "day_return_pct": -0.44,
-    "unrealized_pnl": -178.7,
-    "total_return_inr": -290.05,
-    "total_return_pct": -2.9,
+    "invested_value": 1030.9,
+    "cost_value": 1044.8,
+    "day_pnl": 2.4,
+    "day_return_pct": 0.02,
+    "unrealized_pnl": -13.9,
+    "total_return_inr": -299.01,
+    "total_return_pct": -2.99,
     "alpha_pct": 2.28,
     "excess_return_pct": 1.01,
     "beta": 1.7,
     "sharpe_ratio": -2.68,
     "max_drawdown_pct": -1.21,
-    "open_positions_count": 6,
-    "total_trades_count": 8,
-    "active_rules_count": 10,
-    "vetoes_count": 3,
-    "quotes_fetched_at": "2026-12-22T21:03:06.556324+05:30"
+    "open_positions_count": 1,
+    "total_trades_count": 13,
+    "active_rules_count": 15,
+    "vetoes_count": 5,
+    "quotes_fetched_at": "2026-12-23T09:17:35.920509+05:30"
   },
   "benchmarks": {
     "nifty50": {
-      "price": 25465.2,
-      "change_pct": -0.38,
-      "last_date": "2026-12-22"
+      "price": 25419.0,
+      "change_pct": -0.56,
+      "last_date": "2026-12-23"
     },
     "nifty500": {
-      "price": 23789.2,
-      "change_pct": -0.53,
-      "last_date": "2026-12-22"
+      "price": 23773.55,
+      "change_pct": -0.6,
+      "last_date": "2026-12-23"
     },
     "india_vix": {
-      "price": 13.38,
-      "change_pct": -1.78
+      "price": 13.43,
+      "change_pct": -1.4
     },
     "deterministic_regime": "BULL_STAGE2",
     "hmm": {
       "hmm_state": 3,
       "hmm_regime": "EARLY_RECOVERY_PIVOT",
-      "hmm_confidence": 0.9436
+      "hmm_confidence": 0.9478
     }
   },
   "positions": [
-    {
-      "ticker": "TRENT.NS",
-      "sector": "Consumer Cyclical",
-      "qty": 1,
-      "avg_price": 3321.1,
-      "stop_loss": 3051.58,
-      "target_price": 3994.9,
-      "opened_at": "2026-12-07T15:30:00+05:30",
-      "max_hold_until": "2027-02-05",
-      "snapshot_id": 377,
-      "last_price": 3225.2,
-      "prev_close": 3235.0,
-      "last_quote_date": "2026-12-22",
-      "market_value": 3225.2,
-      "cost_value": 3321.1,
-      "day_pnl": -9.8,
-      "day_pct": -0.3,
-      "total_pnl": -95.9,
-      "total_pct": -2.89,
-      "dist_to_stop_pct": 5.38,
-      "dist_to_target_pct": 23.87,
-      "range_progress_pct": 18.4,
-      "days_held": 15,
-      "fine_industry": "Specialty Retail",
-      "conglomerate_house": "TATA",
-      "has_thesis": true,
-      "thesis": {
-        "id": 377,
-        "ticker": "TRENT.NS",
-        "sector": "Consumer Cyclical",
-        "opened_at": "2026-12-08T00:28:07.276589+05:30",
-        "entry_price": 3321.1,
-        "stop_loss": 3051.58,
-        "target_price": 3994.9,
-        "indicators_json": "{\"latest_close\": 3321.1, \"atr_14\": 89.84, \"rs_alpha_63d\": 0.0938, \"volume_ratio\": 0.61, \"rsi_14\": 59.95, \"stage2_uptrend\": true}",
-        "technical_report": "Minervini Stage-2=True | 63d RS Alpha=+9.38% | Vol=0.61x | RSI=60.0",
-        "fundamental_report": "Approved HIGH conviction (Consumer Cyclical) from 2026-12-07 Nifty 50 committee run.",
-        "news_macro_report": "Regime: CONFIRMED_BULL_STAGE2 (Nifty 25,921.20, VIX 15.06) | Global macro audited <= 2026-12-07.",
-        "debate_summary": "Approved by trained 8-stage LangGraph Investment Committee on 2026-12-07.",
-        "risk_summary": "Hard Stop: \u20b93,051.58 | Target (>=2.5:1): \u20b93,994.90 | Weight: 33.21%.",
-        "pm_rationale": "Entered 1 sh @ \u20b93,321.10 (2026-12-07 closing fill) for \u20b910,000 Nifty 50 live bet.",
-        "status": "OPEN"
-      }
-    },
-    {
-      "ticker": "TECHM.NS",
-      "sector": "Technology",
-      "qty": 2,
-      "avg_price": 963.05,
-      "stop_loss": 876.35,
-      "target_price": 1179.8,
-      "opened_at": "2026-12-07T15:30:00+05:30",
-      "max_hold_until": "2027-02-05",
-      "snapshot_id": 378,
-      "last_price": 950.75,
-      "prev_close": 952.5,
-      "last_quote_date": "2026-12-22",
-      "market_value": 1901.5,
-      "cost_value": 1926.1,
-      "day_pnl": -3.5,
-      "day_pct": -0.18,
-      "total_pnl": -24.6,
-      "total_pct": -1.28,
-      "dist_to_stop_pct": 7.83,
-      "dist_to_target_pct": 24.09,
-      "range_progress_pct": 24.5,
-      "days_held": 15,
-      "fine_industry": "IT Services",
-      "conglomerate_house": "MAHINDRA",
-      "has_thesis": true,
-      "thesis": {
-        "id": 378,
-        "ticker": "TECHM.NS",
-        "sector": "Technology",
-        "opened_at": "2026-12-08T00:28:07.282571+05:30",
-        "entry_price": 963.05,
-        "stop_loss": 876.35,
-        "target_price": 1179.8,
-        "indicators_json": "{\"latest_close\": 963.05, \"atr_14\": 28.9, \"rs_alpha_63d\": 0.1295, \"volume_ratio\": 2.41, \"rsi_14\": 64.7, \"stage2_uptrend\": true}",
-        "technical_report": "Minervini Stage-2=True | 63d RS Alpha=+12.95% | Vol=2.41x | RSI=64.7",
-        "fundamental_report": "Approved HIGH conviction (Technology) from 2026-12-07 Nifty 50 committee run.",
-        "news_macro_report": "Regime: CONFIRMED_BULL_STAGE2 (Nifty 25,921.20, VIX 15.06) | Global macro audited <= 2026-12-07.",
-        "debate_summary": "Approved by trained 8-stage LangGraph Investment Committee on 2026-12-07.",
-        "risk_summary": "Hard Stop: \u20b9876.35 | Target (>=2.5:1): \u20b91,179.80 | Weight: 19.26%.",
-        "pm_rationale": "Entered 2 sh @ \u20b9963.05 (2026-12-07 closing fill) for \u20b910,000 Nifty 50 live bet.",
-        "status": "OPEN"
-      }
-    },
-    {
-      "ticker": "ICICIBANK.NS",
-      "sector": "Financial Services",
-      "qty": 1,
-      "avg_price": 1652.2,
-      "stop_loss": 1541.11,
-      "target_price": 1929.92,
-      "opened_at": "2026-12-07T15:30:00+05:30",
-      "max_hold_until": "2027-02-05",
-      "snapshot_id": 380,
-      "last_price": 1620.0,
-      "prev_close": 1624.4,
-      "last_quote_date": "2026-12-22",
-      "market_value": 1620.0,
-      "cost_value": 1652.2,
-      "day_pnl": -4.4,
-      "day_pct": -0.27,
-      "total_pnl": -32.2,
-      "total_pct": -1.95,
-      "dist_to_stop_pct": 4.87,
-      "dist_to_target_pct": 19.13,
-      "range_progress_pct": 20.3,
-      "days_held": 15,
-      "fine_industry": "Banks",
-      "conglomerate_house": "INDEPENDENT",
-      "has_thesis": true,
-      "thesis": {
-        "id": 380,
-        "ticker": "ICICIBANK.NS",
-        "sector": "Financial Services",
-        "opened_at": "2026-12-08T00:28:07.283640+05:30",
-        "entry_price": 1652.2,
-        "stop_loss": 1541.11,
-        "target_price": 1929.92,
-        "indicators_json": "{\"latest_close\": 1652.2, \"atr_14\": 37.03, \"rs_alpha_63d\": 0.0696, \"volume_ratio\": 0.48, \"rsi_14\": 62.74, \"stage2_uptrend\": true}",
-        "technical_report": "Minervini Stage-2=True | 63d RS Alpha=+6.96% | Vol=0.48x | RSI=62.7",
-        "fundamental_report": "Approved HIGH conviction (Financial Services) from 2026-12-07 Nifty 50 committee run.",
-        "news_macro_report": "Regime: CONFIRMED_BULL_STAGE2 (Nifty 25,921.20, VIX 15.06) | Global macro audited <= 2026-12-07.",
-        "debate_summary": "Approved by trained 8-stage LangGraph Investment Committee on 2026-12-07.",
-        "risk_summary": "Hard Stop: \u20b91,541.11 | Target (>=2.5:1): \u20b91,929.92 | Weight: 16.52%.",
-        "pm_rationale": "Entered 1 sh @ \u20b91,652.20 (2026-12-07 closing fill) for \u20b910,000 Nifty 50 live bet.",
-        "status": "OPEN"
-      }
-    },
     {
       "ticker": "KOTAKBANK.NS",
       "sector": "Financial Services",
@@ -195,19 +63,19 @@
       "opened_at": "2026-12-07T15:30:00+05:30",
       "max_hold_until": "2027-02-05",
       "snapshot_id": 381,
-      "last_price": 514.25,
-      "prev_close": 522.0,
-      "last_quote_date": "2026-12-22",
-      "market_value": 1028.5,
+      "last_price": 515.45,
+      "prev_close": 514.25,
+      "last_quote_date": "2026-12-23",
+      "market_value": 1030.9,
       "cost_value": 1044.8,
-      "day_pnl": -15.5,
-      "day_pct": -1.48,
-      "total_pnl": -16.3,
-      "total_pct": -1.56,
-      "dist_to_stop_pct": 5.41,
-      "dist_to_target_pct": 19.07,
-      "range_progress_pct": 22.1,
-      "days_held": 15,
+      "day_pnl": 2.4,
+      "day_pct": 0.23,
+      "total_pnl": -13.9,
+      "total_pct": -1.33,
+      "dist_to_stop_pct": 5.63,
+      "dist_to_target_pct": 18.8,
+      "range_progress_pct": 23.1,
+      "days_held": 16,
       "fine_industry": "Banks",
       "conglomerate_house": "MAHINDRA",
       "has_thesis": true,
@@ -228,121 +96,18 @@
         "pm_rationale": "Entered 2 sh @ \u20b9522.40 (2026-12-07 closing fill) for \u20b910,000 Nifty 50 live bet.",
         "status": "OPEN"
       }
-    },
-    {
-      "ticker": "HONASA.NS",
-      "sector": "Consumer Defensive",
-      "qty": 1,
-      "avg_price": 558.85,
-      "stop_loss": 498.25,
-      "target_price": 710.35,
-      "opened_at": "2026-12-17T15:46:28.683764+05:30",
-      "max_hold_until": "2027-01-16T10:16:28.683749",
-      "snapshot_id": 382,
-      "last_price": 569.45,
-      "prev_close": 559.85,
-      "last_quote_date": "2026-12-22",
-      "market_value": 569.45,
-      "cost_value": 558.85,
-      "day_pnl": 9.6,
-      "day_pct": 1.71,
-      "total_pnl": 10.6,
-      "total_pct": 1.9,
-      "dist_to_stop_pct": 12.5,
-      "dist_to_target_pct": 24.74,
-      "range_progress_pct": 33.6,
-      "days_held": 5,
-      "fine_industry": "Personal Care",
-      "conglomerate_house": "INDEPENDENT",
-      "has_thesis": true,
-      "thesis": {
-        "id": 382,
-        "ticker": "HONASA.NS",
-        "sector": "Consumer Defensive",
-        "opened_at": "2026-12-17T15:46:28.683173+05:30",
-        "entry_price": 558.85,
-        "stop_loss": 498.25,
-        "target_price": 710.35,
-        "indicators_json": "{\"ticker\": \"HONASA.NS\", \"latest_close\": 558.85, \"sma_20\": 536.13, \"sma_50\": 494.69, \"sma_150\": 460.21, \"sma_200\": 423.61, \"rsi_14\": 63.35, \"atr_14\": 20.2, \"volume_ratio_20d\": 9.05, \"high_52w\": 572.0, \"low_52w\": 248.95, \"dist_52w_high_pct\": -2.3, \"rs_alpha_63d\": 0.0856, \"circuit_limit_warning\": true, \"stage2_uptrend\": true, \"hard_stop_price\": 498.25, \"min_valid_target\": 710.35, \"risk_per_share\": 60.6, \"stop_multiplier\": 3.0, \"risk_based_max_shares\": 2, \"cap_based_max_shares\": 2, \"recommended_max_qty\": 2, \"risk_reward_ratio\": 2.5, \"injected_rule_ids\": [241]}",
-        "technical_report": "Technical Audit for HONASA.NS: Latest Close \u20b9558.85. Stage-2 Uptrend: True. RSI: 63.35 (Sweet spot: 50-68). Volume Ratio: 9.05x. Circuit limit warning: True. Market regime: BULL_STAGE2 with India VIX at 14.13.",
-        "fundamental_report": "Fundamental Audit for HONASA.NS (Consumer Defensive): Market Cap \u20b918234.17 Cr. ROE: 20.6%. Debt/Equity: 8.66%. PE: 65.59 vs Forward PE: 49.95. OCF: \u20b92,340,689,920 vs Net Income: \u20b92,827,399,936.",
-        "news_macro_report": "News & Macro Audit for HONASA.NS: Nifty Regime: BULL_STAGE2, India VIX: 14.13. Recent headlines: - [Simply Wall St.] 3 Indian Founder Led Stocks With P E Under 88 \u2014 With the US proposing new Section 301 tariffs on major trading partners including India, founder-led Indian companies fa...\n- [Simpl.",
-        "debate_summary": "Research Manager Synthesis for HONASA.NS: Bull momentum confirmed, bear cautions noted. Proceed to Risk Committee with moderate conviction.",
-        "risk_summary": "Agg: Aggressive View: Strong RS Alpha (0.0856) justifies deployment. | Cons: Conservative View: Hard stop at \u20b9498.25 (risk \u20b960.6/share). Regime BULL_STAGE2.",
-        "pm_rationale": "Automated evaluation for HONASA.NS: Regime BULL_STAGE2, Stage-2=True, Held=False.",
-        "status": "OPEN"
-      }
-    },
-    {
-      "ticker": "ANGELONE.NS",
-      "sector": "Financial Services",
-      "qty": 1,
-      "avg_price": 398.6,
-      "stop_loss": 354.68,
-      "target_price": 508.4,
-      "opened_at": "2026-12-17T15:46:31.325255+05:30",
-      "max_hold_until": "2027-01-16T10:16:31.325240",
-      "snapshot_id": 383,
-      "last_price": 378.3,
-      "prev_close": 397.4,
-      "last_quote_date": "2026-12-22",
-      "market_value": 378.3,
-      "cost_value": 398.6,
-      "day_pnl": -19.1,
-      "day_pct": -4.81,
-      "total_pnl": -20.3,
-      "total_pct": -5.09,
-      "dist_to_stop_pct": 6.24,
-      "dist_to_target_pct": 34.39,
-      "range_progress_pct": 15.4,
-      "days_held": 5,
-      "fine_industry": "Capital Markets",
-      "conglomerate_house": "INDEPENDENT",
-      "has_thesis": true,
-      "thesis": {
-        "id": 383,
-        "ticker": "ANGELONE.NS",
-        "sector": "Financial Services",
-        "opened_at": "2026-12-17T15:46:31.324601+05:30",
-        "entry_price": 398.6,
-        "stop_loss": 354.68,
-        "target_price": 508.4,
-        "indicators_json": "{\"ticker\": \"ANGELONE.NS\", \"latest_close\": 398.6, \"sma_20\": 378.81, \"sma_50\": 337.09, \"sma_150\": 320.27, \"sma_200\": 306.09, \"rsi_14\": 66.77, \"atr_14\": 14.64, \"volume_ratio_20d\": 0.57, \"high_52w\": 410.85, \"low_52w\": 205.49, \"dist_52w_high_pct\": -2.98, \"rs_alpha_63d\": 0.2594, \"circuit_limit_warning\": false, \"stage2_uptrend\": true, \"hard_stop_price\": 354.68, \"min_valid_target\": 508.4, \"risk_per_share\": 43.92, \"stop_multiplier\": 3.0, \"risk_based_max_shares\": 3, \"cap_based_max_shares\": 3, \"recommended_max_qty\": 3, \"risk_reward_ratio\": 2.5, \"injected_rule_ids\": [242]}",
-        "technical_report": "Technical Audit for ANGELONE.NS: Latest Close \u20b9398.6. Stage-2 Uptrend: True. RSI: 66.77 (Sweet spot: 50-68). Volume Ratio: 0.57x. Circuit limit warning: False. Market regime: BULL_STAGE2 with India VIX at 14.13.",
-        "fundamental_report": "Fundamental Audit for ANGELONE.NS (Financial Services): Market Cap \u20b936486.05 Cr. ROE: 18.4%. Debt/Equity: 113.71%. PE: 32.25 vs Forward PE: 22.62. OCF: \u20b9-20,302,030,848 vs Net Income: \u20b911,552,709,632.",
-        "news_macro_report": "News & Macro Audit for ANGELONE.NS: Nifty Regime: BULL_STAGE2, India VIX: 14.13. Recent headlines: - [Private Banker International] Angel One\u2019s Ionic Wealth raises $19m for expansion and AI push \u2014 Proceeds will be used for incorporating AI into the firm\u2019s digital wealth architecture and extending i.",
-        "debate_summary": "Research Manager Synthesis for ANGELONE.NS: Bull momentum confirmed, bear cautions noted. Proceed to Risk Committee with moderate conviction.",
-        "risk_summary": "Agg: Aggressive View: Strong RS Alpha (0.2594) justifies deployment. | Cons: Conservative View: Hard stop at \u20b9354.68 (risk \u20b943.92/share). Regime BULL_STAGE2.",
-        "pm_rationale": "Automated evaluation for ANGELONE.NS: Regime BULL_STAGE2, Stage-2=True, Held=False.",
-        "status": "OPEN"
-      }
     }
   ],
   "allocations": [
     {
-      "label": "Consumer Cyclical",
-      "value": 3225.2,
-      "pct": 33.2
-    },
-    {
       "label": "Financial Services",
-      "value": 3026.8,
-      "pct": 31.2
-    },
-    {
-      "label": "Technology",
-      "value": 1901.5,
-      "pct": 19.6
-    },
-    {
-      "label": "Consumer Defensive",
-      "value": 569.45,
-      "pct": 5.9
+      "value": 1030.9,
+      "pct": 10.6
     },
     {
       "label": "Cash & Liquid Fund",
-      "value": 987.0,
-      "pct": 10.2
+      "value": 8670.09,
+      "pct": 89.4
     }
   ],
   "nav_history": [
@@ -426,6 +191,66 @@
     }
   ],
   "trades": [
+    {
+      "id": 209,
+      "timestamp": "2026-12-23T09:15:47.866192+05:30",
+      "ticker": "ANGELONE.NS",
+      "action": "SELL",
+      "qty": 1,
+      "execution_price": 380.7,
+      "stt_and_charges": 0.58,
+      "realized_pnl": -18.48,
+      "exit_reason": "PM_SIGNAL",
+      "rationale": "The Risk Committee has issued a VETO due to structural fragility and lack of breakout volume. We are liquidating the position to rotate capital into higher-conviction setups while maintaining our risk-off discipline. [Tax: \u20b90.00 STCG | Net PnL: \u20b9-18.48]"
+    },
+    {
+      "id": 208,
+      "timestamp": "2026-12-23T09:14:59.347735+05:30",
+      "ticker": "HONASA.NS",
+      "action": "SELL",
+      "qty": 1,
+      "execution_price": 569.45,
+      "stt_and_charges": 0.87,
+      "realized_pnl": 7.78,
+      "exit_reason": "PM_SIGNAL",
+      "rationale": "Risk Committee VETO triggered due to insufficient institutional volume (0.72x) and low ML win probability. Exiting position to maintain capital discipline and rotate into higher-conviction leaders. [Tax: \u20b91.95 STCG | Net PnL: \u20b97.78]"
+    },
+    {
+      "id": 207,
+      "timestamp": "2026-12-23T09:13:26.382285+05:30",
+      "ticker": "ICICIBANK.NS",
+      "action": "SELL",
+      "qty": 1,
+      "execution_price": 1620.0,
+      "stt_and_charges": 2.49,
+      "realized_pnl": -34.69,
+      "exit_reason": "PM_SIGNAL",
+      "rationale": "Position is currently oversized and violates sector concentration limits per Risk Committee VETO. Exiting to reduce portfolio heat and align with strict risk-regime sizing bounds. [Tax: \u20b90.00 STCG | Net PnL: \u20b9-34.69]"
+    },
+    {
+      "id": 206,
+      "timestamp": "2026-12-23T09:12:35.468517+05:30",
+      "ticker": "TECHM.NS",
+      "action": "SELL",
+      "qty": 2,
+      "execution_price": 950.75,
+      "stt_and_charges": 2.92,
+      "realized_pnl": -27.52,
+      "exit_reason": "PM_SIGNAL",
+      "rationale": "Position liquidated following Risk Committee VETO and breach of 20-SMA support. Capital rotated to Liquid Fund to mitigate concentration risk and await higher-volume institutional confirmation. [Tax: \u20b90.00 STCG | Net PnL: \u20b9-27.52]"
+    },
+    {
+      "id": 205,
+      "timestamp": "2026-12-23T09:11:45.282300+05:30",
+      "ticker": "TRENT.NS",
+      "action": "SELL",
+      "qty": 1,
+      "execution_price": 3225.2,
+      "stt_and_charges": 4.95,
+      "realized_pnl": -100.85,
+      "exit_reason": "PM_SIGNAL",
+      "rationale": "The position is significantly oversized at 32.6% NAV and has been VETOed by the Risk Committee due to negative momentum and weak volume. Full liquidation is required to reduce portfolio heat and adhere to institutional concentration guardrails. [Tax: \u20b90.00 STCG | Net PnL: \u20b9-100.85]"
+    },
     {
       "id": 204,
       "timestamp": "2026-12-17T15:46:31.326135+05:30",
@@ -524,15 +349,95 @@
     }
   ],
   "tax_summary": {
-    "trade_count": 1,
-    "gross_realized_pnl": -93.11,
-    "stcg_tax_paid": 0.0,
+    "trade_count": 6,
+    "gross_realized_pnl": -264.92,
+    "stcg_tax_paid": 1.95,
     "ltcg_tax_paid": 0,
-    "total_tax_paid": 0.0,
-    "stcl_carryforward": 93.11,
+    "total_tax_paid": 1.95,
+    "stcl_carryforward": 18.48,
     "current_fy": "FY2026-27"
   },
   "tax_ledger": [
+    {
+      "id": 128,
+      "timestamp": "2026-12-23T09:15:47.863559+05:30",
+      "ticker": "ANGELONE.NS",
+      "financial_year": "FY2026-27",
+      "holding_days": 5,
+      "term_type": "STCG",
+      "cost_basis": 398.6,
+      "net_proceeds": 380.12,
+      "gross_pnl": -18.48,
+      "exemption_applied": 0.0,
+      "taxable_pnl": 0.0,
+      "tax_rate": 0.0,
+      "tax_deducted": 0.0,
+      "net_pnl_after_tax": -18.48
+    },
+    {
+      "id": 127,
+      "timestamp": "2026-12-23T09:14:59.344719+05:30",
+      "ticker": "HONASA.NS",
+      "financial_year": "FY2026-27",
+      "holding_days": 5,
+      "term_type": "STCG",
+      "cost_basis": 558.85,
+      "net_proceeds": 568.58,
+      "gross_pnl": 9.73,
+      "exemption_applied": 0.0,
+      "taxable_pnl": 9.73,
+      "tax_rate": 0.2,
+      "tax_deducted": 1.95,
+      "net_pnl_after_tax": 7.78
+    },
+    {
+      "id": 126,
+      "timestamp": "2026-12-23T09:13:26.379651+05:30",
+      "ticker": "ICICIBANK.NS",
+      "financial_year": "FY2026-27",
+      "holding_days": 15,
+      "term_type": "STCG",
+      "cost_basis": 1652.2,
+      "net_proceeds": 1617.51,
+      "gross_pnl": -34.69,
+      "exemption_applied": 0.0,
+      "taxable_pnl": 0.0,
+      "tax_rate": 0.0,
+      "tax_deducted": 0.0,
+      "net_pnl_after_tax": -34.69
+    },
+    {
+      "id": 125,
+      "timestamp": "2026-12-23T09:12:35.465416+05:30",
+      "ticker": "TECHM.NS",
+      "financial_year": "FY2026-27",
+      "holding_days": 15,
+      "term_type": "STCG",
+      "cost_basis": 1926.1,
+      "net_proceeds": 1898.58,
+      "gross_pnl": -27.52,
+      "exemption_applied": 0.0,
+      "taxable_pnl": 0.0,
+      "tax_rate": 0.0,
+      "tax_deducted": 0.0,
+      "net_pnl_after_tax": -27.52
+    },
+    {
+      "id": 124,
+      "timestamp": "2026-12-23T09:11:45.265189+05:30",
+      "ticker": "TRENT.NS",
+      "financial_year": "FY2026-27",
+      "holding_days": 15,
+      "term_type": "STCG",
+      "cost_basis": 3321.1,
+      "net_proceeds": 3220.25,
+      "gross_pnl": -100.85,
+      "exemption_applied": 0.0,
+      "taxable_pnl": 0.0,
+      "tax_rate": 0.0,
+      "tax_deducted": 0.0,
+      "net_pnl_after_tax": -100.85
+    },
     {
       "id": 123,
       "timestamp": "2026-12-17T15:45:59.342768+05:30",
@@ -551,6 +456,32 @@
     }
   ],
   "vetoes": [
+    {
+      "id": 5,
+      "veto_date": "2026-12-23",
+      "ticker": "TECHM.NS",
+      "sector": "Technology",
+      "market_regime": "BULL_STAGE2",
+      "price_at_veto": 933.35,
+      "stop_at_veto": 851.75,
+      "rs_alpha_at_veto": 0.1274,
+      "vetoing_stage": "HARD_VETO",
+      "rationale": "Rule Book Veto 5 (Volume Floor): 20d volume ratio 0.04x is below the 0.70x institutional confirmation floor.",
+      "audited": 0
+    },
+    {
+      "id": 4,
+      "veto_date": "2026-12-23",
+      "ticker": "SAILIFE.NS",
+      "sector": "Healthcare",
+      "market_regime": "BULL_STAGE2",
+      "price_at_veto": 2129.3,
+      "stop_at_veto": 1922.96,
+      "rs_alpha_at_veto": 0.2392,
+      "vetoing_stage": "RISK_COMMITTEE",
+      "rationale": "Trade rejected due to Risk Committee VETO regarding extreme volume vacuum (0.02x) and concentration risk. We prioritize capital preservation over marginal setups that fail institutional participation thresholds.",
+      "audited": 0
+    },
     {
       "id": 3,
       "veto_date": "2026-12-21",
@@ -593,6 +524,136 @@
   ],
   "post_mortems": [
     {
+      "id": 306,
+      "snapshot_id": 383,
+      "ticker": "ANGELONE.NS",
+      "sector": "Financial Services",
+      "closed_at": "2026-12-23T09:15:53.632014+05:30",
+      "outcome": "LOSS",
+      "pnl_pct": -0.0449,
+      "holding_days": 5,
+      "primary_driver": "FALSE_BREAKOUT_LOW_VOLUME",
+      "accurate_agent": "NONE",
+      "failed_agent": "TECHNICAL",
+      "root_cause": "The trade failed due to a lack of volume confirmation at entry, as the 0.57x volume ratio indicated insufficient institutional participation to sustain the breakout. The price action quickly reverted as the momentum failed to materialize, leading to a stop-out within the expected volatility range.",
+      "actionable_rule": "In BULL_STAGE2, when a breakout occurs with a Volume Ratio below 0.8x, reduce tactical allocation to 4-5% and widen the stop-loss to 2.5x ATR to account for potential liquidity-driven whipsaws, unless the stock exhibits a Relative Strength (RS63) score exceeding 0.50.",
+      "market_regime": "BULL_STAGE2",
+      "rule_type": "DEFENSIVE_GUARDRAIL",
+      "success_score": 1.0,
+      "false_veto_count": 0,
+      "is_active": 1,
+      "applicable_regime": "BULL_STAGE2",
+      "rule_polarity": "DEFENSIVE_GUARDRAIL",
+      "veto_count": 0,
+      "times_injected": 3,
+      "post_injection_wins": 0,
+      "post_injection_losses": 0
+    },
+    {
+      "id": 305,
+      "snapshot_id": 382,
+      "ticker": "HONASA.NS",
+      "sector": "Consumer Defensive",
+      "closed_at": "2026-12-23T09:15:03.149915+05:30",
+      "outcome": "WIN",
+      "pnl_pct": 0.019,
+      "holding_days": 5,
+      "primary_driver": "TECHNICAL_BREAKOUT_VALID",
+      "accurate_agent": "TECHNICAL",
+      "failed_agent": "FUNDAMENTAL",
+      "root_cause": "The trade succeeded due to strong volume-backed momentum confirming the Stage-2 breakout, though the exit was premature relative to the stock's volatility profile. The high volume ratio provided the necessary liquidity and conviction to capture the initial move before the broader market drag began.",
+      "actionable_rule": "In BULL_STAGE2, when a breakout occurs with a Volume Ratio exceeding 8.0x, utilize a 2.5x ATR trailing stop rather than a fixed-price exit to allow for compounding during the initial momentum phase, unless the stock exhibits a drawdown exceeding 4.0% from the entry price.",
+      "market_regime": "BULL_STAGE2",
+      "rule_type": "OPPORTUNITY_LEEWAY",
+      "success_score": 1.0,
+      "false_veto_count": 0,
+      "is_active": 1,
+      "applicable_regime": "BULL_STAGE2",
+      "rule_polarity": "OPPORTUNITY_LEEWAY",
+      "veto_count": 0,
+      "times_injected": 4,
+      "post_injection_wins": 0,
+      "post_injection_losses": 0
+    },
+    {
+      "id": 304,
+      "snapshot_id": 380,
+      "ticker": "ICICIBANK.NS",
+      "sector": "Financial Services",
+      "closed_at": "2026-12-23T09:13:32.217080+05:30",
+      "outcome": "LOSS",
+      "pnl_pct": -0.0195,
+      "holding_days": 15,
+      "primary_driver": "FALSE_BREAKOUT_LOW_VOLUME",
+      "accurate_agent": "RISK_COMMITTEE",
+      "failed_agent": "TECHNICAL",
+      "root_cause": "The trade failed due to a low-volume breakout entry that lacked sufficient momentum to sustain the position during a minor market pullback. While the fundamental thesis remained sound, the technical entry failed to account for the lack of institutional participation indicated by the sub-0.5x volume ratio.",
+      "actionable_rule": "In BULL_STAGE2, when a breakout occurs with a VolRatio below 0.75x, reduce initial position sizing by 30% and widen the stop-loss to 2.5x ATR to account for potential low-conviction volatility, unless the 63d RS Alpha exceeds +10%.",
+      "market_regime": "BULL_STAGE2",
+      "rule_type": "DEFENSIVE_GUARDRAIL",
+      "success_score": 1.0,
+      "false_veto_count": 0,
+      "is_active": 1,
+      "applicable_regime": "BULL_STAGE2",
+      "rule_polarity": "DEFENSIVE_GUARDRAIL",
+      "veto_count": 0,
+      "times_injected": 6,
+      "post_injection_wins": 0,
+      "post_injection_losses": 0
+    },
+    {
+      "id": 303,
+      "snapshot_id": 378,
+      "ticker": "TECHM.NS",
+      "sector": "Technology",
+      "closed_at": "2026-12-23T09:12:40.049773+05:30",
+      "outcome": "LOSS",
+      "pnl_pct": -0.0128,
+      "holding_days": 15,
+      "primary_driver": "STOP_LOSS_TOO_TIGHT",
+      "accurate_agent": "TECHNICAL",
+      "failed_agent": "RISK_COMMITTEE",
+      "root_cause": "The trade failed due to a minor technical pullback that triggered a stop-loss despite the stock maintaining relative strength against the broader Nifty index. The exit was premature as the price action remained within the established Stage 2 trend parameters.",
+      "actionable_rule": "In BULL_STAGE2, when a stock exhibits RS63 Alpha > 10% and VolRatio > 2.0x, use a 3.0x ATR volatility buffer for stop-loss placement rather than a fixed percentage stop to avoid premature exit during standard consolidation.",
+      "market_regime": "BULL_STAGE2",
+      "rule_type": "DEFENSIVE_GUARDRAIL",
+      "success_score": 1.0,
+      "false_veto_count": 0,
+      "is_active": 1,
+      "applicable_regime": "BULL_STAGE2",
+      "rule_polarity": "DEFENSIVE_GUARDRAIL",
+      "veto_count": 0,
+      "times_injected": 5,
+      "post_injection_wins": 0,
+      "post_injection_losses": 0
+    },
+    {
+      "id": 302,
+      "snapshot_id": 377,
+      "ticker": "TRENT.NS",
+      "sector": "Consumer Cyclical",
+      "closed_at": "2026-12-23T09:11:50.857509+05:30",
+      "outcome": "LOSS",
+      "pnl_pct": -0.0289,
+      "holding_days": 15,
+      "primary_driver": "FALSE_BREAKOUT_LOW_VOLUME",
+      "accurate_agent": "NONE",
+      "failed_agent": "TECHNICAL",
+      "root_cause": "The trade failed due to a low-volume breakout entry that lacked sufficient momentum to sustain the position during a minor market pullback. The technical entry signal was compromised by a sub-1.0x volume ratio, which failed to confirm the strength of the Stage 2 breakout.",
+      "actionable_rule": "In BULL_STAGE2, when a breakout occurs with a VolRatio below 0.8x, reduce tactical allocation to 4-5% and widen the initial stop-loss to 3.5x ATR to account for potential low-conviction volatility, unless 63d RS Alpha exceeds +15% to justify standard sizing.",
+      "market_regime": "BULL_STAGE2",
+      "rule_type": "DEFENSIVE_GUARDRAIL",
+      "success_score": 1.0,
+      "false_veto_count": 0,
+      "is_active": 1,
+      "applicable_regime": "BULL_STAGE2",
+      "rule_polarity": "DEFENSIVE_GUARDRAIL",
+      "veto_count": 0,
+      "times_injected": 2,
+      "post_injection_wins": 0,
+      "post_injection_losses": 0
+    },
+    {
       "id": 301,
       "snapshot_id": 0,
       "ticker": "RULEBOOK_V2",
@@ -614,7 +675,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
-      "times_injected": 0,
+      "times_injected": 5,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -640,7 +701,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 0,
+      "times_injected": 2,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -1030,7 +1091,7 @@
       "applicable_regime": "CONFIRMED_BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 4,
+      "times_injected": 6,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -1056,7 +1117,7 @@
       "applicable_regime": "CONFIRMED_BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
-      "times_injected": 4,
+      "times_injected": 5,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -1186,9 +1247,9 @@
       "applicable_regime": "BEAR_RISK_OFF",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 11,
+      "times_injected": 14,
       "post_injection_wins": 0,
-      "post_injection_losses": 0
+      "post_injection_losses": 1
     },
     {
       "id": 241,
@@ -1212,8 +1273,8 @@
       "applicable_regime": "BEAR_RISK_OFF",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 2,
-      "post_injection_wins": 0,
+      "times_injected": 3,
+      "post_injection_wins": 1,
       "post_injection_losses": 0
     },
     {
@@ -1238,21 +1299,21 @@
       "applicable_regime": "CHOPPY_RANGE",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 5,
+      "times_injected": 7,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     }
   ],
   "agent_scorecard": {
     "TECHNICAL": {
-      "accurate": 0,
-      "failed": 10,
-      "accuracy_pct": 0.0
+      "accurate": 2,
+      "failed": 13,
+      "accuracy_pct": 13.3
     },
     "FUNDAMENTAL": {
       "accurate": 1,
-      "failed": 0,
-      "accuracy_pct": 100.0
+      "failed": 1,
+      "accuracy_pct": 50.0
     },
     "NEWS_MACRO": {
       "accurate": 3,
@@ -1265,9 +1326,9 @@
       "accuracy_pct": 100.0
     },
     "RISK_COMMITTEE": {
-      "accurate": 7,
-      "failed": 10,
-      "accuracy_pct": 41.2
+      "accurate": 8,
+      "failed": 11,
+      "accuracy_pct": 42.1
     }
   },
   "thesis_snapshots": [
@@ -1286,7 +1347,7 @@
       "debate_summary": "Research Manager Synthesis for ANGELONE.NS: Bull momentum confirmed, bear cautions noted. Proceed to Risk Committee with moderate conviction.",
       "risk_summary": "Agg: Aggressive View: Strong RS Alpha (0.2594) justifies deployment. | Cons: Conservative View: Hard stop at \u20b9354.68 (risk \u20b943.92/share). Regime BULL_STAGE2.",
       "pm_rationale": "Automated evaluation for ANGELONE.NS: Regime BULL_STAGE2, Stage-2=True, Held=False.",
-      "status": "OPEN"
+      "status": "CLOSED"
     },
     {
       "id": 382,
@@ -1303,7 +1364,7 @@
       "debate_summary": "Research Manager Synthesis for HONASA.NS: Bull momentum confirmed, bear cautions noted. Proceed to Risk Committee with moderate conviction.",
       "risk_summary": "Agg: Aggressive View: Strong RS Alpha (0.0856) justifies deployment. | Cons: Conservative View: Hard stop at \u20b9498.25 (risk \u20b960.6/share). Regime BULL_STAGE2.",
       "pm_rationale": "Automated evaluation for HONASA.NS: Regime BULL_STAGE2, Stage-2=True, Held=False.",
-      "status": "OPEN"
+      "status": "CLOSED"
     },
     {
       "id": 381,
@@ -1337,7 +1398,7 @@
       "debate_summary": "Approved by trained 8-stage LangGraph Investment Committee on 2026-12-07.",
       "risk_summary": "Hard Stop: \u20b91,541.11 | Target (>=2.5:1): \u20b91,929.92 | Weight: 16.52%.",
       "pm_rationale": "Entered 1 sh @ \u20b91,652.20 (2026-12-07 closing fill) for \u20b910,000 Nifty 50 live bet.",
-      "status": "OPEN"
+      "status": "CLOSED"
     },
     {
       "id": 379,
@@ -1371,7 +1432,7 @@
       "debate_summary": "Approved by trained 8-stage LangGraph Investment Committee on 2026-12-07.",
       "risk_summary": "Hard Stop: \u20b9876.35 | Target (>=2.5:1): \u20b91,179.80 | Weight: 19.26%.",
       "pm_rationale": "Entered 2 sh @ \u20b9963.05 (2026-12-07 closing fill) for \u20b910,000 Nifty 50 live bet.",
-      "status": "OPEN"
+      "status": "CLOSED"
     },
     {
       "id": 377,
@@ -1388,7 +1449,7 @@
       "debate_summary": "Approved by trained 8-stage LangGraph Investment Committee on 2026-12-07.",
       "risk_summary": "Hard Stop: \u20b93,051.58 | Target (>=2.5:1): \u20b93,994.90 | Weight: 33.21%.",
       "pm_rationale": "Entered 1 sh @ \u20b93,321.10 (2026-12-07 closing fill) for \u20b910,000 Nifty 50 live bet.",
-      "status": "OPEN"
+      "status": "CLOSED"
     },
     {
       "id": 376,
@@ -2297,6 +2358,16 @@
   },
   "cloud_runs": [
     {
+      "id": 51239758402,
+      "event": "workflow_dispatch",
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-23T03:40:05Z",
+      "updated_at": "2026-12-23T03:40:13Z",
+      "head_sha": "6254493",
+      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/51239758402"
+    },
+    {
       "id": 51038010427,
       "event": "schedule",
       "status": "completed",
@@ -2365,362 +2436,10 @@
       "updated_at": "2026-12-15T07:05:07Z",
       "head_sha": "55493f4",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/49484712084"
-    },
-    {
-      "id": 49378188871,
-      "event": "schedule",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-14T19:54:12Z",
-      "updated_at": "2026-12-14T19:54:46Z",
-      "head_sha": "9fa72e1",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/49378188871"
     }
   ],
   "source_label": "local",
   "static_peers": {
-    "TRENT.NS": {
-      "ticker": "TRENT.NS",
-      "available": true,
-      "fine_industry": "Specialty Retail",
-      "market_cap_tier": "LARGE_TOP50",
-      "conglomerate_house": "TATA",
-      "supply_chain_peers": [
-        {
-          "ticker": "VMART.NS",
-          "weight": 0.0823,
-          "fine_industry": "General & Online Retail",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "KHADIM.NS",
-          "weight": 0.0792,
-          "fine_industry": "Specialty Retail",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "SHOPERSTOP.NS",
-          "weight": 0.0715,
-          "fine_industry": "General & Online Retail",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "GOCOLORS.NS",
-          "weight": 0.0714,
-          "fine_industry": "Specialty Retail",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "STYLEBAAZA.NS",
-          "weight": 0.0692,
-          "fine_industry": "Specialty Retail",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "PRAXIS.NS",
-          "weight": 0.0679,
-          "fine_industry": "Specialty Retail",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "KALAMANDIR.NS",
-          "weight": 0.066,
-          "fine_industry": "Specialty Retail",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "V2RETAIL.NS",
-          "weight": 0.0652,
-          "fine_industry": "Specialty Retail",
-          "conglomerate_house": "INDEPENDENT"
-        }
-      ],
-      "thematic_peers": [
-        {
-          "ticker": "ASIANPAINT.NS",
-          "weight": 0.0891,
-          "fine_industry": "Chemicals",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "ETERNAL.NS",
-          "weight": 0.0891,
-          "fine_industry": "Internet Media & Services",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "TITAN.NS",
-          "weight": 0.0891,
-          "fine_industry": "Apparel & Luxury Goods",
-          "conglomerate_house": "TATA"
-        },
-        {
-          "ticker": "NAUKRI.NS",
-          "weight": 0.081,
-          "fine_industry": "Internet Media & Services",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "DMART.NS",
-          "weight": 0.0775,
-          "fine_industry": "Grocery & Drug Retail",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "DIXON.NS",
-          "weight": 0.0692,
-          "fine_industry": "Electronic Components & Instruments",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "BHARTIARTL.NS",
-          "weight": 0.0651,
-          "fine_industry": "Fixed & Integrated Telecom",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "INDIGO.NS",
-          "weight": 0.0651,
-          "fine_industry": "Airlines",
-          "conglomerate_house": "INDEPENDENT"
-        }
-      ],
-      "same_house_peers": [
-        "ASAL.NS",
-        "INDHOTEL.NS",
-        "NELCO.NS",
-        "RALLIS.NS",
-        "TATACAP.NS",
-        "TATACHEM.NS",
-        "TATACOMM.NS",
-        "TATACONSUM.NS"
-      ]
-    },
-    "TECHM.NS": {
-      "ticker": "TECHM.NS",
-      "available": true,
-      "fine_industry": "IT Services",
-      "market_cap_tier": "LARGE_TOP50",
-      "conglomerate_house": "MAHINDRA",
-      "supply_chain_peers": [
-        {
-          "ticker": "ZENSARTECH.NS",
-          "weight": 0.0801,
-          "fine_industry": "IT Services",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "RSYSTEMS.NS",
-          "weight": 0.073,
-          "fine_industry": "IT Services",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "HCLTECH.NS",
-          "weight": 0.0688,
-          "fine_industry": "IT Services",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "MAHLOG.NS",
-          "weight": 0.0686,
-          "fine_industry": "Freight & Logistics",
-          "conglomerate_house": "MAHINDRA"
-        },
-        {
-          "ticker": "ONWARDTEC.NS",
-          "weight": 0.0681,
-          "fine_industry": "IT Services",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "MINDTECK.NS",
-          "weight": 0.0659,
-          "fine_industry": "IT Services",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "OFSS.NS",
-          "weight": 0.0651,
-          "fine_industry": "Software",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "MPHASIS.NS",
-          "weight": 0.065,
-          "fine_industry": "IT Services",
-          "conglomerate_house": "INDEPENDENT"
-        }
-      ],
-      "thematic_peers": [
-        {
-          "ticker": "HCLTECH.NS",
-          "weight": 0.1139,
-          "fine_industry": "IT Services",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "INFY.NS",
-          "weight": 0.1139,
-          "fine_industry": "IT Services",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "TCS.NS",
-          "weight": 0.1139,
-          "fine_industry": "IT Services",
-          "conglomerate_house": "TATA"
-        },
-        {
-          "ticker": "COFORGE.NS",
-          "weight": 0.1103,
-          "fine_industry": "IT Services",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "MPHASIS.NS",
-          "weight": 0.1103,
-          "fine_industry": "IT Services",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "OFSS.NS",
-          "weight": 0.1103,
-          "fine_industry": "Software",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "PERSISTENT.NS",
-          "weight": 0.1103,
-          "fine_industry": "IT Services",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "LTM.NS",
-          "weight": 0.1085,
-          "fine_industry": "IT Services",
-          "conglomerate_house": "INDEPENDENT"
-        }
-      ],
-      "same_house_peers": [
-        "KOTAKBANK.NS",
-        "M&M.NS",
-        "M&MFIN.NS",
-        "MAHEPC.NS",
-        "MAHLIFE.NS",
-        "MAHLOG.NS",
-        "MHRIL.NS",
-        "SMLMAH.NS"
-      ]
-    },
-    "ICICIBANK.NS": {
-      "ticker": "ICICIBANK.NS",
-      "available": true,
-      "fine_industry": "Banks",
-      "market_cap_tier": "LARGE_TOP50",
-      "conglomerate_house": "INDEPENDENT",
-      "supply_chain_peers": [
-        {
-          "ticker": "AXISBANK.NS",
-          "weight": 0.0735,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "HDFCBANK.NS",
-          "weight": 0.0718,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "INDUSINDBK.NS",
-          "weight": 0.071,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "SBIN.NS",
-          "weight": 0.0684,
-          "fine_industry": "Banks",
-          "conglomerate_house": "PSU_SOVEREIGN"
-        },
-        {
-          "ticker": "YESBANK.NS",
-          "weight": 0.0673,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "BANKBARODA.NS",
-          "weight": 0.0671,
-          "fine_industry": "Banks",
-          "conglomerate_house": "PSU_SOVEREIGN"
-        },
-        {
-          "ticker": "SOUTHBANK.NS",
-          "weight": 0.0661,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "RBLBANK.NS",
-          "weight": 0.0653,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        }
-      ],
-      "thematic_peers": [
-        {
-          "ticker": "AXISBANK.NS",
-          "weight": 0.0873,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "HDFCBANK.NS",
-          "weight": 0.0873,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "KOTAKBANK.NS",
-          "weight": 0.0873,
-          "fine_industry": "Banks",
-          "conglomerate_house": "MAHINDRA"
-        },
-        {
-          "ticker": "SBIN.NS",
-          "weight": 0.0678,
-          "fine_industry": "Banks",
-          "conglomerate_house": "PSU_SOVEREIGN"
-        },
-        {
-          "ticker": "AUBANK.NS",
-          "weight": 0.0649,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "FEDERALBNK.NS",
-          "weight": 0.0649,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "IDFCFIRSTB.NS",
-          "weight": 0.0649,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "INDUSINDBK.NS",
-          "weight": 0.0649,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        }
-      ],
-      "same_house_peers": []
-    },
     "KOTAKBANK.NS": {
       "ticker": "KOTAKBANK.NS",
       "available": true,
@@ -2837,222 +2556,6 @@
         "SMLMAH.NS",
         "SWARAJENG.NS"
       ]
-    },
-    "HONASA.NS": {
-      "ticker": "HONASA.NS",
-      "available": true,
-      "fine_industry": "Personal Care",
-      "market_cap_tier": "SMALL250",
-      "conglomerate_house": "INDEPENDENT",
-      "supply_chain_peers": [
-        {
-          "ticker": "MARICO.NS",
-          "weight": 0.0839,
-          "fine_industry": "Personal Care",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "BAJAJCON.NS",
-          "weight": 0.0814,
-          "fine_industry": "Personal Care",
-          "conglomerate_house": "BAJAJ"
-        },
-        {
-          "ticker": "GODREJCP.NS",
-          "weight": 0.0813,
-          "fine_industry": "Household Products",
-          "conglomerate_house": "GODREJ"
-        },
-        {
-          "ticker": "DABUR.NS",
-          "weight": 0.0794,
-          "fine_industry": "Personal Care",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "GILLETTE.NS",
-          "weight": 0.0732,
-          "fine_industry": "Personal Care",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "EMAMILTD.NS",
-          "weight": 0.0697,
-          "fine_industry": "Personal Care",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "COLPAL.NS",
-          "weight": 0.0689,
-          "fine_industry": "Household Products",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "HINDUNILVR.NS",
-          "weight": 0.0676,
-          "fine_industry": "Household Products",
-          "conglomerate_house": "INDEPENDENT"
-        }
-      ],
-      "thematic_peers": [
-        {
-          "ticker": "AARTIIND.NS",
-          "weight": 0.0667,
-          "fine_industry": "Chemicals",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "AAVAS.NS",
-          "weight": 0.0667,
-          "fine_industry": "Mortgage Finance",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "ABDL.NS",
-          "weight": 0.0667,
-          "fine_industry": "Beverages",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "ABSLAMC.NS",
-          "weight": 0.0667,
-          "fine_industry": "Capital Markets",
-          "conglomerate_house": "BIRLA"
-        },
-        {
-          "ticker": "ACC.NS",
-          "weight": 0.0667,
-          "fine_industry": "Building Materials",
-          "conglomerate_house": "ADANI"
-        },
-        {
-          "ticker": "ACE.NS",
-          "weight": 0.0667,
-          "fine_industry": "Machinery",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "ACMESOLAR.NS",
-          "weight": 0.0667,
-          "fine_industry": "Power Producers & Renewables",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "ACUTAAS.NS",
-          "weight": 0.0667,
-          "fine_industry": "Chemicals",
-          "conglomerate_house": "INDEPENDENT"
-        }
-      ],
-      "same_house_peers": []
-    },
-    "ANGELONE.NS": {
-      "ticker": "ANGELONE.NS",
-      "available": true,
-      "fine_industry": "Capital Markets",
-      "market_cap_tier": "SMALL250",
-      "conglomerate_house": "INDEPENDENT",
-      "supply_chain_peers": [
-        {
-          "ticker": "IIFLCAPS.NS",
-          "weight": 0.0773,
-          "fine_industry": "Capital Markets",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "DOLATALGO.NS",
-          "weight": 0.0763,
-          "fine_industry": "Capital Markets",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "LKPSEC.NS",
-          "weight": 0.0698,
-          "fine_industry": "Capital Markets",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "GROWW.NS",
-          "weight": 0.0691,
-          "fine_industry": "Capital Markets",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "BLBLIMITED.NS",
-          "weight": 0.0684,
-          "fine_industry": "Capital Markets",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "ARYAMAN.NS",
-          "weight": 0.0681,
-          "fine_industry": "Capital Markets",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "AIIL.NS",
-          "weight": 0.0662,
-          "fine_industry": "Capital Markets",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "MERCANTILE.NS",
-          "weight": 0.0651,
-          "fine_industry": "Capital Markets",
-          "conglomerate_house": "INDEPENDENT"
-        }
-      ],
-      "thematic_peers": [
-        {
-          "ticker": "AARTIIND.NS",
-          "weight": 0.0667,
-          "fine_industry": "Chemicals",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "AAVAS.NS",
-          "weight": 0.0667,
-          "fine_industry": "Mortgage Finance",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "ABDL.NS",
-          "weight": 0.0667,
-          "fine_industry": "Beverages",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "ABSLAMC.NS",
-          "weight": 0.0667,
-          "fine_industry": "Capital Markets",
-          "conglomerate_house": "BIRLA"
-        },
-        {
-          "ticker": "ACC.NS",
-          "weight": 0.0667,
-          "fine_industry": "Building Materials",
-          "conglomerate_house": "ADANI"
-        },
-        {
-          "ticker": "ACE.NS",
-          "weight": 0.0667,
-          "fine_industry": "Machinery",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "ACMESOLAR.NS",
-          "weight": 0.0667,
-          "fine_industry": "Power Producers & Renewables",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "ACUTAAS.NS",
-          "weight": 0.0667,
-          "fine_industry": "Chemicals",
-          "conglomerate_house": "INDEPENDENT"
-        }
-      ],
-      "same_house_peers": []
     },
     "HAL.NS": {
       "ticker": "HAL.NS",
