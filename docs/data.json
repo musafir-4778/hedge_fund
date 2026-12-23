@@ -1,11 +1,11 @@
 {
-  "generated_at_ist": "2026-12-23T15:12:56.716868+05:30",
+  "generated_at_ist": "2026-12-23T16:27:54.437771+05:30",
   "source_meta": {
     "active_source": "local",
     "local_latest_date": "2026-12-23",
-    "cloud_latest_date": "2026-12-22",
+    "cloud_latest_date": "2026-12-23",
     "cloud_ahead": false,
-    "origin_commit": "90e6122"
+    "origin_commit": "fa8b6c0"
   },
   "summary": {
     "initial_capital": 10000.0,
@@ -19,37 +19,37 @@
     "unrealized_pnl": 0.0,
     "total_return_inr": -307.08,
     "total_return_pct": -3.07,
-    "alpha_pct": 2.15,
-    "excess_return_pct": 0.97,
-    "beta": 1.6,
+    "alpha_pct": 1.23,
+    "excess_return_pct": 0.6,
+    "beta": 1.39,
     "sharpe_ratio": -3.13,
     "max_drawdown_pct": -1.38,
     "open_positions_count": 0,
     "total_trades_count": 14,
     "active_rules_count": 16,
-    "vetoes_count": 22,
-    "quotes_fetched_at": "2026-12-23T15:12:56.702653+05:30"
+    "vetoes_count": 24,
+    "quotes_fetched_at": "2026-12-23T16:27:54.423606+05:30"
   },
   "benchmarks": {
     "nifty50": {
-      "price": 25431.8,
-      "change_pct": -0.51,
+      "price": 25526.0,
+      "change_pct": -0.14,
       "last_date": "2026-12-23"
     },
     "nifty500": {
-      "price": 23799.55,
-      "change_pct": -0.49,
+      "price": 23878.25,
+      "change_pct": -0.16,
       "last_date": "2026-12-23"
     },
     "india_vix": {
-      "price": 13.18,
-      "change_pct": -3.23
+      "price": 13.07,
+      "change_pct": -4.02
     },
     "deterministic_regime": "BULL_STAGE2",
     "hmm": {
       "hmm_state": 3,
       "hmm_regime": "EARLY_RECOVERY_PIVOT",
-      "hmm_confidence": 0.9416
+      "hmm_confidence": 0.9352
     }
   },
   "positions": [],
@@ -144,13 +144,13 @@
       "total_nav": 9692.92,
       "cash": 9692.92,
       "invested_value": 0.0,
-      "nifty50_close": 25430.6,
-      "nifty500_close": 23798.95,
-      "india_vix": 13.16,
+      "nifty50_close": 25526.0,
+      "nifty500_close": 23878.25,
+      "india_vix": 13.07,
       "active_positions_count": 0,
       "port_idx": 99.16,
-      "nifty50_idx": 98.19,
-      "nifty500_idx": 98.34
+      "nifty50_idx": 98.55,
+      "nifty500_idx": 98.67
     }
   ],
   "trades": [
@@ -447,6 +447,32 @@
     }
   ],
   "vetoes": [
+    {
+      "id": 24,
+      "veto_date": "2026-12-23",
+      "ticker": "NYKAA.NS",
+      "sector": "Consumer Cyclical",
+      "market_regime": "BULL_STAGE2",
+      "price_at_veto": 377.75,
+      "stop_at_veto": 348.2,
+      "rs_alpha_at_veto": 0.0423,
+      "vetoing_stage": "RISK_COMMITTEE",
+      "rationale": "The Risk Committee rejected the setup due to low volume participation and unfavorable Monte Carlo simulations. We remain in 100% cash to avoid marginal trades and preserve capital for higher-conviction institutional breakouts.",
+      "audited": 0
+    },
+    {
+      "id": 23,
+      "veto_date": "2026-12-23",
+      "ticker": "MINDACORP.NS",
+      "sector": "Consumer Cyclical",
+      "market_regime": "BULL_STAGE2",
+      "price_at_veto": 814.4,
+      "stop_at_veto": 732.68,
+      "rs_alpha_at_veto": 0.098,
+      "vetoing_stage": "HARD_VETO",
+      "rationale": "Rule Book Veto 5 (Volume Floor): 20d volume ratio 0.22x is below the 0.70x institutional confirmation floor.",
+      "audited": 0
+    },
     {
       "id": 22,
       "veto_date": "2026-12-23",
@@ -757,7 +783,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
-      "times_injected": 0,
+      "times_injected": 3,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -783,7 +809,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 18,
+      "times_injected": 21,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -809,7 +835,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 22,
+      "times_injected": 25,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -913,7 +939,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 14,
+      "times_injected": 16,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -1563,7 +1589,7 @@
       "applicable_regime": "CHOPPY_RANGE",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 12,
+      "times_injected": 13,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     }
@@ -2622,12 +2648,22 @@
   },
   "cloud_runs": [
     {
-      "id": 51300261813,
-      "event": "workflow_dispatch",
+      "id": 51314629884,
+      "event": "schedule",
       "status": "in_progress",
       "conclusion": null,
+      "created_at": "2026-12-23T10:55:07Z",
+      "updated_at": "2026-12-23T10:55:16Z",
+      "head_sha": "fa8b6c0",
+      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/51314629884"
+    },
+    {
+      "id": 51300261813,
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-23T09:40:04Z",
-      "updated_at": "2026-12-23T09:40:15Z",
+      "updated_at": "2026-12-23T09:43:03Z",
       "head_sha": "90e6122",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/51300261813"
     },
@@ -2690,16 +2726,6 @@
       "updated_at": "2026-12-23T03:47:41Z",
       "head_sha": "6254493",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/51239758402"
-    },
-    {
-      "id": 51038010427,
-      "event": "schedule",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-22T10:47:52Z",
-      "updated_at": "2026-12-22T10:50:06Z",
-      "head_sha": "628eddd",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/51038010427"
     }
   ],
   "source_label": "local",
