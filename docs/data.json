@@ -1,11 +1,11 @@
 {
-  "generated_at_ist": "2026-12-23T10:12:53.379694+05:30",
+  "generated_at_ist": "2026-12-23T11:12:15.202300+05:30",
   "source_meta": {
     "active_source": "local",
     "local_latest_date": "2026-12-22",
     "cloud_latest_date": "2026-12-22",
     "cloud_ahead": false,
-    "origin_commit": "5330369"
+    "origin_commit": "ee065f0"
   },
   "summary": {
     "initial_capital": 10000.0,
@@ -27,29 +27,29 @@
     "open_positions_count": 0,
     "total_trades_count": 14,
     "active_rules_count": 16,
-    "vetoes_count": 8,
-    "quotes_fetched_at": "2026-12-23T10:12:53.365141+05:30"
+    "vetoes_count": 11,
+    "quotes_fetched_at": "2026-12-23T11:12:15.187693+05:30"
   },
   "benchmarks": {
     "nifty50": {
-      "price": 25383.9,
-      "change_pct": -0.7,
+      "price": 25367.8,
+      "change_pct": -0.76,
       "last_date": "2026-12-23"
     },
     "nifty500": {
-      "price": 23747.1,
-      "change_pct": -0.71,
+      "price": 23738.1,
+      "change_pct": -0.75,
       "last_date": "2026-12-23"
     },
     "india_vix": {
-      "price": 13.34,
-      "change_pct": -2.04
+      "price": 13.31,
+      "change_pct": -2.24
     },
     "deterministic_regime": "BULL_STAGE2",
     "hmm": {
       "hmm_state": 3,
       "hmm_regime": "EARLY_RECOVERY_PIVOT",
-      "hmm_confidence": 0.9489
+      "hmm_confidence": 0.9497
     }
   },
   "positions": [],
@@ -435,6 +435,45 @@
   ],
   "vetoes": [
     {
+      "id": 11,
+      "veto_date": "2026-12-23",
+      "ticker": "MINDACORP.NS",
+      "sector": "Consumer Cyclical",
+      "market_regime": "BULL_STAGE2",
+      "price_at_veto": 817.7,
+      "stop_at_veto": 735.74,
+      "rs_alpha_at_veto": 0.1198,
+      "vetoing_stage": "HARD_VETO",
+      "rationale": "Rule Book Veto 5 (Volume Floor): 20d volume ratio 0.10x is below the 0.70x institutional confirmation floor.",
+      "audited": 0
+    },
+    {
+      "id": 10,
+      "veto_date": "2026-12-23",
+      "ticker": "ZYDUSLIFE.NS",
+      "sector": "Healthcare",
+      "market_regime": "BULL_STAGE2",
+      "price_at_veto": 1325.6,
+      "stop_at_veto": 1229.39,
+      "rs_alpha_at_veto": 0.0571,
+      "vetoing_stage": "HARD_VETO",
+      "rationale": "Rule Book Veto 4 (Circuit/Spike Guard): ZYDUSLIFE.NS triggered circuit-limit/blow-off warning; refusing to chase locked spike.",
+      "audited": 0
+    },
+    {
+      "id": 9,
+      "veto_date": "2026-12-23",
+      "ticker": "NYKAA.NS",
+      "sector": "Consumer Cyclical",
+      "market_regime": "BULL_STAGE2",
+      "price_at_veto": 377.0,
+      "stop_at_veto": 347.87,
+      "rs_alpha_at_veto": 0.0386,
+      "vetoing_stage": "HARD_VETO",
+      "rationale": "Rule Book Veto 5 (Volume Floor): 20d volume ratio 0.27x is below the 0.70x institutional confirmation floor.",
+      "audited": 0
+    },
+    {
       "id": 8,
       "veto_date": "2026-12-23",
       "ticker": "HONASA.NS",
@@ -562,7 +601,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 3,
+      "times_injected": 6,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -588,7 +627,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 7,
+      "times_injected": 10,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -614,7 +653,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
-      "times_injected": 8,
+      "times_injected": 11,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -692,7 +731,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 4,
+      "times_injected": 6,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -1342,7 +1381,7 @@
       "applicable_regime": "CHOPPY_RANGE",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 7,
+      "times_injected": 8,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     }
@@ -2401,12 +2440,22 @@
   },
   "cloud_runs": [
     {
-      "id": 51249001382,
+      "id": 51258309928,
       "event": "workflow_dispatch",
       "status": "in_progress",
       "conclusion": null,
+      "created_at": "2026-12-23T05:40:04Z",
+      "updated_at": "2026-12-23T05:40:14Z",
+      "head_sha": "ee065f0",
+      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/51258309928"
+    },
+    {
+      "id": 51249001382,
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-23T04:40:04Z",
-      "updated_at": "2026-12-23T04:40:14Z",
+      "updated_at": "2026-12-23T04:42:58Z",
       "head_sha": "5330369",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/51249001382"
     },
@@ -2469,16 +2518,6 @@
       "updated_at": "2026-12-16T14:45:28Z",
       "head_sha": "c571d26",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/49823447783"
-    },
-    {
-      "id": 49675858292,
-      "event": "schedule",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-15T23:39:15Z",
-      "updated_at": "2026-12-15T23:39:55Z",
-      "head_sha": "8348393",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/49675858292"
     }
   ],
   "source_label": "local",
