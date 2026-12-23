@@ -1,113 +1,63 @@
 {
-  "generated_at_ist": "2026-12-23T09:17:35.931557+05:30",
+  "generated_at_ist": "2026-12-23T10:12:53.379694+05:30",
   "source_meta": {
     "active_source": "local",
     "local_latest_date": "2026-12-22",
     "cloud_latest_date": "2026-12-22",
     "cloud_ahead": false,
-    "origin_commit": "6254493"
+    "origin_commit": "5330369"
   },
   "summary": {
     "initial_capital": 10000.0,
-    "live_nav": 9700.99,
-    "cash": 8670.09,
+    "live_nav": 9692.92,
+    "cash": 9692.92,
     "liquid_fund_balance": 0.0,
-    "invested_value": 1030.9,
-    "cost_value": 1044.8,
-    "day_pnl": 2.4,
-    "day_return_pct": 0.02,
-    "unrealized_pnl": -13.9,
-    "total_return_inr": -299.01,
-    "total_return_pct": -2.99,
+    "invested_value": 0.0,
+    "cost_value": 0.0,
+    "day_pnl": 0.0,
+    "day_return_pct": 0.0,
+    "unrealized_pnl": 0.0,
+    "total_return_inr": -307.08,
+    "total_return_pct": -3.07,
     "alpha_pct": 2.28,
     "excess_return_pct": 1.01,
     "beta": 1.7,
     "sharpe_ratio": -2.68,
     "max_drawdown_pct": -1.21,
-    "open_positions_count": 1,
-    "total_trades_count": 13,
-    "active_rules_count": 15,
-    "vetoes_count": 5,
-    "quotes_fetched_at": "2026-12-23T09:17:35.920509+05:30"
+    "open_positions_count": 0,
+    "total_trades_count": 14,
+    "active_rules_count": 16,
+    "vetoes_count": 8,
+    "quotes_fetched_at": "2026-12-23T10:12:53.365141+05:30"
   },
   "benchmarks": {
     "nifty50": {
-      "price": 25419.0,
-      "change_pct": -0.56,
+      "price": 25383.9,
+      "change_pct": -0.7,
       "last_date": "2026-12-23"
     },
     "nifty500": {
-      "price": 23773.55,
-      "change_pct": -0.6,
+      "price": 23747.1,
+      "change_pct": -0.71,
       "last_date": "2026-12-23"
     },
     "india_vix": {
-      "price": 13.43,
-      "change_pct": -1.4
+      "price": 13.34,
+      "change_pct": -2.04
     },
     "deterministic_regime": "BULL_STAGE2",
     "hmm": {
       "hmm_state": 3,
       "hmm_regime": "EARLY_RECOVERY_PIVOT",
-      "hmm_confidence": 0.9478
+      "hmm_confidence": 0.9489
     }
   },
-  "positions": [
-    {
-      "ticker": "KOTAKBANK.NS",
-      "sector": "Financial Services",
-      "qty": 2,
-      "avg_price": 522.4,
-      "stop_loss": 486.43,
-      "target_price": 612.33,
-      "opened_at": "2026-12-07T15:30:00+05:30",
-      "max_hold_until": "2027-02-05",
-      "snapshot_id": 381,
-      "last_price": 515.45,
-      "prev_close": 514.25,
-      "last_quote_date": "2026-12-23",
-      "market_value": 1030.9,
-      "cost_value": 1044.8,
-      "day_pnl": 2.4,
-      "day_pct": 0.23,
-      "total_pnl": -13.9,
-      "total_pct": -1.33,
-      "dist_to_stop_pct": 5.63,
-      "dist_to_target_pct": 18.8,
-      "range_progress_pct": 23.1,
-      "days_held": 16,
-      "fine_industry": "Banks",
-      "conglomerate_house": "MAHINDRA",
-      "has_thesis": true,
-      "thesis": {
-        "id": 381,
-        "ticker": "KOTAKBANK.NS",
-        "sector": "Financial Services",
-        "opened_at": "2026-12-08T00:28:07.283640+05:30",
-        "entry_price": 522.4,
-        "stop_loss": 486.43,
-        "target_price": 612.33,
-        "indicators_json": "{\"latest_close\": 522.4, \"atr_14\": 11.99, \"rs_alpha_63d\": 0.1546, \"volume_ratio\": 0.85, \"rsi_14\": 66.96, \"stage2_uptrend\": true}",
-        "technical_report": "Minervini Stage-2=True | 63d RS Alpha=+15.46% | Vol=0.85x | RSI=67.0",
-        "fundamental_report": "Approved HIGH conviction (Financial Services) from 2026-12-07 Nifty 50 committee run.",
-        "news_macro_report": "Regime: CONFIRMED_BULL_STAGE2 (Nifty 25,921.20, VIX 15.06) | Global macro audited <= 2026-12-07.",
-        "debate_summary": "Approved by trained 8-stage LangGraph Investment Committee on 2026-12-07.",
-        "risk_summary": "Hard Stop: \u20b9486.43 | Target (>=2.5:1): \u20b9612.33 | Weight: 10.45%.",
-        "pm_rationale": "Entered 2 sh @ \u20b9522.40 (2026-12-07 closing fill) for \u20b910,000 Nifty 50 live bet.",
-        "status": "OPEN"
-      }
-    }
-  ],
+  "positions": [],
   "allocations": [
     {
-      "label": "Financial Services",
-      "value": 1030.9,
-      "pct": 10.6
-    },
-    {
       "label": "Cash & Liquid Fund",
-      "value": 8670.09,
-      "pct": 89.4
+      "value": 9692.92,
+      "pct": 100.0
     }
   ],
   "nav_history": [
@@ -191,6 +141,18 @@
     }
   ],
   "trades": [
+    {
+      "id": 210,
+      "timestamp": "2026-12-23T10:11:55.686299+05:30",
+      "ticker": "KOTAKBANK.NS",
+      "action": "SELL",
+      "qty": 2,
+      "execution_price": 512.2,
+      "stt_and_charges": 1.57,
+      "realized_pnl": -21.97,
+      "exit_reason": "PM_SIGNAL",
+      "rationale": "Risk Committee issued a VETO due to low volume and ROE concerns. Exiting position to rotate capital into higher-conviction setups. [Tax: \u20b90.00 STCG | Net PnL: \u20b9-21.97]"
+    },
     {
       "id": 209,
       "timestamp": "2026-12-23T09:15:47.866192+05:30",
@@ -349,15 +311,31 @@
     }
   ],
   "tax_summary": {
-    "trade_count": 6,
-    "gross_realized_pnl": -264.92,
+    "trade_count": 7,
+    "gross_realized_pnl": -286.89,
     "stcg_tax_paid": 1.95,
     "ltcg_tax_paid": 0,
     "total_tax_paid": 1.95,
-    "stcl_carryforward": 18.48,
+    "stcl_carryforward": 21.97,
     "current_fy": "FY2026-27"
   },
   "tax_ledger": [
+    {
+      "id": 129,
+      "timestamp": "2026-12-23T10:11:55.682668+05:30",
+      "ticker": "KOTAKBANK.NS",
+      "financial_year": "FY2026-27",
+      "holding_days": 15,
+      "term_type": "STCG",
+      "cost_basis": 1044.8,
+      "net_proceeds": 1022.83,
+      "gross_pnl": -21.97,
+      "exemption_applied": 0.0,
+      "taxable_pnl": 0.0,
+      "tax_rate": 0.0,
+      "tax_deducted": 0.0,
+      "net_pnl_after_tax": -21.97
+    },
     {
       "id": 128,
       "timestamp": "2026-12-23T09:15:47.863559+05:30",
@@ -457,6 +435,45 @@
   ],
   "vetoes": [
     {
+      "id": 8,
+      "veto_date": "2026-12-23",
+      "ticker": "HONASA.NS",
+      "sector": "Consumer Defensive",
+      "market_regime": "BULL_STAGE2",
+      "price_at_veto": 572.6,
+      "stop_at_veto": 509.09,
+      "rs_alpha_at_veto": 0.1249,
+      "vetoing_stage": "HARD_VETO",
+      "rationale": "Rule Book Veto 4 (Circuit/Spike Guard): HONASA.NS triggered circuit-limit/blow-off warning; refusing to chase locked spike.",
+      "audited": 0
+    },
+    {
+      "id": 7,
+      "veto_date": "2026-12-23",
+      "ticker": "MINDACORP.NS",
+      "sector": "Consumer Cyclical",
+      "market_regime": "BULL_STAGE2",
+      "price_at_veto": 818.4,
+      "stop_at_veto": 736.44,
+      "rs_alpha_at_veto": 0.1201,
+      "vetoing_stage": "HARD_VETO",
+      "rationale": "Rule Book Veto 5 (Volume Floor): 20d volume ratio 0.07x is below the 0.70x institutional confirmation floor.",
+      "audited": 0
+    },
+    {
+      "id": 6,
+      "veto_date": "2026-12-23",
+      "ticker": "NYKAA.NS",
+      "sector": "Consumer Cyclical",
+      "market_regime": "BULL_STAGE2",
+      "price_at_veto": 378.05,
+      "stop_at_veto": 348.92,
+      "rs_alpha_at_veto": 0.0411,
+      "vetoing_stage": "HARD_VETO",
+      "rationale": "Rule Book Veto 5 (Volume Floor): 20d volume ratio 0.17x is below the 0.70x institutional confirmation floor.",
+      "audited": 0
+    },
+    {
       "id": 5,
       "veto_date": "2026-12-23",
       "ticker": "TECHM.NS",
@@ -524,6 +541,32 @@
   ],
   "post_mortems": [
     {
+      "id": 307,
+      "snapshot_id": 381,
+      "ticker": "KOTAKBANK.NS",
+      "sector": "Financial Services",
+      "closed_at": "2026-12-23T10:12:03.372374+05:30",
+      "outcome": "LOSS",
+      "pnl_pct": -0.0195,
+      "holding_days": 15,
+      "primary_driver": "TECHNICAL_BREAKOUT_VALID",
+      "accurate_agent": "RISK_COMMITTEE",
+      "failed_agent": "TECHNICAL",
+      "root_cause": "The trade failed due to a lack of volume confirmation at entry, which left the position vulnerable to a minor sector-wide pullback despite the strong relative strength. The exit was triggered by a breach of the volatility buffer during a period of broader market consolidation.",
+      "actionable_rule": "In BULL_STAGE2, when VolRatio is below 1.0x at entry, cap tactical allocation at 5% and set a wider 3.5x ATR stop-loss to account for potential low-conviction breakout failures, unless 63d RS Alpha exceeds +20%.",
+      "market_regime": "BULL_STAGE2",
+      "rule_type": "DEFENSIVE_GUARDRAIL",
+      "success_score": 1.0,
+      "false_veto_count": 0,
+      "is_active": 1,
+      "applicable_regime": "BULL_STAGE2",
+      "rule_polarity": "DEFENSIVE_GUARDRAIL",
+      "veto_count": 0,
+      "times_injected": 3,
+      "post_injection_wins": 0,
+      "post_injection_losses": 0
+    },
+    {
       "id": 306,
       "snapshot_id": 383,
       "ticker": "ANGELONE.NS",
@@ -545,7 +588,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 3,
+      "times_injected": 7,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -571,7 +614,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
-      "times_injected": 4,
+      "times_injected": 8,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -597,7 +640,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 6,
+      "times_injected": 7,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -649,7 +692,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 2,
+      "times_injected": 4,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -675,7 +718,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
-      "times_injected": 5,
+      "times_injected": 6,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -1273,7 +1316,7 @@
       "applicable_regime": "BEAR_RISK_OFF",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 3,
+      "times_injected": 4,
       "post_injection_wins": 1,
       "post_injection_losses": 0
     },
@@ -1316,7 +1359,7 @@
       "accuracy_pct": 50.0
     },
     "NEWS_MACRO": {
-      "accurate": 3,
+      "accurate": 2,
       "failed": 0,
       "accuracy_pct": 100.0
     },
@@ -1326,9 +1369,9 @@
       "accuracy_pct": 100.0
     },
     "RISK_COMMITTEE": {
-      "accurate": 8,
+      "accurate": 9,
       "failed": 11,
-      "accuracy_pct": 42.1
+      "accuracy_pct": 45.0
     }
   },
   "thesis_snapshots": [
@@ -1381,7 +1424,7 @@
       "debate_summary": "Approved by trained 8-stage LangGraph Investment Committee on 2026-12-07.",
       "risk_summary": "Hard Stop: \u20b9486.43 | Target (>=2.5:1): \u20b9612.33 | Weight: 10.45%.",
       "pm_rationale": "Entered 2 sh @ \u20b9522.40 (2026-12-07 closing fill) for \u20b910,000 Nifty 50 live bet.",
-      "status": "OPEN"
+      "status": "CLOSED"
     },
     {
       "id": 380,
@@ -2358,12 +2401,22 @@
   },
   "cloud_runs": [
     {
-      "id": 51239758402,
+      "id": 51249001382,
       "event": "workflow_dispatch",
       "status": "in_progress",
       "conclusion": null,
+      "created_at": "2026-12-23T04:40:04Z",
+      "updated_at": "2026-12-23T04:40:14Z",
+      "head_sha": "5330369",
+      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/51249001382"
+    },
+    {
+      "id": 51239758402,
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-23T03:40:05Z",
-      "updated_at": "2026-12-23T03:40:13Z",
+      "updated_at": "2026-12-23T03:47:41Z",
       "head_sha": "6254493",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/51239758402"
     },
@@ -2426,137 +2479,10 @@
       "updated_at": "2026-12-15T23:39:55Z",
       "head_sha": "8348393",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/49675858292"
-    },
-    {
-      "id": 49484712084,
-      "event": "schedule",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-15T07:04:28Z",
-      "updated_at": "2026-12-15T07:05:07Z",
-      "head_sha": "55493f4",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/49484712084"
     }
   ],
   "source_label": "local",
   "static_peers": {
-    "KOTAKBANK.NS": {
-      "ticker": "KOTAKBANK.NS",
-      "available": true,
-      "fine_industry": "Banks",
-      "market_cap_tier": "LARGE_TOP50",
-      "conglomerate_house": "MAHINDRA",
-      "supply_chain_peers": [
-        {
-          "ticker": "YESBANK.NS",
-          "weight": 0.0733,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "DCBBANK.NS",
-          "weight": 0.0716,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "TMB.NS",
-          "weight": 0.0707,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "BANDHANBNK.NS",
-          "weight": 0.0704,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "JSFB.NS",
-          "weight": 0.0695,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "CSBBANK.NS",
-          "weight": 0.0679,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "IDFCFIRSTB.NS",
-          "weight": 0.0669,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "UNIONBANK.NS",
-          "weight": 0.0669,
-          "fine_industry": "Banks",
-          "conglomerate_house": "PSU_SOVEREIGN"
-        }
-      ],
-      "thematic_peers": [
-        {
-          "ticker": "AXISBANK.NS",
-          "weight": 0.0873,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "HDFCBANK.NS",
-          "weight": 0.0873,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "ICICIBANK.NS",
-          "weight": 0.0873,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "SBIN.NS",
-          "weight": 0.0678,
-          "fine_industry": "Banks",
-          "conglomerate_house": "PSU_SOVEREIGN"
-        },
-        {
-          "ticker": "AUBANK.NS",
-          "weight": 0.0649,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "FEDERALBNK.NS",
-          "weight": 0.0649,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "IDFCFIRSTB.NS",
-          "weight": 0.0649,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "INDUSINDBK.NS",
-          "weight": 0.0649,
-          "fine_industry": "Banks",
-          "conglomerate_house": "INDEPENDENT"
-        }
-      ],
-      "same_house_peers": [
-        "M&M.NS",
-        "M&MFIN.NS",
-        "MAHEPC.NS",
-        "MAHLIFE.NS",
-        "MAHLOG.NS",
-        "MHRIL.NS",
-        "SMLMAH.NS",
-        "SWARAJENG.NS"
-      ]
-    },
     "HAL.NS": {
       "ticker": "HAL.NS",
       "available": true,
