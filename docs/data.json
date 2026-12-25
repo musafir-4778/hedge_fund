@@ -1,11 +1,11 @@
 {
-  "generated_at_ist": "2026-12-25T09:11:17.259536+05:30",
+  "generated_at_ist": "2026-12-25T10:11:02.582025+05:30",
   "source_meta": {
     "active_source": "local",
     "local_latest_date": "2026-12-24",
     "cloud_latest_date": "2026-12-24",
     "cloud_ahead": false,
-    "origin_commit": "440cc4e"
+    "origin_commit": "ee6daae"
   },
   "summary": {
     "initial_capital": 10000.0,
@@ -28,7 +28,7 @@
     "total_trades_count": 14,
     "active_rules_count": 16,
     "vetoes_count": 45,
-    "quotes_fetched_at": "2026-12-25T09:11:17.247306+05:30"
+    "quotes_fetched_at": "2026-12-25T10:11:02.571541+05:30"
   },
   "benchmarks": {
     "nifty50": {
@@ -2932,7 +2932,88 @@
     },
     "trained_at_utc": "2026-12-18T02:07:17.560235+00:00"
   },
-  "cloud_runs": [],
+  "cloud_runs": [
+    {
+      "id": 51726031620,
+      "event": "workflow_dispatch",
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-25T04:40:04Z",
+      "updated_at": "2026-12-25T04:40:13Z",
+      "head_sha": "ee6daae",
+      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/51726031620"
+    },
+    {
+      "id": 51718613649,
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-25T03:40:04Z",
+      "updated_at": "2026-12-25T03:41:23Z",
+      "head_sha": "440cc4e",
+      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/51718613649"
+    },
+    {
+      "id": 51570171082,
+      "event": "schedule",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-24T10:55:55Z",
+      "updated_at": "2026-12-24T10:59:17Z",
+      "head_sha": "fc4b9c6",
+      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/51570171082"
+    },
+    {
+      "id": 51557646343,
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-24T09:40:04Z",
+      "updated_at": "2026-12-24T09:43:10Z",
+      "head_sha": "2f25fa8",
+      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/51557646343"
+    },
+    {
+      "id": 51547614964,
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-24T08:40:05Z",
+      "updated_at": "2026-12-24T08:42:11Z",
+      "head_sha": "4178587",
+      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/51547614964"
+    },
+    {
+      "id": 51537975338,
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-24T07:40:04Z",
+      "updated_at": "2026-12-24T07:42:16Z",
+      "head_sha": "07bd415",
+      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/51537975338"
+    },
+    {
+      "id": 51528620816,
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-24T06:40:04Z",
+      "updated_at": "2026-12-24T06:43:35Z",
+      "head_sha": "2bb0c95",
+      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/51528620816"
+    },
+    {
+      "id": 51519646289,
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-24T05:40:04Z",
+      "updated_at": "2026-12-24T05:43:29Z",
+      "head_sha": "d5cf116",
+      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/51519646289"
+    }
+  ],
   "source_label": "local",
   "static_peers": {
     "HAL.NS": {
