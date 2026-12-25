@@ -1,11 +1,11 @@
 {
-  "generated_at_ist": "2026-12-25T12:11:15.980733+05:30",
+  "generated_at_ist": "2026-12-25T13:11:05.676796+05:30",
   "source_meta": {
     "active_source": "local",
     "local_latest_date": "2026-12-24",
     "cloud_latest_date": "2026-12-24",
     "cloud_ahead": false,
-    "origin_commit": "362e298"
+    "origin_commit": "7f12f14"
   },
   "summary": {
     "initial_capital": 10000.0,
@@ -28,7 +28,7 @@
     "total_trades_count": 14,
     "active_rules_count": 16,
     "vetoes_count": 45,
-    "quotes_fetched_at": "2026-12-25T12:11:15.965892+05:30"
+    "quotes_fetched_at": "2026-12-25T13:11:05.665949+05:30"
   },
   "benchmarks": {
     "nifty50": {
@@ -2934,12 +2934,22 @@
   },
   "cloud_runs": [
     {
-      "id": 51741213315,
+      "id": 51749049350,
       "event": "workflow_dispatch",
       "status": "in_progress",
       "conclusion": null,
+      "created_at": "2026-12-25T07:40:04Z",
+      "updated_at": "2026-12-25T07:40:13Z",
+      "head_sha": "7f12f14",
+      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/51749049350"
+    },
+    {
+      "id": 51741213315,
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-25T06:40:04Z",
-      "updated_at": "2026-12-25T06:40:15Z",
+      "updated_at": "2026-12-25T06:41:22Z",
       "head_sha": "362e298",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/51741213315"
     },
@@ -3002,16 +3012,6 @@
       "updated_at": "2026-12-24T08:42:11Z",
       "head_sha": "4178587",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/51547614964"
-    },
-    {
-      "id": 51537975338,
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-24T07:40:04Z",
-      "updated_at": "2026-12-24T07:42:16Z",
-      "head_sha": "07bd415",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/51537975338"
     }
   ],
   "source_label": "local",
