@@ -1,11 +1,11 @@
 {
-  "generated_at_ist": "2026-12-25T15:11:13.493605+05:30",
+  "generated_at_ist": "2026-12-25T16:37:07.652372+05:30",
   "source_meta": {
     "active_source": "local",
     "local_latest_date": "2026-12-24",
     "cloud_latest_date": "2026-12-24",
     "cloud_ahead": false,
-    "origin_commit": "bf03e69"
+    "origin_commit": "c2701ac"
   },
   "summary": {
     "initial_capital": 10000.0,
@@ -28,7 +28,7 @@
     "total_trades_count": 14,
     "active_rules_count": 16,
     "vetoes_count": 45,
-    "quotes_fetched_at": "2026-12-25T15:11:13.483487+05:30"
+    "quotes_fetched_at": "2026-12-25T16:37:07.642521+05:30"
   },
   "benchmarks": {
     "nifty50": {
