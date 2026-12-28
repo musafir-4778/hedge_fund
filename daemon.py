@@ -33,6 +33,7 @@ from database import (
     get_open_thesis_snapshot,
     reset_portfolio_account,
     log_vetoed_candidate,
+    get_same_day_vetoed_tickers,
     get_scheduler_meta,
     set_scheduler_meta,
 )
@@ -49,6 +50,8 @@ from paper_broker import (
     execute_buy_decision,
     execute_sell,
     check_intraday_stops_and_targets,
+    sweep_idle_cash_if_eligible,
+    accrue_daily_risk_free_yield,
 )
 from analytics import (
     record_daily_nav,
@@ -205,6 +208,18 @@ def job_daily_close():
     """Runs after market close: records NAV, runs daily & counterfactual post-mortem learning, prunes weak rules, and notifies."""
     logger.info("=== [EOD CLOSE] Logging End-of-Day NAV, Post-Mortem Learning & Benchmarks ===")
     try:
+        try:
+            accrued = accrue_daily_risk_free_yield(days=1)
+            if accrued > 0:
+                logger.info(f"[Treasury] Accrued ₹{accrued:,.2f} daily Liquid Fund interest.")
+            from data_tools import get_market_regime
+            reg_eod, _, _ = get_market_regime()
+            acc_eod = get_portfolio_account()
+            pos_eod = get_all_positions()
+            nav_eod = float(acc_eod.get("cash", 0.0) or 0.0) + float(acc_eod.get("liquid_fund_balance", 0.0) or 0.0) + sum(int(p["qty"]) * float(p["avg_price"]) for p in pos_eod)
+            sweep_idle_cash_if_eligible(reg_eod, nav_eod)
+        except Exception as e:
+            logger.warning(f"[Treasury] EOD sweep/interest step failed: {e}")
         record_daily_nav()
         try:
             from reflection_engine import run_daily_portfolio_post_mortem, audit_vetoed_opportunities
@@ -358,11 +373,24 @@ def handle_hourly_run(force: bool = False, horizon_mode: str = "SWING_5D", skip_
     max_pos = get_regime_max_positions(reg)
 
     if len(holdings) < max_pos and deployable >= max(500.0, total_nav * 0.08):
+        today_str = now_ist.strftime("%Y-%m-%d")
+        vetoed_today = get_same_day_vetoed_tickers(today_str, stage="HARD_VETO")
         max_price_cap = round(total_nav * 0.22, 2) if 0 < total_nav <= 50000.0 else None
-        _today_docket = get_daily_docket(horizon_mode=horizon_mode, max_share_price_inr=max_price_cap)
-        fresh_candidates = [d for d in _today_docket if d["ticker"] not in held_tickers][:3]
-        logger.info(f"[Hourly Cycle] Evaluating {len(fresh_candidates)} fresh candidates (Deployable ₹{deployable:,.2f}, Regime {reg}).")
-        for item in fresh_candidates:
+        _today_docket = get_daily_docket(
+            horizon_mode=horizon_mode,
+            max_share_price_inr=max_price_cap,
+            exclude_tickers=vetoed_today,
+            docket_size=8,
+        )
+        fresh_candidates = [d for d in _today_docket if d["ticker"] not in held_tickers and d["ticker"].upper() not in vetoed_today]
+        logger.info(
+            f"[Hourly Cycle] Evaluating up to 3 Committee reviews from {len(fresh_candidates)} fresh candidates "
+            f"(Skipped {len(vetoed_today)} already hard-vetoed today, Deployable ₹{deployable:,.2f}, Regime {reg})."
+        )
+        committee_evals = 0
+        for item in fresh_candidates[:8]:
+            if committee_evals >= 3:
+                break
             t = item["ticker"]
             result = run_investment_committee(
                 ticker=t,
@@ -378,6 +406,8 @@ def handle_hourly_run(force: bool = False, horizon_mode: str = "SWING_5D", skip_
                     },
                 },
             )
+            if not result.get("hard_veto_triggered"):
+                committee_evals += 1
             decision_data = result.get("trade_decision")
             if decision_data:
                 decision = TradeDecision(**decision_data)
@@ -405,7 +435,7 @@ def handle_hourly_run(force: bool = False, horizon_mode: str = "SWING_5D", skip_
                             else ("RISK_COMMITTEE" if (risk_v and not risk_v.get("risk_approved", True)) else "BULL_BEAR_DEBATE")
                         )
                         log_vetoed_candidate(
-                            veto_date=now_ist.strftime("%Y-%m-%d"),
+                            veto_date=today_str,
                             ticker=t,
                             sector=result.get("sector") or item.get("sector", "General"),
                             market_regime=result.get("market_regime", reg),
@@ -417,6 +447,15 @@ def handle_hourly_run(force: bool = False, horizon_mode: str = "SWING_5D", skip_
                         )
     else:
         logger.info(f"[Hourly Cycle] Skipping new buys (Positions: {len(holdings)}/{max_pos}, Deployable: ₹{deployable:,.2f}).")
+
+    # 3a. Auto-sweep idle cash above 30% NAV into 6.75% Liquid Fund (auto-un-sweeps on BUY)
+    try:
+        acc_post = get_portfolio_account()
+        pos_post = get_all_positions()
+        nav_post = float(acc_post.get("cash", 0.0) or 0.0) + float(acc_post.get("liquid_fund_balance", 0.0) or 0.0) + sum(int(p["qty"]) * float(p["avg_price"]) for p in pos_post)
+        sweep_idle_cash_if_eligible(reg, nav_post)
+    except Exception as e:
+        logger.warning(f"[Hourly Cycle] Treasury sweep skipped: {e}")
 
     # 3b. One-Shot Flat-by-Close Rule for INTRADAY_O2C positions (>= 15:10 IST)
     if (hour_ist == 15 and now_ist.minute >= 10) or hour_ist > 15:

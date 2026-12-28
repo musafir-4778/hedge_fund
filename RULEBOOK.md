@@ -38,8 +38,8 @@ Evaluated **before** spending a single LLM token. Hard Vetoes 0 and 3–7 apply 
 | **V1** | Earnings Collapse | Non-financial, non-defensive-leader `earnings_growth < -20%` | `SELL` if held, else `HOLD` | Catching falling knives |
 | **V2** | Benchmark Breakdown | `Nifty < 50-SMA` (or `BEAR_RISK_OFF`) and stock `< 50-SMA` with `RS <= 0` (or `< 0.97 × 50-SMA`) | `SELL` if held, else `HOLD` | Holding losers in drawdowns |
 | **V3** | Cash-Flow Trap *(v2.0)* | Non-financial with `operating_cash_flow < 0` and `net_income > 0` | `HOLD` | Accounting profits without real cash |
-| **V4** | Circuit / Blow-Off Spike *(v2.0)* | `circuit_limit_warning == True` | `HOLD` | `HONASA.NS` (`9.05x` volume spike + circuit warning) |
-| **V5** | Thin-Volume Drift Floor *(v2.0)* | `0 < volume_ratio_20d < 0.70x` (unless defensive with `RS >= +5%`) | `HOLD` | `ANGELONE.NS` (`0.57x` thin-volume drift) |
+| **V4** | Circuit / Blow-Off Spike *(v2.1)* | Locked circuit (`\|ret\| >= 4.9%` AND intraday range `< 0.8%`) OR spike `>= 14%` in last 5 sessions | `HOLD` | Chasing truly locked circuits / blow-offs *(stops false vetoes on normal 5–7% F&O swings)* |
+| **V5** | Thin-Volume Drift Floor *(v2.1)* | Completed-day `volume_ratio_20d < 0.40x` (Nifty 50 / `>= ₹500 Cr` turnover) or `< 0.70x` (others) | `HOLD` | Unconfirmed thin-volume drift *(no longer distorts morning scans or blocks quiet Nifty 50 holiday weeks)* |
 | **V6** | Sector Cap at Entry *(v2.0)* | Existing sector weight `>= 35%` NAV | `HOLD` | Financials crowding (`ICICIBANK + KOTAKBANK + ANGELONE > 31%`) |
 | **V7** | Earnings Blackout *(v2.0)* | `0 <= earnings_blackout_days <= 3` | `HOLD` | Gap-down event risk before quarterly results |
 

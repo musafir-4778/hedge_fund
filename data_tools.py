@@ -150,6 +150,91 @@ def get_market_regime() -> Tuple[str, float, float]:
     return bm["regime"], bm["nifty_close"], bm["india_vix"]
 
 
+_NIFTY50_CACHE: Optional[set] = None
+
+
+def load_nifty50_ticker_set() -> set:
+    """Loads Nifty 50 .NS symbols once from data/nse_indices/ind_nifty50list.csv."""
+    global _NIFTY50_CACHE
+    if _NIFTY50_CACHE is not None:
+        return _NIFTY50_CACHE
+    import os
+    path = os.path.join(os.path.dirname(__file__), "data", "nse_indices", "ind_nifty50list.csv")
+    syms = set()
+    try:
+        df = pd.read_csv(path)
+        for s in df["Symbol"].dropna():
+            syms.add(f"{str(s).strip().upper()}.NS")
+    except Exception as e:
+        logger.debug(f"Could not load Nifty 50 list ({e}).")
+    _NIFTY50_CACHE = syms
+    return syms
+
+
+def is_circuit_or_blowoff(stock_df: pd.DataFrame, lookback: int = 5) -> bool:
+    """Detects TRUE circuit locks (|ret| >= 4.9% with locked intraday range < 0.8%) or extreme >= 14% spikes.
+
+    Prevents normal 5%-7% liquid F&O swings from tripping false circuit-limit warnings.
+    """
+    if stock_df is None or len(stock_df) < 2 or "Close" not in stock_df.columns:
+        return False
+    sub = stock_df.dropna(subset=["Close"]).tail(lookback + 1).copy()
+    if len(sub) < 2:
+        return False
+    sub["ret"] = sub["Close"].pct_change()
+    tail = sub.dropna(subset=["ret"]).tail(lookback)
+    has_hl = ("High" in tail.columns) and ("Low" in tail.columns)
+    for _, row in tail.iterrows():
+        r = abs(float(row["ret"]))
+        if r >= 0.14:
+            return True
+        if r >= 0.049:
+            if has_hl:
+                c = max(float(row["Close"]), 1e-6)
+                rng_pct = abs(float(row["High"]) - float(row["Low"])) / c
+                if rng_pct < 0.008:
+                    return True
+            else:
+                return True
+    return False
+
+
+def compute_completed_volume_ratio(stock_df: pd.DataFrame, now_ist: Optional[datetime] = None) -> Tuple[float, bool]:
+    """Computes 20-day volume ratio avoiding partial-day intraday distortion (09:15-15:25 IST).
+
+    When the latest daily bar matches today (IST) and market close hasn't settled yet,
+    scores the last COMPLETED trading day (iloc[-2]) against the prior 20 completed days.
+    Returns (volume_ratio_20d, used_prev_completed).
+    """
+    import pytz
+    from config import TIMEZONE
+
+    if stock_df is None or stock_df.empty or "Volume" not in stock_df.columns:
+        return 1.0, False
+    vol = stock_df["Volume"].dropna()
+    if len(vol) < 2:
+        return 1.0, False
+
+    ref_ist = now_ist or datetime.now(pytz.timezone(TIMEZONE))
+    try:
+        last_bar_date = pd.Timestamp(vol.index[-1]).strftime("%Y-%m-%d")
+    except Exception:
+        last_bar_date = ""
+    today_ist = ref_ist.strftime("%Y-%m-%d")
+    mins_ist = ref_ist.hour * 60 + ref_ist.minute
+    in_session = (9 * 60 + 15) <= mins_ist < (15 * 60 + 25)
+
+    if last_bar_date == today_ist and in_session and len(vol) >= 22:
+        target_vol = float(vol.iloc[-2])
+        avg_20 = float(vol.iloc[-22:-2].mean())
+        ratio = round(target_vol / avg_20, 2) if avg_20 > 0 else 1.0
+        return ratio, True
+
+    avg_20 = float(vol.tail(20).mean()) if len(vol) >= 20 else float(vol.mean())
+    ratio = round(float(vol.iloc[-1]) / avg_20, 2) if avg_20 > 0 else 1.0
+    return ratio, False
+
+
 def _fetch_technical_indicators_raw(ticker_norm: str) -> Dict[str, Any]:
     sess = get_yf_session()
     data = yf.download(
@@ -187,8 +272,8 @@ def _fetch_technical_indicators_raw(ticker_norm: str) -> Dict[str, Any]:
     if np.isnan(latest_atr) or latest_atr <= 0:
         latest_atr = round(latest_close * 0.02, 2)
 
-    vol_20d_avg = float(volume.rolling(20).mean().iloc[-1]) if len(volume) >= 20 else float(volume.iloc[-1])
-    vol_ratio_20d = round(float(volume.iloc[-1]) / vol_20d_avg, 2) if vol_20d_avg > 0 else 1.0
+    vol_ratio_20d, vol_prev_completed = compute_completed_volume_ratio(stock_df)
+    avg_daily_turnover_inr = float((volume.tail(20) * close.tail(20)).mean()) if len(volume) >= 20 else 0.0
 
     high_52w = float(stock_df["High"].max())
     low_52w = float(stock_df["Low"].min())
@@ -208,8 +293,7 @@ def _fetch_technical_indicators_raw(ticker_norm: str) -> Dict[str, Any]:
         nifty_ret_63 = (float(nifty_df["Close"].iloc[-1]) / float(nifty_df["Close"].iloc[-63])) - 1.0
         rs_alpha_63d = round(stock_ret_63 - nifty_ret_63, 4)
 
-    recent_returns = close.pct_change().dropna().tail(5)
-    circuit_warning = any(abs(ret) >= 0.049 for ret in recent_returns)
+    circuit_warning = is_circuit_or_blowoff(stock_df, lookback=5)
 
     stage2_criteria_met = (
         latest_close > sma_50 > sma_150 > sma_200
@@ -228,6 +312,8 @@ def _fetch_technical_indicators_raw(ticker_norm: str) -> Dict[str, Any]:
         "rsi_2": round(latest_rsi2, 2),
         "atr_14": round(latest_atr, 2),
         "volume_ratio_20d": vol_ratio_20d,
+        "volume_is_prev_completed": vol_prev_completed,
+        "avg_daily_turnover_inr": round(avg_daily_turnover_inr, 2),
         "high_52w": round(high_52w, 2),
         "low_52w": round(low_52w, 2),
         "dist_52w_high": dist_52w_high,

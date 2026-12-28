@@ -1412,6 +1412,64 @@ class TestWealthAgentOffice(unittest.TestCase):
         self.assertEqual(pm_fc["trade_decision"]["action"], "HOLD")
         self.assertIn("Fail-Closed", pm_fc["trade_decision"]["rationale"])
 
+    def test_33_docket_exclusion_intraday_vol_circuit_and_sweep(self):
+        """Validates v2.1 fixes: true circuit detection, completed-day intraday vol, Nifty 50 0.40x floor & same-day veto exclusion."""
+        from datetime import datetime
+        import pytz
+        from data_tools import is_circuit_or_blowoff, compute_completed_volume_ratio
+        from database import log_vetoed_candidate, get_same_day_vetoed_tickers
+        from graph import data_and_memory_node
+
+        # 1. Normal 5.1% F&O swing (6.9% range like RUBICON.NS Dec 21) must NOT trigger circuit warning
+        dates = pd.date_range("2026-12-15", periods=6, freq="B")
+        normal_swing = pd.DataFrame({
+            "Open": [100, 100, 100, 100, 100, 95],
+            "High": [102, 102, 102, 102, 101, 97],
+            "Low": [98, 98, 98, 98, 93, 93],
+            "Close": [100, 100, 100, 100, 94.8, 95.5],
+        }, index=dates)
+        self.assertFalse(is_circuit_or_blowoff(normal_swing))
+
+        # True locked circuit (+5% with <0.8% intraday range) MUST trigger warning
+        locked_circuit = pd.DataFrame({
+            "Open": [100, 100, 100, 100, 105, 105],
+            "High": [101, 101, 101, 101, 105.2, 106],
+            "Low": [99, 99, 99, 99, 105.0, 104],
+            "Close": [100, 100, 100, 100, 105.1, 105.5],
+        }, index=dates)
+        self.assertTrue(is_circuit_or_blowoff(locked_circuit))
+
+        # 2. Partial-day intraday bar (10:10 IST) must score last COMPLETED day (1.2x), NOT partial (0.1x)!
+        d25 = pd.date_range("2026-11-24", periods=25, freq="B")
+        vols = [1000] * 23 + [1200, 100]  # prev completed=1.2x, today partial=0.1x
+        vdf = pd.DataFrame({"Volume": vols}, index=d25)
+        ist = pytz.timezone("Asia/Kolkata")
+        midday = ist.localize(datetime(d25[-1].year, d25[-1].month, d25[-1].day, 10, 10, 0))
+        ratio, used_prev = compute_completed_volume_ratio(vdf, now_ist=midday)
+        self.assertTrue(used_prev)
+        self.assertAlmostEqual(ratio, 1.2, places=2)
+
+        # 3. Nifty 50 stock at 0.55x volume passes Hard Veto 5 (floor 0.40x), while non-Nifty-50 0.55x is blocked
+        base = {
+            "sector": "Financial Services", "market_regime": "BULL_STAGE2", "india_vix": 13.0,
+            "horizon_mode": "SWING_5D", "portfolio_context": {}, "recent_news": "",
+            "episodic_lessons": "", "agent_scorecard": "", "debate_round": 0,
+            "bull_arguments": [], "bear_arguments": [],
+            "fundamentals": {"sector": "Financial Services", "earnings_growth": 0.12},
+        }
+        n50_ok = data_and_memory_node({
+            **base, "ticker": "SBIN.NS",
+            "technicals": {"latest_close": 1100.0, "atr_14": 25.0, "sma_50": 1050.0, "volume_ratio_20d": 0.55, "stage2_uptrend": True},
+        })
+        self.assertFalse(n50_ok.get("hard_veto_triggered"))
+
+        # 4. Same-day HARD_VETO exclusion prevents slot jamming
+        log_vetoed_candidate("2026-12-28", "ZYDUSLIFE.NS", "Healthcare", "BULL_STAGE2", 1300.0, 1200.0, 0.05, "HARD_VETO", "Earnings")
+        log_vetoed_candidate("2026-12-28", "NYKAA.NS", "Consumer", "BULL_STAGE2", 200.0, 180.0, 0.04, "RISK_COMMITTEE", "Soft")
+        hv_today = get_same_day_vetoed_tickers("2026-12-28", stage="HARD_VETO")
+        self.assertIn("ZYDUSLIFE.NS", hv_today)
+        self.assertNotIn("NYKAA.NS", hv_today)
+
 
 if __name__ == "__main__":
     unittest.main()

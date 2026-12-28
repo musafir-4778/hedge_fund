@@ -27,6 +27,9 @@ from data_tools import (
     fetch_fundamental_metrics,
     fetch_point_in_time_market_news,
     get_yf_session,
+    load_nifty50_ticker_set,
+    is_circuit_or_blowoff,
+    compute_completed_volume_ratio,
 )
 
 logger = logging.getLogger("wealth_agent_office.discovery")
@@ -175,6 +178,8 @@ def run_quant_screener(
     universe_limit: Optional[int] = None,
     horizon_mode: str = "SWING_5D",
     max_share_price_inr: Optional[float] = None,
+    exclude_tickers: Optional[set] = None,
+    max_picks: int = 5,
 ) -> List[Dict[str, Any]]:
     """Deterministic Quantitative Funnel + ML Ensemble Ranking (0 LLM calls), calibrated by horizon_mode.
 
@@ -232,11 +237,15 @@ def run_quant_screener(
         vix_series = None
 
     is_strong_bull = (nc > n50) and (nifty_ret_63 > 0.04)
+    excluded = {str(x).strip().upper() for x in (exclude_tickers or set())}
+    nifty50_set = load_nifty50_ticker_set()
     candidates = []
     valid_frames: Dict[str, pd.DataFrame] = {}
 
     for item in universe:
         sym = item["ticker"]
+        if sym.upper() in excluded:
+            continue
         try:
             if sym not in data:
                 continue
@@ -258,7 +267,17 @@ def run_quant_screener(
             if avg_daily_turnover_inr < 1e8:  # 10 Crores
                 continue
 
+            # Pre-filter true locked circuits / >=14% spikes and dead-volume stocks before filling slots
             valid_frames[sym] = df
+            if is_circuit_or_blowoff(df, lookback=5):
+                continue
+
+            vol_ratio_clean, _ = compute_completed_volume_ratio(df)
+            is_mega_liq = (sym in nifty50_set) or (avg_daily_turnover_inr >= 5e9)
+            vol_floor = 0.40 if is_mega_liq else 0.70
+            if 0.0 < vol_ratio_clean < vol_floor:
+                continue
+
             ind = compute_point_in_time_indicators(df, nifty_series)
             turn_cr = avg_daily_turnover_inr / 1e7
 
@@ -329,21 +348,27 @@ def run_quant_screener(
         sector_series_map=sec_series_map,
         global_series_map=glob_series_map,
     )
-    top_technical_leaders = candidates[:15]
+    top_technical_leaders = candidates[:40]
 
-    # Run fundamental audits on top ranked technical/ML leaders until up to 5 pass quality checks
+    # Run fundamental audits on top ranked technical/ML leaders until up to max_picks pass quality checks
     top_picks = []
     for cand in top_technical_leaders:
         sym = cand["ticker"]
         try:
             fund = fetch_fundamental_metrics(sym)
             sector = fund.get("sector", cand.get("industry", "General"))
-            is_fin = any(k in (sector or "").lower() for k in ["bank", "financial", "nbfc", "lending", "insurance"])
+            industry = fund.get("industry", "")
+            is_fin = any(k in (sector or "").lower() or k in (industry or "").lower() for k in ["bank", "financial", "nbfc", "lending", "insurance"])
+            earn_g = float(fund.get("earnings_growth", 0.0) or 0.0)
 
             if is_fin:
-                if fund.get("roe", 0.0) < 0.12 or fund.get("earnings_growth", 0.0) < -0.05:
+                if fund.get("roe", 0.0) < 0.12 or earn_g < -0.05:
                     continue
             else:
+                is_def = (sector or "").lower() in ["healthcare", "pharmaceuticals", "pharma"] or "pharma" in (industry or "").lower() or "defense" in (industry or "").lower()
+                strong_def_rs = is_def and float(cand.get("rs_alpha_63d", 0.0) or 0.0) >= 0.03 and float(fund.get("operating_cash_flow", 0.0) or 0.0) > 0.0
+                if not strong_def_rs and earn_g < -0.20:
+                    continue
                 roe_pass = fund.get("roe", 0.0) >= 0.12
                 debt_pass = fund.get("debt_to_equity", 0.0) <= 150.0  # 1.5x
                 rev_pass = fund.get("revenue_growth", 0.0) >= -0.05
@@ -353,7 +378,7 @@ def run_quant_screener(
 
             cand["sector"] = sector
             top_picks.append(cand)
-            if len(top_picks) >= 5:
+            if len(top_picks) >= max_picks:
                 break
         except Exception as e:
             logger.debug(f"Fundamental check failed for {sym}: {e}")
@@ -556,43 +581,57 @@ def get_daily_docket(
     universe_limit: Optional[int] = None,
     horizon_mode: str = "SWING_5D",
     max_share_price_inr: Optional[float] = None,
+    exclude_tickers: Optional[set] = None,
+    docket_size: int = MAX_DAILY_DOCKET_SIZE,
 ) -> List[Dict[str, Any]]:
-    """Builds the final Committee Docket (Max 5 tickers) for the trading day.
+    """Builds the final Committee Docket for the trading day.
 
-    Combines Top 3 Quant Screener picks + Top 2 Catalyst Scout picks,
-    ensuring no duplicate tickers and respecting optional share-price granularity caps.
+    Combines Quant Screener picks + Catalyst Scout picks, skipping already-vetoed tickers
+    and respecting share-price granularity caps, earnings blackouts & Rule Book pre-filters.
     """
+    excluded = {str(x).strip().upper() for x in (exclude_tickers or set())}
     quant_picks = run_quant_screener(
         universe_limit=universe_limit,
         horizon_mode=horizon_mode,
         max_share_price_inr=max_share_price_inr,
+        exclude_tickers=excluded,
+        max_picks=docket_size,
     )
     scout_picks = run_catalyst_scout()
 
     docket = []
-    seen_tickers = set()
+    seen_tickers = set(excluded)
 
     for p in quant_picks:
-        if p["ticker"] not in seen_tickers:
+        if p["ticker"].upper() not in seen_tickers and len(docket) < docket_size:
             docket.append(p)
-            seen_tickers.add(p["ticker"])
+            seen_tickers.add(p["ticker"].upper())
 
     for p in scout_picks:
+        tk_up = p["ticker"].upper()
+        if tk_up in seen_tickers:
+            continue
         if max_share_price_inr and float(p.get("latest_close", 0.0) or 0.0) > max_share_price_inr:
             continue
-        if p["ticker"] not in seen_tickers and len(docket) < MAX_DAILY_DOCKET_SIZE:
+        if len(docket) < docket_size:
             docket.append(p)
-            seen_tickers.add(p["ticker"])
+            seen_tickers.add(tk_up)
 
     bulk_map = fetch_nse_bulk_block_deals()
+    filtered_docket = []
     for d in docket:
         b_info = bulk_map.get(d["ticker"], {})
         d["institutional_bulk_buy"] = bool(b_info.get("institutional_bulk_buy", False))
         d["bulk_deal_summary"] = str(b_info.get("bulk_deal_summary", ""))
-        d["earnings_blackout_days"] = fetch_earnings_blackout_days(d["ticker"])
+        eb = fetch_earnings_blackout_days(d["ticker"])
+        d["earnings_blackout_days"] = eb
+        if eb is not None and 0 <= float(eb) <= 3:
+            logger.info(f"[Docket] Skipped {d['ticker']} due to earnings blackout ({eb}d away).")
+            continue
+        filtered_docket.append(d)
 
-    logger.info(f"Final Daily Committee Docket ({len(docket)} tickers): {[d['ticker'] for d in docket]}")
-    return docket
+    logger.info(f"Final Daily Committee Docket ({len(filtered_docket)} tickers): {[d['ticker'] for d in filtered_docket]}")
+    return filtered_docket
 
 
 def run_point_in_time_docket(

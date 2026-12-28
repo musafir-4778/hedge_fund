@@ -1146,6 +1146,16 @@ def get_unaudited_vetoes(limit: int = 50) -> List[Dict[str, Any]]:
         return [dict(r) for r in rows]
 
 
+def get_same_day_vetoed_tickers(veto_date: str, stage: str = "HARD_VETO") -> set:
+    """Returns tickers already blocked by a given veto stage on veto_date so hourly scans rotate forward."""
+    with get_db_connection() as conn:
+        rows = conn.execute(
+            "SELECT DISTINCT ticker FROM veto_log WHERE veto_date = ? AND vetoing_stage = ?;",
+            (veto_date[:10], stage),
+        ).fetchall()
+        return {str(r["ticker"]).strip().upper() for r in rows if r["ticker"]}
+
+
 def mark_veto_audited(veto_id: int):
     """Marks a veto_log entry as audited."""
     with get_db_connection() as conn:
