@@ -1,11 +1,11 @@
 {
-  "generated_at_ist": "2026-12-29T09:14:51.984084+05:30",
+  "generated_at_ist": "2026-12-29T10:14:43.479384+05:30",
   "source_meta": {
     "active_source": "local",
     "local_latest_date": "2026-12-28",
     "cloud_latest_date": "2026-12-28",
     "cloud_ahead": false,
-    "origin_commit": "9cd88d5"
+    "origin_commit": "22d670e"
   },
   "summary": {
     "initial_capital": 10000.0,
@@ -27,23 +27,23 @@
     "open_positions_count": 0,
     "total_trades_count": 14,
     "active_rules_count": 16,
-    "vetoes_count": 69,
-    "quotes_fetched_at": "2026-12-29T09:14:51.969158+05:30"
+    "vetoes_count": 72,
+    "quotes_fetched_at": "2026-12-29T10:14:43.464235+05:30"
   },
   "benchmarks": {
     "nifty50": {
-      "price": 25401.3,
-      "change_pct": 0.04,
+      "price": 25362.4,
+      "change_pct": -0.11,
       "last_date": "2026-12-29"
     },
     "nifty500": {
-      "price": 23728.95,
-      "change_pct": -0.04,
+      "price": 23726.0,
+      "change_pct": -0.05,
       "last_date": "2026-12-29"
     },
     "india_vix": {
-      "price": 12.95,
-      "change_pct": 2.29
+      "price": 12.9,
+      "change_pct": -0.39
     },
     "deterministic_regime": "BULL_STAGE2",
     "hmm": {
@@ -473,6 +473,45 @@
     }
   ],
   "vetoes": [
+    {
+      "id": 72,
+      "veto_date": "2026-12-29",
+      "ticker": "BAJFINANCE.NS",
+      "sector": "Financial Services",
+      "market_regime": "BULL_STAGE2",
+      "price_at_veto": 1087.1,
+      "stop_at_veto": 1005.23,
+      "rs_alpha_at_veto": 0.0104,
+      "vetoing_stage": "RISK_COMMITTEE",
+      "rationale": "The setup fails the mandatory volume floor (0.49x vs 0.80x) and the Risk Committee's 'HOLD' directive. Capital will remain in the 6.75% Liquid Fund sweep to avoid low-conviction churn.",
+      "audited": 0
+    },
+    {
+      "id": 71,
+      "veto_date": "2026-12-29",
+      "ticker": "UNOMINDA.NS",
+      "sector": "Consumer Cyclical",
+      "market_regime": "BULL_STAGE2",
+      "price_at_veto": 1403.4,
+      "stop_at_veto": 1273.56,
+      "rs_alpha_at_veto": 0.0491,
+      "vetoing_stage": "RISK_COMMITTEE",
+      "rationale": "The Risk Committee has rejected the entry due to extreme short-term overextension (RSI(2) at 90.33) and high execution risk. We will maintain 100% liquidity in the 6.75% yield sweep until a cleaner pullback or consolidation occurs.",
+      "audited": 0
+    },
+    {
+      "id": 70,
+      "veto_date": "2026-12-29",
+      "ticker": "ICICIBANK.NS",
+      "sector": "Financial Services",
+      "market_regime": "BULL_STAGE2",
+      "price_at_veto": 1656.9,
+      "stop_at_veto": 1569.27,
+      "rs_alpha_at_veto": 0.1518,
+      "vetoing_stage": "RISK_COMMITTEE",
+      "rationale": "The setup is rejected due to a low volume ratio (0.47x) failing the institutional participation mandate. Per the Risk Committee's 'HOLD' directive, capital remains in the 6.75% Liquid Fund sweep to avoid liquidity-driven whipsaw risk.",
+      "audited": 0
+    },
     {
       "id": 69,
       "veto_date": "2026-12-29",
@@ -1394,7 +1433,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
-      "times_injected": 54,
+      "times_injected": 57,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -1420,7 +1459,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 72,
+      "times_injected": 75,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -1446,7 +1485,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 76,
+      "times_injected": 79,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -1550,7 +1589,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 33,
+      "times_injected": 34,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -3259,12 +3298,22 @@
   },
   "cloud_runs": [
     {
-      "id": 52442725065,
+      "id": 52450431586,
       "event": "workflow_dispatch",
       "status": "in_progress",
       "conclusion": null,
+      "created_at": "2026-12-29T04:40:04Z",
+      "updated_at": "2026-12-29T04:40:15Z",
+      "head_sha": "22d670e",
+      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52450431586"
+    },
+    {
+      "id": 52442725065,
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-29T03:40:05Z",
-      "updated_at": "2026-12-29T03:40:16Z",
+      "updated_at": "2026-12-29T03:44:57Z",
       "head_sha": "9cd88d5",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52442725065"
     },
@@ -3327,16 +3376,6 @@
       "updated_at": "2026-12-28T05:41:58Z",
       "head_sha": "2d63be3",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52233344640"
-    },
-    {
-      "id": 52225815861,
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-28T04:40:05Z",
-      "updated_at": "2026-12-28T04:43:29Z",
-      "head_sha": "7f95170",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52225815861"
     }
   ],
   "source_label": "local",
