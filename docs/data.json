@@ -1,17 +1,17 @@
 {
-  "generated_at_ist": "2026-12-28T18:00:00.261201+05:30",
+  "generated_at_ist": "2026-12-29T09:14:51.984084+05:30",
   "source_meta": {
     "active_source": "local",
     "local_latest_date": "2026-12-28",
     "cloud_latest_date": "2026-12-28",
     "cloud_ahead": false,
-    "origin_commit": "dd9db7c"
+    "origin_commit": "9cd88d5"
   },
   "summary": {
     "initial_capital": 10000.0,
     "live_nav": 9692.92,
-    "cash": 9692.92,
-    "liquid_fund_balance": 0.0,
+    "cash": 969.29,
+    "liquid_fund_balance": 8723.63,
     "invested_value": 0.0,
     "cost_value": 0.0,
     "day_pnl": 0.0,
@@ -27,29 +27,29 @@
     "open_positions_count": 0,
     "total_trades_count": 14,
     "active_rules_count": 16,
-    "vetoes_count": 68,
-    "quotes_fetched_at": "2026-12-28T18:00:00.250920+05:30"
+    "vetoes_count": 69,
+    "quotes_fetched_at": "2026-12-29T09:14:51.969158+05:30"
   },
   "benchmarks": {
     "nifty50": {
-      "price": 25390.65,
-      "change_pct": 0.44,
-      "last_date": "2026-12-28"
+      "price": 25401.3,
+      "change_pct": 0.04,
+      "last_date": "2026-12-29"
     },
     "nifty500": {
-      "price": 23737.3,
-      "change_pct": 0.31,
-      "last_date": "2026-12-28"
+      "price": 23728.95,
+      "change_pct": -0.04,
+      "last_date": "2026-12-29"
     },
     "india_vix": {
-      "price": 12.94,
-      "change_pct": 2.25
+      "price": 12.95,
+      "change_pct": 2.29
     },
     "deterministic_regime": "BULL_STAGE2",
     "hmm": {
       "hmm_state": 0,
       "hmm_regime": "BULL_STAGE2",
-      "hmm_confidence": 0.9998
+      "hmm_confidence": 0.9999
     }
   },
   "positions": [],
@@ -473,6 +473,19 @@
     }
   ],
   "vetoes": [
+    {
+      "id": 69,
+      "veto_date": "2026-12-29",
+      "ticker": "GROWW.NS",
+      "sector": "Financial Services",
+      "market_regime": "BULL_STAGE2",
+      "price_at_veto": 240.2,
+      "stop_at_veto": 219.89,
+      "rs_alpha_at_veto": 0.1864,
+      "vetoing_stage": "RISK_COMMITTEE",
+      "rationale": "The setup is rejected due to the Risk Committee's veto and failure to meet the minimum volume threshold of 0.8x. Capital remains in the liquid fund to avoid low-conviction exposure.",
+      "audited": 0
+    },
     {
       "id": 68,
       "veto_date": "2026-12-28",
@@ -1381,7 +1394,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
-      "times_injected": 51,
+      "times_injected": 54,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -1407,7 +1420,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 69,
+      "times_injected": 72,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -1433,7 +1446,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 73,
+      "times_injected": 76,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -3246,12 +3259,22 @@
   },
   "cloud_runs": [
     {
-      "id": 52294929115,
-      "event": "schedule",
+      "id": 52442725065,
+      "event": "workflow_dispatch",
       "status": "in_progress",
       "conclusion": null,
+      "created_at": "2026-12-29T03:40:05Z",
+      "updated_at": "2026-12-29T03:40:16Z",
+      "head_sha": "9cd88d5",
+      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52442725065"
+    },
+    {
+      "id": 52294929115,
+      "event": "schedule",
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-28T12:27:58Z",
-      "updated_at": "2026-12-28T12:28:05Z",
+      "updated_at": "2026-12-28T12:30:07Z",
       "head_sha": "dd9db7c",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52294929115"
     },
@@ -3314,16 +3337,6 @@
       "updated_at": "2026-12-28T04:43:29Z",
       "head_sha": "7f95170",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52225815861"
-    },
-    {
-      "id": 52218529292,
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-28T03:40:04Z",
-      "updated_at": "2026-12-28T03:43:03Z",
-      "head_sha": "3b7274d",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52218529292"
     }
   ],
   "source_label": "local",
