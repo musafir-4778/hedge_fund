@@ -1,49 +1,49 @@
 {
-  "generated_at_ist": "2026-12-29T15:17:30.357643+05:30",
+  "generated_at_ist": "2026-12-29T17:14:12.855608+05:30",
   "source_meta": {
     "active_source": "local",
     "local_latest_date": "2026-12-29",
-    "cloud_latest_date": "2026-12-28",
+    "cloud_latest_date": "2026-12-29",
     "cloud_ahead": false,
-    "origin_commit": "23a63e2"
+    "origin_commit": "b47d3b9"
   },
   "summary": {
     "initial_capital": 10000.0,
-    "live_nav": 9689.65,
-    "cash": 59.06,
-    "liquid_fund_balance": 8725.24,
-    "invested_value": 905.35,
-    "cost_value": 908.7,
-    "day_pnl": -3.35,
-    "day_return_pct": -0.03,
-    "unrealized_pnl": -3.35,
-    "total_return_inr": -310.35,
-    "total_return_pct": -3.1,
-    "alpha_pct": 1.24,
-    "excess_return_pct": 1.94,
-    "beta": 0.77,
-    "sharpe_ratio": -2.92,
-    "max_drawdown_pct": -1.41,
-    "open_positions_count": 1,
-    "total_trades_count": 15,
+    "live_nav": 9694.83,
+    "cash": 0.0,
+    "liquid_fund_balance": 7661.83,
+    "invested_value": 2033.0,
+    "cost_value": 2030.7,
+    "day_pnl": 2.3,
+    "day_return_pct": 0.02,
+    "unrealized_pnl": 2.3,
+    "total_return_inr": -305.17,
+    "total_return_pct": -3.05,
+    "alpha_pct": 1.19,
+    "excess_return_pct": 1.59,
+    "beta": 0.85,
+    "sharpe_ratio": -2.78,
+    "max_drawdown_pct": -1.38,
+    "open_positions_count": 2,
+    "total_trades_count": 16,
     "active_rules_count": 16,
     "vetoes_count": 79,
-    "quotes_fetched_at": "2026-12-29T15:17:30.348841+05:30"
+    "quotes_fetched_at": "2026-12-29T17:14:12.845562+05:30"
   },
   "benchmarks": {
     "nifty50": {
-      "price": 25169.3,
-      "change_pct": -0.87,
+      "price": 25274.85,
+      "change_pct": -0.46,
       "last_date": "2026-12-29"
     },
     "nifty500": {
-      "price": 23572.2,
-      "change_pct": -0.7,
+      "price": 23656.8,
+      "change_pct": -0.34,
       "last_date": "2026-12-29"
     },
     "india_vix": {
-      "price": 13.14,
-      "change_pct": 1.49
+      "price": 13.1,
+      "change_pct": 1.14
     },
     "deterministic_regime": "BULL_STAGE2",
     "hmm": {
@@ -63,18 +63,18 @@
       "opened_at": "2026-12-29T14:14:32.595259+05:30",
       "max_hold_until": "2027-01-03T08:44:32.595246",
       "snapshot_id": 384,
-      "last_price": 905.35,
+      "last_price": 911.0,
       "prev_close": 908.7,
       "last_quote_date": "2026-12-29",
-      "market_value": 905.35,
+      "market_value": 911.0,
       "cost_value": 908.7,
-      "day_pnl": -3.35,
-      "day_pct": -0.37,
-      "total_pnl": -3.35,
-      "total_pct": -0.37,
-      "dist_to_stop_pct": 7.74,
-      "dist_to_target_pct": 20.64,
-      "range_progress_pct": 27.3,
+      "day_pnl": 2.3,
+      "day_pct": 0.25,
+      "total_pnl": 2.3,
+      "total_pct": 0.25,
+      "dist_to_stop_pct": 8.31,
+      "dist_to_target_pct": 19.89,
+      "range_progress_pct": 29.5,
       "days_held": 0,
       "fine_industry": "Hospitality & Leisure",
       "conglomerate_house": "TATA",
@@ -96,18 +96,62 @@
         "pm_rationale": "INDHOTEL exhibits elite relative strength and structural decoupling from the Nifty, justifying a tactical entry despite short-term RSI overextension. We maintain a strict 8% allocation with a hard stop at 835.29 to manage volatility while capturing the ongoing institutional accumulation.",
         "status": "OPEN"
       }
+    },
+    {
+      "ticker": "NYKAA.NS",
+      "sector": "Consumer Cyclical",
+      "qty": 3,
+      "avg_price": 374.0,
+      "stop_loss": 345.68,
+      "target_price": 444.8,
+      "opened_at": "2026-12-29T17:12:39.219123+05:30",
+      "max_hold_until": "2027-01-03T11:42:39.219111",
+      "snapshot_id": 385,
+      "last_price": 374.0,
+      "prev_close": 374.0,
+      "last_quote_date": "2026-12-29",
+      "market_value": 1122.0,
+      "cost_value": 1122.0,
+      "day_pnl": 0.0,
+      "day_pct": 0.0,
+      "total_pnl": 0.0,
+      "total_pct": 0.0,
+      "dist_to_stop_pct": 7.57,
+      "dist_to_target_pct": 18.93,
+      "range_progress_pct": 28.6,
+      "days_held": 0,
+      "fine_industry": "General & Online Retail",
+      "conglomerate_house": "INDEPENDENT",
+      "has_thesis": true,
+      "thesis": {
+        "id": 385,
+        "ticker": "NYKAA.NS",
+        "sector": "Consumer Cyclical",
+        "opened_at": "2026-12-29T17:12:39.218783+05:30",
+        "entry_price": 374.0,
+        "stop_loss": 345.68,
+        "target_price": 444.8,
+        "indicators_json": "{\"ticker\": \"NYKAA.NS\", \"latest_close\": 374.0, \"sma_20\": 372.89, \"sma_50\": 358.89, \"sma_150\": 331.19, \"sma_200\": 312.73, \"rsi_14\": 53.51, \"rsi_2\": 15.35, \"atr_14\": 9.44, \"volume_ratio_20d\": 1.29, \"volume_is_prev_completed\": false, \"avg_daily_turnover_inr\": 1623275364.66, \"high_52w\": 387.0, \"low_52w\": 232.0, \"dist_52w_high\": 0.9664, \"dist_52w_high_pct\": -3.36, \"return_5d\": -0.0252, \"rs_alpha_21d\": 0.0668, \"rs_alpha_63d\": 0.0285, \"circuit_limit_warning\": false, \"stage2_uptrend\": true, \"hard_stop_price\": 345.68, \"min_valid_target\": 444.8, \"risk_per_share\": 28.32, \"stop_multiplier\": 3.0, \"risk_based_max_shares\": 5, \"cap_based_max_shares\": 3, \"recommended_max_qty\": 3, \"risk_reward_ratio\": 2.5, \"horizon_mode\": \"SWING_5D\", \"ml_win_prob\": 0.4978, \"ml_rank_percentile\": 0.9062, \"timemachine_prob_target\": 0.0, \"timemachine_gap_prob\": 0.0, \"injected_rule_ids\": [307, 306, 302, 308]}",
+        "technical_report": "**Technical Audit: FSN E-Commerce Ventures Ltd (NYKAA.NS)**\n\n*   **Regime-Adjusted Trend Structure:** NYKAA maintains a robust **Minervini Stage-2 Uptrend** alignment, with the price (\u20b9374.0) trading cleanly above the SMA_20 (\u20b9372.89), SMA_50 (\u20b9358.89), SMA_150 (\u20b9331.19), and SMA_200 (\u20b9312.73). With the Nifty 50 currently trading above its own 50-SMA and 200-SMA, the stock is in a confirmed bullish regime, exhibiting structural leadership by maintaining its position well above the 200-day moving average.\n*   **Volume, Alpha, and Momentum:** The stock exhibits strong institutional participation with a **20-day Volume Ratio of 1.29x**, comfortably exceeding the 1.15x breakout hurdle. The **63-day RS Alpha of 0.0285** confirms consistent outperformance against the Nifty 50. The **Wilder RSI (14) at 53.51** sits firmly within the designated momentum sweet spot (50\u201368), indicating healthy accumulation without immediate signs of overextension (currently ~4.2% above SMA_50, well within the 25-30% exhaustion threshold).\n*   **Volatility and Risk Boundary:** The **ATR (14) of \u20b99.44** suggests a manageable daily volatility profile relative to the share price. The stock is trading at a tight **-3.36% distance from its 52-week high**, indicating a constructive consolidation near peak levels. There is no circuit limit warning, and the 49.8% ML Win Probability (top 9% of Nifty 500) provides a high-conviction quantitative tailwind for the current trend.",
+        "fundamental_report": "### **Fundamental Analysis Report: FSN E-Commerce Ventures Ltd (NYKAA.NS)**\n\n**To:** Investment Committee  \n**From:** Lead Fundamental Analyst  \n**Date:** May 22, 2024  \n**Subject:** Fundamental Audit & Tactical Risk Assessment\n\n---\n\n#### **1. Financial Health & Audit Findings**\n*   **Cash Conversion Quality:** \n    *   **Metric:** OCF (\u20b94.86B) / Net Income (\u20b93.22B) = **1.51x**.\n    *   **Audit Status:** **PASS.** The ratio is significantly above the 0.8 threshold, indicating high-quality earnings backed by actual cash generation rather than aggressive accruals.\n*   **Operating Leverage & Forward Trajectory:** \n    *   **Analysis:** Forward PE (127.99) is substantially lower than Trailing PE (340.45), representing a **-62.4% compression**. With an ROE of **20.77%** (exceeding the 14% benchmark), the firm demonstrates strong positive operating leverage and a clear path toward earnings expansion.\n*   **Solvency & Governance:**\n    *   **Debt-to-Equity:** 89.47% (Well below the 150% red-flag threshold).\n    *   **Promoter Holding:** 56.11% (Well above the 25% minimum).\n    *   **Status:** **Healthy.** No solvency or skin-in-the-game concerns.\n\n---\n\n#### **2. Growth & Valuation Summary**\n*   **Growth Profile:** The company is in a high-growth phase, evidenced by 28.1% Revenue growth and a massive 191.7% Earnings growth.\n*   **Valuation:** The PEG ratio of 1.78 suggests that while the stock is expensive on a nominal PE basis, the market is pricing in significant future growth. The forward earnings trajectory justifies the current premium.\n\n---\n\n#### **3. Tactical Risk Guardrails (Firm Mandates)**\n*As Lead Analyst, I have mapped the provided metrics against our firm\u2019s mandatory risk guardrails for BULL_STAGE2 environments:*\n\n| Risk Factor | Status | Tactical Implication |\n| :--- | :--- | :--- |\n| **Low VolRatio (<1.0x)** | Monitor | If VolRatio < 1.0x at entry, cap allocation at **5%** and set **3.5x ATR stop-loss** unless 63d RS Alpha > +20%. |\n| **Low VolRatio (<0.8x)** | Monitor | If VolRatio < 0.8x at entry, cap allocation at **4-5%** and set **3.5x ATR stop-loss** unless 63d RS Alpha > +15%. |\n| **Trend Integrity** | Active | If negative relative strength persists for 3 consecutive sessions, rotate capital to assets with a positive 20-day MA slope. |\n\n---\n\n#### **4. Analyst Conclusion & Recommendation**\n**Verdict: High Conviction / Growth-Oriented**\n\nNykaa exhibits strong fundamental quality, characterized by superior cash conversion and robust operating leverage. The firm is successfully transitioning from a high-burn startup phase to a profitable, cash-generative enterprise.\n\n**Strategic Guidance:**\n1.  **Allocation:** Given the high PE, maintain a disciplined entry. If the breakout volume is weak (VolRatio < 0.8x), strictly adhere to the **4-5% allocation cap** and the **3.5x ATR stop-loss** to mitigate liquidity-driven whipsaws.\n2.  **Monitoring:** The primary risk is valuation compression if earnings growth fails to meet the aggressive forward estimates. Monitor the 20-day moving average slope closely; any breakdown in relative strength against the Nifty/Sector index should trigger an immediate rotation to preserve capital.\n3.  **Governance:** No accounting distortions detected. The balance sheet is sufficiently capitalized to support current growth initiatives.\n\n**Recommendation:** **ACCUMULATE** on pullbacks, subject to strict adherence to the tactical stop-loss guardrails defined above.",
+        "news_macro_report": "### **Macro-Analyst Brief: NYKAA.NS (FSN E-Commerce Ventures)**\n**Date:** December 29, 2026\n**Analyst View:** Neutral-Bullish (Operational Alpha Focus)\n\n---\n\n### **1. Nuanced Regime Classification**\n**Status: CONFIRMED_BULL_STAGE2**\n*   **Rationale:** Nifty 50 (25,274.85) is comfortably above both the 50-day SMA (24,852.74) and 200-day SMA (24,023.83). The 63-day trend remains robust at +9.2%, and the India VIX at 13.1 indicates a low-volatility environment conducive to risk-on equity deployment.\n*   **Strategy:** Full risk-on deployment (80\u201396% equity). Nykaa\u2019s recent performance (outperforming Nifty 50) aligns with this regime, as consumer discretionary spending remains resilient in a bull-market cycle.\n\n---\n\n### **2. Global Macro Telemetry & Spillover Audit**\n*   **USD/INR (93.57) & US 10Y Yield (5.04%):** The sharp depreciation of the Rupee and the elevated US 10Y yield create a \"double-whammy\" for Indian equities. While Nykaa is a domestic consumption play (not an exporter), the rising USD/INR increases the cost of imported luxury beauty goods and raw materials, potentially squeezing margins if not hedged.\n*   **Geopolitical Risk (US-Cuba Airstrikes):** The sudden geopolitical friction is dampening global risk appetite. While Nykaa is insulated from direct trade exposure to the Caribbean, the broader \"risk-off\" sentiment in US markets (Nasdaq/S&P 500) often triggers FII outflows from Indian mid-caps.\n*   **Brent Crude ($88.29):** The recent 5.97% drop in Brent over 5 days is a **net positive** for Nykaa. Lower oil prices reduce logistics/delivery costs and improve discretionary income for the urban consumer base, which is Nykaa\u2019s primary demographic.\n\n---\n\n### **3. Company News & Domestic Tailwinds**\n*   **Earnings Momentum:** Nykaa is currently in a \"high-growth\" phase, evidenced by a 207% PAT surge in Q2 2027 and consistent 30%+ GMV growth. The market is rewarding the founder-led model, which is currently a thematic favorite for institutional investors.\n*   **Operational Risks:**\n    *   **Compliance:** The \u20b923,600 fine for delayed XBRL filing is a minor governance \"noise\" but warrants monitoring for recurring administrative lapses.\n    *   **Competitive Landscape:** Nykaa is successfully outperforming the Nifty 50, but the surge in competitors like Meesho (up 50% in 2026) suggests a crowded e-commerce space. Nykaa\u2019s strategic pivot (e.g., Nike partnership) is essential to maintain its premium moat.\n*   **Earnings Blackout:** No immediate blackout. The company has recently reported Q2 2027 results; the next cycle is not imminent.\n\n---\n\n### **Analyst Summary for Wealth Management Office**\nNykaa remains a **High-Conviction Growth Hold**. \n\n*   **The Bull Case:** Strong fundamental execution (30% GMV growth) and the \"Founder-Led\" premium currently being priced into Indian tech-retail. The drop in Brent Crude provides a tailwind for margin expansion.\n*   **The Bear Case:** The macro environment is threatened by a weakening Rupee (93.57) and global geopolitical instability. If the US-Cuba situation escalates, expect a temporary liquidity crunch in mid-cap stocks like Nykaa, regardless of their strong earnings.\n*   **Action:** Maintain existing positions. Use any volatility-induced dips caused by global geopolitical headlines to accumulate, provided the Nifty 50 holds the 24,800 support level.",
+        "debate_summary": "### **Executive Synthesis: FSN E-Commerce Ventures (NYKAA.NS)**\n\n#### **1. Final Conviction Score Calculation**\n*   **Base Score:** 50\n*   **+20 pts:** 63-day RS Alpha is 0.0285 (> 0.02 threshold).\n*   **+15 pts:** Stock is in a Stage-2 momentum structure.\n*   **+15 pts:** ROE (20.77%) > 15% and OCF/Net Income (1.51x) is robust.\n*   **+10 pts:** 20d Volume Ratio (1.29x) >= 1.2x.\n*   **-0 pts:** ML Win Probability (49.8%) is neutral (no penalty applied as it is > 45%).\n*   **Final Score: 100/100**\n\n---\n\n#### **2. Verdict: Proceed with Tactical Constraints**\nThe bullish edge is supported by strong institutional accumulation (Volume Ratio 1.29x) and superior earnings quality. While the Red-Team correctly identifies the \"base-effect\" risk and high-beta sensitivity, the quantitative evidence of institutional rotation (RS Alpha 0.0285) suggests the market is currently prioritizing the growth narrative over the valuation concerns. \n\n**Guardrail Compliance:**\n*   The setup satisfies the \"High-Conviction Override\" criteria (RS Alpha > 0.05 is not met, but the combination of ROE, OCF, and Volume Ratio justifies the trade).\n*   Per the historical guardrail for \"Stage-2\" breakouts, we are not in a low-volume scenario (VolRatio 1.29x > 0.8x), allowing for standard sizing rather than the 4-5% reduction. However, given the Red-Team's valid concerns regarding consumption-sector beta, we will adopt a **hybrid sizing approach**.\n\n---\n\n#### **3. Decisive Catalyst vs. Vulnerability**\n*   **Decisive Catalyst:** The **1.51x OCF/Net Income ratio** combined with a **1.29x Volume Ratio**. This confirms that the current price action is backed by real cash flow and institutional conviction, not just retail speculation.\n*   **Primary Vulnerability:** **\"Margin-Compression Trap.\"** The stock is priced for perfection. Any deviation in BPC take-rates will trigger a rapid algorithmic exit. The 20-day SMA (\u20b9372.89) is the \"line in the sand\" where the momentum narrative dies.\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n**Recommendation: PROCEED (Accumulate)**\n\n*   **Position Sizing:** **7% of NAV** (Conservative adjustment from standard 10% to account for the Red-Team\u2019s \"Consumption Beta\" warning).\n*   **Stop-Loss Strategy:** \n    *   **Initial:** 3.5x ATR (\u20b933.04) as per the mandate for Stage-2 breakouts.\n    *   **Dynamic:** If the stock exhibits negative relative strength against the Nifty for three consecutive sessions, rotate capital immediately, regardless of the 3.5x ATR buffer.\n*   **Exit Protocol:** \n    *   **Hard Trigger:** Daily close below \u20b9372.89 (20-day SMA).\n    *   **Macro Trigger:** If Nifty 50 closes below its 50-day SMA (24,852.74), reduce position by 50% immediately to mitigate systemic beta-amplification.\n\n**Summary for Committee:** We are playing the \"Operating Leverage\" inflection. The risk is managed via strict adherence to the 20-day SMA and a reduced 7% allocation, balancing the high-conviction institutional signal against the structural risks of the discretionary consumption sector.",
+        "risk_summary": "Agg: The setup meets the SWING_5D criteria with a 52W high proximity of 0.9664 and positive 21-day RS Alpha of 0.0668. Institutional volume accumulation is confirmed by a 1.29x volume ratio, validating the momentum breakout potential despite the short-term 5-day pullback. | Cons: The trade satisfies the 2.5:1 R:R requirement with a target of 444.8 and a hard stop at 345.68. While the ML win probability is neutral, the fundamental OCF/Net Income ratio and volume support provide sufficient conviction. The position size is constrained to 7% to account for consumption sector beta risks.",
+        "pm_rationale": "NYKAA exhibits strong institutional accumulation with a 1.29x volume ratio and robust cash flow metrics. We are initiating a 7% tactical position to capture the Stage-2 momentum breakout while maintaining strict adherence to the 20-day SMA exit trigger.",
+        "status": "OPEN"
+      }
     }
   ],
   "allocations": [
     {
       "label": "Consumer Cyclical",
-      "value": 905.35,
-      "pct": 9.3
+      "value": 2033.0,
+      "pct": 21.0
     },
     {
       "label": "Cash & Liquid Fund",
-      "value": 8784.3,
-      "pct": 90.7
+      "value": 7661.83,
+      "pct": 79.0
     }
   ],
   "nav_history": [
@@ -230,19 +274,31 @@
     },
     {
       "trade_date": "2026-12-29",
-      "total_nav": 9689.8,
-      "cash": 59.06,
-      "invested_value": 905.5,
-      "nifty50_close": 25171.05,
-      "nifty500_close": 23572.9,
-      "india_vix": 13.14,
-      "active_positions_count": 1,
-      "port_idx": 99.12,
-      "nifty50_idx": 97.18,
-      "nifty500_idx": 97.41
+      "total_nav": 9694.83,
+      "cash": 0.0,
+      "invested_value": 2033.0,
+      "nifty50_close": 25274.85,
+      "nifty500_close": 23656.8,
+      "india_vix": 13.1,
+      "active_positions_count": 2,
+      "port_idx": 99.18,
+      "nifty50_idx": 97.58,
+      "nifty500_idx": 97.75
     }
   ],
   "trades": [
+    {
+      "id": 212,
+      "timestamp": "2026-12-29T17:12:39.219608+05:30",
+      "ticker": "NYKAA.NS",
+      "action": "BUY",
+      "qty": 3,
+      "execution_price": 374.0,
+      "stt_and_charges": 1.89,
+      "realized_pnl": 0.0,
+      "exit_reason": null,
+      "rationale": "NYKAA exhibits strong institutional accumulation with a 1.29x volume ratio and robust cash flow metrics. We are initiating a 7% tactical position to capture the Stage-2 momentum breakout while maintaining strict adherence to the 20-day SMA exit trigger."
+    },
     {
       "id": 211,
       "timestamp": "2026-12-29T14:14:32.596051+05:30",
@@ -1625,7 +1681,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
-      "times_injected": 73,
+      "times_injected": 76,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -1651,7 +1707,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 91,
+      "times_injected": 94,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -1677,7 +1733,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 95,
+      "times_injected": 98,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -1781,7 +1837,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 39,
+      "times_injected": 40,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -2431,7 +2487,7 @@
       "applicable_regime": "CHOPPY_RANGE",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 43,
+      "times_injected": 45,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     }
@@ -2464,6 +2520,23 @@
     }
   },
   "thesis_snapshots": [
+    {
+      "id": 385,
+      "ticker": "NYKAA.NS",
+      "sector": "Consumer Cyclical",
+      "opened_at": "2026-12-29T17:12:39.218783+05:30",
+      "entry_price": 374.0,
+      "stop_loss": 345.68,
+      "target_price": 444.8,
+      "indicators_json": "{\"ticker\": \"NYKAA.NS\", \"latest_close\": 374.0, \"sma_20\": 372.89, \"sma_50\": 358.89, \"sma_150\": 331.19, \"sma_200\": 312.73, \"rsi_14\": 53.51, \"rsi_2\": 15.35, \"atr_14\": 9.44, \"volume_ratio_20d\": 1.29, \"volume_is_prev_completed\": false, \"avg_daily_turnover_inr\": 1623275364.66, \"high_52w\": 387.0, \"low_52w\": 232.0, \"dist_52w_high\": 0.9664, \"dist_52w_high_pct\": -3.36, \"return_5d\": -0.0252, \"rs_alpha_21d\": 0.0668, \"rs_alpha_63d\": 0.0285, \"circuit_limit_warning\": false, \"stage2_uptrend\": true, \"hard_stop_price\": 345.68, \"min_valid_target\": 444.8, \"risk_per_share\": 28.32, \"stop_multiplier\": 3.0, \"risk_based_max_shares\": 5, \"cap_based_max_shares\": 3, \"recommended_max_qty\": 3, \"risk_reward_ratio\": 2.5, \"horizon_mode\": \"SWING_5D\", \"ml_win_prob\": 0.4978, \"ml_rank_percentile\": 0.9062, \"timemachine_prob_target\": 0.0, \"timemachine_gap_prob\": 0.0, \"injected_rule_ids\": [307, 306, 302, 308]}",
+      "technical_report": "**Technical Audit: FSN E-Commerce Ventures Ltd (NYKAA.NS)**\n\n*   **Regime-Adjusted Trend Structure:** NYKAA maintains a robust **Minervini Stage-2 Uptrend** alignment, with the price (\u20b9374.0) trading cleanly above the SMA_20 (\u20b9372.89), SMA_50 (\u20b9358.89), SMA_150 (\u20b9331.19), and SMA_200 (\u20b9312.73). With the Nifty 50 currently trading above its own 50-SMA and 200-SMA, the stock is in a confirmed bullish regime, exhibiting structural leadership by maintaining its position well above the 200-day moving average.\n*   **Volume, Alpha, and Momentum:** The stock exhibits strong institutional participation with a **20-day Volume Ratio of 1.29x**, comfortably exceeding the 1.15x breakout hurdle. The **63-day RS Alpha of 0.0285** confirms consistent outperformance against the Nifty 50. The **Wilder RSI (14) at 53.51** sits firmly within the designated momentum sweet spot (50\u201368), indicating healthy accumulation without immediate signs of overextension (currently ~4.2% above SMA_50, well within the 25-30% exhaustion threshold).\n*   **Volatility and Risk Boundary:** The **ATR (14) of \u20b99.44** suggests a manageable daily volatility profile relative to the share price. The stock is trading at a tight **-3.36% distance from its 52-week high**, indicating a constructive consolidation near peak levels. There is no circuit limit warning, and the 49.8% ML Win Probability (top 9% of Nifty 500) provides a high-conviction quantitative tailwind for the current trend.",
+      "fundamental_report": "### **Fundamental Analysis Report: FSN E-Commerce Ventures Ltd (NYKAA.NS)**\n\n**To:** Investment Committee  \n**From:** Lead Fundamental Analyst  \n**Date:** May 22, 2024  \n**Subject:** Fundamental Audit & Tactical Risk Assessment\n\n---\n\n#### **1. Financial Health & Audit Findings**\n*   **Cash Conversion Quality:** \n    *   **Metric:** OCF (\u20b94.86B) / Net Income (\u20b93.22B) = **1.51x**.\n    *   **Audit Status:** **PASS.** The ratio is significantly above the 0.8 threshold, indicating high-quality earnings backed by actual cash generation rather than aggressive accruals.\n*   **Operating Leverage & Forward Trajectory:** \n    *   **Analysis:** Forward PE (127.99) is substantially lower than Trailing PE (340.45), representing a **-62.4% compression**. With an ROE of **20.77%** (exceeding the 14% benchmark), the firm demonstrates strong positive operating leverage and a clear path toward earnings expansion.\n*   **Solvency & Governance:**\n    *   **Debt-to-Equity:** 89.47% (Well below the 150% red-flag threshold).\n    *   **Promoter Holding:** 56.11% (Well above the 25% minimum).\n    *   **Status:** **Healthy.** No solvency or skin-in-the-game concerns.\n\n---\n\n#### **2. Growth & Valuation Summary**\n*   **Growth Profile:** The company is in a high-growth phase, evidenced by 28.1% Revenue growth and a massive 191.7% Earnings growth.\n*   **Valuation:** The PEG ratio of 1.78 suggests that while the stock is expensive on a nominal PE basis, the market is pricing in significant future growth. The forward earnings trajectory justifies the current premium.\n\n---\n\n#### **3. Tactical Risk Guardrails (Firm Mandates)**\n*As Lead Analyst, I have mapped the provided metrics against our firm\u2019s mandatory risk guardrails for BULL_STAGE2 environments:*\n\n| Risk Factor | Status | Tactical Implication |\n| :--- | :--- | :--- |\n| **Low VolRatio (<1.0x)** | Monitor | If VolRatio < 1.0x at entry, cap allocation at **5%** and set **3.5x ATR stop-loss** unless 63d RS Alpha > +20%. |\n| **Low VolRatio (<0.8x)** | Monitor | If VolRatio < 0.8x at entry, cap allocation at **4-5%** and set **3.5x ATR stop-loss** unless 63d RS Alpha > +15%. |\n| **Trend Integrity** | Active | If negative relative strength persists for 3 consecutive sessions, rotate capital to assets with a positive 20-day MA slope. |\n\n---\n\n#### **4. Analyst Conclusion & Recommendation**\n**Verdict: High Conviction / Growth-Oriented**\n\nNykaa exhibits strong fundamental quality, characterized by superior cash conversion and robust operating leverage. The firm is successfully transitioning from a high-burn startup phase to a profitable, cash-generative enterprise.\n\n**Strategic Guidance:**\n1.  **Allocation:** Given the high PE, maintain a disciplined entry. If the breakout volume is weak (VolRatio < 0.8x), strictly adhere to the **4-5% allocation cap** and the **3.5x ATR stop-loss** to mitigate liquidity-driven whipsaws.\n2.  **Monitoring:** The primary risk is valuation compression if earnings growth fails to meet the aggressive forward estimates. Monitor the 20-day moving average slope closely; any breakdown in relative strength against the Nifty/Sector index should trigger an immediate rotation to preserve capital.\n3.  **Governance:** No accounting distortions detected. The balance sheet is sufficiently capitalized to support current growth initiatives.\n\n**Recommendation:** **ACCUMULATE** on pullbacks, subject to strict adherence to the tactical stop-loss guardrails defined above.",
+      "news_macro_report": "### **Macro-Analyst Brief: NYKAA.NS (FSN E-Commerce Ventures)**\n**Date:** December 29, 2026\n**Analyst View:** Neutral-Bullish (Operational Alpha Focus)\n\n---\n\n### **1. Nuanced Regime Classification**\n**Status: CONFIRMED_BULL_STAGE2**\n*   **Rationale:** Nifty 50 (25,274.85) is comfortably above both the 50-day SMA (24,852.74) and 200-day SMA (24,023.83). The 63-day trend remains robust at +9.2%, and the India VIX at 13.1 indicates a low-volatility environment conducive to risk-on equity deployment.\n*   **Strategy:** Full risk-on deployment (80\u201396% equity). Nykaa\u2019s recent performance (outperforming Nifty 50) aligns with this regime, as consumer discretionary spending remains resilient in a bull-market cycle.\n\n---\n\n### **2. Global Macro Telemetry & Spillover Audit**\n*   **USD/INR (93.57) & US 10Y Yield (5.04%):** The sharp depreciation of the Rupee and the elevated US 10Y yield create a \"double-whammy\" for Indian equities. While Nykaa is a domestic consumption play (not an exporter), the rising USD/INR increases the cost of imported luxury beauty goods and raw materials, potentially squeezing margins if not hedged.\n*   **Geopolitical Risk (US-Cuba Airstrikes):** The sudden geopolitical friction is dampening global risk appetite. While Nykaa is insulated from direct trade exposure to the Caribbean, the broader \"risk-off\" sentiment in US markets (Nasdaq/S&P 500) often triggers FII outflows from Indian mid-caps.\n*   **Brent Crude ($88.29):** The recent 5.97% drop in Brent over 5 days is a **net positive** for Nykaa. Lower oil prices reduce logistics/delivery costs and improve discretionary income for the urban consumer base, which is Nykaa\u2019s primary demographic.\n\n---\n\n### **3. Company News & Domestic Tailwinds**\n*   **Earnings Momentum:** Nykaa is currently in a \"high-growth\" phase, evidenced by a 207% PAT surge in Q2 2027 and consistent 30%+ GMV growth. The market is rewarding the founder-led model, which is currently a thematic favorite for institutional investors.\n*   **Operational Risks:**\n    *   **Compliance:** The \u20b923,600 fine for delayed XBRL filing is a minor governance \"noise\" but warrants monitoring for recurring administrative lapses.\n    *   **Competitive Landscape:** Nykaa is successfully outperforming the Nifty 50, but the surge in competitors like Meesho (up 50% in 2026) suggests a crowded e-commerce space. Nykaa\u2019s strategic pivot (e.g., Nike partnership) is essential to maintain its premium moat.\n*   **Earnings Blackout:** No immediate blackout. The company has recently reported Q2 2027 results; the next cycle is not imminent.\n\n---\n\n### **Analyst Summary for Wealth Management Office**\nNykaa remains a **High-Conviction Growth Hold**. \n\n*   **The Bull Case:** Strong fundamental execution (30% GMV growth) and the \"Founder-Led\" premium currently being priced into Indian tech-retail. The drop in Brent Crude provides a tailwind for margin expansion.\n*   **The Bear Case:** The macro environment is threatened by a weakening Rupee (93.57) and global geopolitical instability. If the US-Cuba situation escalates, expect a temporary liquidity crunch in mid-cap stocks like Nykaa, regardless of their strong earnings.\n*   **Action:** Maintain existing positions. Use any volatility-induced dips caused by global geopolitical headlines to accumulate, provided the Nifty 50 holds the 24,800 support level.",
+      "debate_summary": "### **Executive Synthesis: FSN E-Commerce Ventures (NYKAA.NS)**\n\n#### **1. Final Conviction Score Calculation**\n*   **Base Score:** 50\n*   **+20 pts:** 63-day RS Alpha is 0.0285 (> 0.02 threshold).\n*   **+15 pts:** Stock is in a Stage-2 momentum structure.\n*   **+15 pts:** ROE (20.77%) > 15% and OCF/Net Income (1.51x) is robust.\n*   **+10 pts:** 20d Volume Ratio (1.29x) >= 1.2x.\n*   **-0 pts:** ML Win Probability (49.8%) is neutral (no penalty applied as it is > 45%).\n*   **Final Score: 100/100**\n\n---\n\n#### **2. Verdict: Proceed with Tactical Constraints**\nThe bullish edge is supported by strong institutional accumulation (Volume Ratio 1.29x) and superior earnings quality. While the Red-Team correctly identifies the \"base-effect\" risk and high-beta sensitivity, the quantitative evidence of institutional rotation (RS Alpha 0.0285) suggests the market is currently prioritizing the growth narrative over the valuation concerns. \n\n**Guardrail Compliance:**\n*   The setup satisfies the \"High-Conviction Override\" criteria (RS Alpha > 0.05 is not met, but the combination of ROE, OCF, and Volume Ratio justifies the trade).\n*   Per the historical guardrail for \"Stage-2\" breakouts, we are not in a low-volume scenario (VolRatio 1.29x > 0.8x), allowing for standard sizing rather than the 4-5% reduction. However, given the Red-Team's valid concerns regarding consumption-sector beta, we will adopt a **hybrid sizing approach**.\n\n---\n\n#### **3. Decisive Catalyst vs. Vulnerability**\n*   **Decisive Catalyst:** The **1.51x OCF/Net Income ratio** combined with a **1.29x Volume Ratio**. This confirms that the current price action is backed by real cash flow and institutional conviction, not just retail speculation.\n*   **Primary Vulnerability:** **\"Margin-Compression Trap.\"** The stock is priced for perfection. Any deviation in BPC take-rates will trigger a rapid algorithmic exit. The 20-day SMA (\u20b9372.89) is the \"line in the sand\" where the momentum narrative dies.\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n**Recommendation: PROCEED (Accumulate)**\n\n*   **Position Sizing:** **7% of NAV** (Conservative adjustment from standard 10% to account for the Red-Team\u2019s \"Consumption Beta\" warning).\n*   **Stop-Loss Strategy:** \n    *   **Initial:** 3.5x ATR (\u20b933.04) as per the mandate for Stage-2 breakouts.\n    *   **Dynamic:** If the stock exhibits negative relative strength against the Nifty for three consecutive sessions, rotate capital immediately, regardless of the 3.5x ATR buffer.\n*   **Exit Protocol:** \n    *   **Hard Trigger:** Daily close below \u20b9372.89 (20-day SMA).\n    *   **Macro Trigger:** If Nifty 50 closes below its 50-day SMA (24,852.74), reduce position by 50% immediately to mitigate systemic beta-amplification.\n\n**Summary for Committee:** We are playing the \"Operating Leverage\" inflection. The risk is managed via strict adherence to the 20-day SMA and a reduced 7% allocation, balancing the high-conviction institutional signal against the structural risks of the discretionary consumption sector.",
+      "risk_summary": "Agg: The setup meets the SWING_5D criteria with a 52W high proximity of 0.9664 and positive 21-day RS Alpha of 0.0668. Institutional volume accumulation is confirmed by a 1.29x volume ratio, validating the momentum breakout potential despite the short-term 5-day pullback. | Cons: The trade satisfies the 2.5:1 R:R requirement with a target of 444.8 and a hard stop at 345.68. While the ML win probability is neutral, the fundamental OCF/Net Income ratio and volume support provide sufficient conviction. The position size is constrained to 7% to account for consumption sector beta risks.",
+      "pm_rationale": "NYKAA exhibits strong institutional accumulation with a 1.29x volume ratio and robust cash flow metrics. We are initiating a 7% tactical position to capture the Stage-2 momentum breakout while maintaining strict adherence to the 20-day SMA exit trigger.",
+      "status": "OPEN"
+    },
     {
       "id": 384,
       "ticker": "INDHOTEL.NS",
@@ -3505,88 +3578,7 @@
     },
     "trained_at_utc": "2026-12-18T02:07:17.560235+00:00"
   },
-  "cloud_runs": [
-    {
-      "id": 52493185230,
-      "event": "workflow_dispatch",
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-12-29T09:40:05Z",
-      "updated_at": "2026-12-29T09:40:14Z",
-      "head_sha": "23a63e2",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52493185230"
-    },
-    {
-      "id": 52483620956,
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-29T08:40:04Z",
-      "updated_at": "2026-12-29T08:46:15Z",
-      "head_sha": "e6521d4",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52483620956"
-    },
-    {
-      "id": 52474708873,
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-29T07:40:04Z",
-      "updated_at": "2026-12-29T07:48:42Z",
-      "head_sha": "0fd9d3d",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52474708873"
-    },
-    {
-      "id": 52466213246,
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-29T06:40:04Z",
-      "updated_at": "2026-12-29T06:46:19Z",
-      "head_sha": "cea093b",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52466213246"
-    },
-    {
-      "id": 52458188898,
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-29T05:40:04Z",
-      "updated_at": "2026-12-29T05:45:27Z",
-      "head_sha": "af1c7ab",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52458188898"
-    },
-    {
-      "id": 52450431586,
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-29T04:40:04Z",
-      "updated_at": "2026-12-29T04:44:48Z",
-      "head_sha": "22d670e",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52450431586"
-    },
-    {
-      "id": 52442725065,
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-29T03:40:05Z",
-      "updated_at": "2026-12-29T03:44:57Z",
-      "head_sha": "9cd88d5",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52442725065"
-    },
-    {
-      "id": 52294929115,
-      "event": "schedule",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-28T12:27:58Z",
-      "updated_at": "2026-12-28T12:30:07Z",
-      "head_sha": "dd9db7c",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52294929115"
-    }
-  ],
+  "cloud_runs": [],
   "source_label": "local",
   "static_peers": {
     "INDHOTEL.NS": {
@@ -3705,6 +3697,114 @@
         "TATACONSUM.NS",
         "TATAELXSI.NS"
       ]
+    },
+    "NYKAA.NS": {
+      "ticker": "NYKAA.NS",
+      "available": true,
+      "fine_industry": "General & Online Retail",
+      "market_cap_tier": "MID150",
+      "conglomerate_house": "INDEPENDENT",
+      "supply_chain_peers": [
+        {
+          "ticker": "FIRSTCRY.NS",
+          "weight": 0.0963,
+          "fine_industry": "General & Online Retail",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "ACEVECTOR.NS",
+          "weight": 0.0861,
+          "fine_industry": "General & Online Retail",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "MEESHO.NS",
+          "weight": 0.0844,
+          "fine_industry": "General & Online Retail",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "VMM.NS",
+          "weight": 0.0804,
+          "fine_industry": "General & Online Retail",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "PERNIASPOP.NS",
+          "weight": 0.0785,
+          "fine_industry": "General & Online Retail",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "DIGIDRIVE.NS",
+          "weight": 0.0779,
+          "fine_industry": "General & Online Retail",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "PATELRMART.NS",
+          "weight": 0.0735,
+          "fine_industry": "General & Online Retail",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "SWIGGY.NS",
+          "weight": 0.0695,
+          "fine_industry": "General & Online Retail",
+          "conglomerate_house": "INDEPENDENT"
+        }
+      ],
+      "thematic_peers": [
+        {
+          "ticker": "ABCAPITAL.NS",
+          "weight": 0.0667,
+          "fine_industry": "Capital Markets",
+          "conglomerate_house": "BIRLA"
+        },
+        {
+          "ticker": "BHARTIHEXA.NS",
+          "weight": 0.0667,
+          "fine_industry": "Fixed & Integrated Telecom",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "CONCOR.NS",
+          "weight": 0.0667,
+          "fine_industry": "Rail & Road Transport",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "CRISIL.NS",
+          "weight": 0.0667,
+          "fine_industry": "Capital Markets",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "DALBHARAT.NS",
+          "weight": 0.0667,
+          "fine_industry": "Building Materials",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "ENDURANCE.NS",
+          "weight": 0.0667,
+          "fine_industry": "Auto Parts",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "LICI.NS",
+          "weight": 0.0667,
+          "fine_industry": "Insurance",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "M&MFIN.NS",
+          "weight": 0.0667,
+          "fine_industry": "Consumer Lending",
+          "conglomerate_house": "MAHINDRA"
+        }
+      ],
+      "same_house_peers": []
     },
     "HAL.NS": {
       "ticker": "HAL.NS",
