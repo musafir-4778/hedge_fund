@@ -1,49 +1,49 @@
 {
-  "generated_at_ist": "2026-12-29T13:18:35.682662+05:30",
+  "generated_at_ist": "2026-12-29T14:16:09.958270+05:30",
   "source_meta": {
     "active_source": "local",
     "local_latest_date": "2026-12-28",
     "cloud_latest_date": "2026-12-28",
     "cloud_ahead": false,
-    "origin_commit": "0fd9d3d"
+    "origin_commit": "e6521d4"
   },
   "summary": {
     "initial_capital": 10000.0,
-    "live_nav": 9692.92,
-    "cash": 969.29,
+    "live_nav": 9691.49,
+    "cash": 59.06,
     "liquid_fund_balance": 8723.63,
-    "invested_value": 0.0,
-    "cost_value": 0.0,
-    "day_pnl": 0.0,
+    "invested_value": 908.8,
+    "cost_value": 908.7,
+    "day_pnl": 0.1,
     "day_return_pct": 0.0,
-    "unrealized_pnl": 0.0,
-    "total_return_inr": -307.08,
-    "total_return_pct": -3.07,
+    "unrealized_pnl": 0.1,
+    "total_return_inr": -308.51,
+    "total_return_pct": -3.09,
     "alpha_pct": 0.89,
     "excess_return_pct": 1.13,
     "beta": 0.89,
     "sharpe_ratio": -2.91,
     "max_drawdown_pct": -1.38,
-    "open_positions_count": 0,
-    "total_trades_count": 14,
+    "open_positions_count": 1,
+    "total_trades_count": 15,
     "active_rules_count": 16,
     "vetoes_count": 78,
-    "quotes_fetched_at": "2026-12-29T13:18:35.672776+05:30"
+    "quotes_fetched_at": "2026-12-29T14:16:09.946305+05:30"
   },
   "benchmarks": {
     "nifty50": {
-      "price": 25186.4,
-      "change_pct": -0.8,
+      "price": 25194.4,
+      "change_pct": -0.77,
       "last_date": "2026-12-29"
     },
     "nifty500": {
-      "price": 23595.7,
-      "change_pct": -0.6,
+      "price": 23599.9,
+      "change_pct": -0.58,
       "last_date": "2026-12-29"
     },
     "india_vix": {
-      "price": 13.21,
-      "change_pct": 1.99
+      "price": 13.09,
+      "change_pct": 1.08
     },
     "deterministic_regime": "BULL_STAGE2",
     "hmm": {
@@ -52,12 +52,62 @@
       "hmm_confidence": 0.9999
     }
   },
-  "positions": [],
+  "positions": [
+    {
+      "ticker": "INDHOTEL.NS",
+      "sector": "Consumer Cyclical",
+      "qty": 1,
+      "avg_price": 908.7,
+      "stop_loss": 835.29,
+      "target_price": 1092.22,
+      "opened_at": "2026-12-29T14:14:32.595259+05:30",
+      "max_hold_until": "2027-01-03T08:44:32.595246",
+      "snapshot_id": 384,
+      "last_price": 908.8,
+      "prev_close": 908.7,
+      "last_quote_date": "2026-12-29",
+      "market_value": 908.8,
+      "cost_value": 908.7,
+      "day_pnl": 0.1,
+      "day_pct": 0.01,
+      "total_pnl": 0.1,
+      "total_pct": 0.01,
+      "dist_to_stop_pct": 8.09,
+      "dist_to_target_pct": 20.18,
+      "range_progress_pct": 28.6,
+      "days_held": 0,
+      "fine_industry": "Hospitality & Leisure",
+      "conglomerate_house": "TATA",
+      "has_thesis": true,
+      "thesis": {
+        "id": 384,
+        "ticker": "INDHOTEL.NS",
+        "sector": "Consumer Cyclical",
+        "opened_at": "2026-12-29T14:14:32.594733+05:30",
+        "entry_price": 908.7,
+        "stop_loss": 835.29,
+        "target_price": 1092.22,
+        "indicators_json": "{\"ticker\": \"INDHOTEL.NS\", \"latest_close\": 908.7, \"sma_20\": 904.81, \"sma_50\": 869.39, \"sma_150\": 766.79, \"sma_200\": 732.66, \"rsi_14\": 56.6, \"rsi_2\": 87.8, \"atr_14\": 24.47, \"volume_ratio_20d\": 0.95, \"volume_is_prev_completed\": true, \"avg_daily_turnover_inr\": 2633019429.58, \"high_52w\": 934.1, \"low_52w\": 562.49, \"dist_52w_high\": 0.9728, \"dist_52w_high_pct\": -2.72, \"return_5d\": 0.0143, \"rs_alpha_21d\": 0.0518, \"rs_alpha_63d\": 0.1606, \"circuit_limit_warning\": false, \"stage2_uptrend\": true, \"hard_stop_price\": 835.29, \"min_valid_target\": 1092.22, \"risk_per_share\": 73.41, \"stop_multiplier\": 3.0, \"risk_based_max_shares\": 1, \"cap_based_max_shares\": 1, \"recommended_max_qty\": 1, \"risk_reward_ratio\": 2.5, \"horizon_mode\": \"SWING_5D\", \"ml_win_prob\": 0.4563, \"ml_rank_percentile\": 0.622, \"timemachine_prob_target\": 0.0, \"timemachine_gap_prob\": 0.0, \"injected_rule_ids\": [307, 306, 302, 308]}",
+        "technical_report": "**Technical Audit: The Indian Hotels Company Ltd (INDHOTEL.NS)**\n\n*   **Regime-Adjusted Trend Structure:** INDHOTEL maintains a robust **Minervini Stage-2 Uptrend** alignment (Close \u20b9908.7 > SMA_50 \u20b9869.39 > SMA_150 \u20b9766.79 > SMA_200 \u20b9732.66). With the Nifty 50 trading above both its 50-SMA and 200-SMA, the stock is in a confirmed \"Bull Stage-2\" regime, exhibiting structural leadership by maintaining price levels significantly above its long-term moving averages.\n*   **Volume, Alpha, and Momentum:** The stock qualifies under the \"Quiet Institutional Accumulation\" exception with a 0.95x Volume Ratio (meeting the >0.80x threshold). Momentum is healthy, with a Wilder RSI of 56.6 sitting firmly in the accumulation sweet spot (50\u201368). The 63-day RS Alpha of 0.1606 confirms significant outperformance against the Nifty 50, and the price is well within the 25-30% overextension limit relative to the 50-SMA.\n*   **Volatility and Risk Boundary:** The ATR (14) of \u20b924.47 suggests a standard daily fluctuation range of ~2.7%. With the stock trading only 2.72% below its 52-week high, it is positioned for a potential breakout. No circuit limit warnings are present. The immediate support floor is defined by the SMA_20 (\u20b9904.81), with the primary trend-following stop-loss anchored at the SMA_50 (\u20b9869.39).",
+        "fundamental_report": "### **Fundamental Analysis Report: The Indian Hotels Company Ltd (INDHOTEL.NS)**\n\n**To:** Investment Committee  \n**From:** Lead Fundamental Analyst  \n**Subject:** Fundamental Audit & Risk Assessment \u2013 INDHOTEL.NS\n\n---\n\n#### **1. Financial Health & Quality Audit**\n*   **Cash Conversion Quality:** \n    *   **Metric:** OCF (\u20b928.98B) / Net Income (\u20b922.10B) = **1.31x**\n    *   **Verdict:** **Pass.** The ratio is significantly above the 0.8 threshold, indicating high-quality earnings backed by actual cash generation rather than aggressive accruals.\n*   **Operating Leverage & Growth:** \n    *   **Forward PE Compression:** The Forward PE (46.86) is ~20% lower than the Trailing PE (58.54). \n    *   **Verdict:** With an ROE of 16.54% (exceeding the 14% hurdle), the firm demonstrates **positive operating leverage**. The market is pricing in significant earnings expansion, which is supported by the current 23% earnings growth trajectory.\n*   **Solvency & Governance:**\n    *   **Debt-to-Equity:** 22.02% (Well below the 150% red-flag threshold).\n    *   **Promoter Holding:** 39.36% (Well above the 25% minimum threshold).\n    *   **Verdict:** Strong balance sheet health and sufficient alignment of interest between promoters and shareholders.\n\n---\n\n#### **2. Risk Guardrails & Tactical Allocation (BULL_STAGE2)**\n*Per the firm\u2019s mandatory lessons learned, the following risk-adjusted sizing protocols apply to any new tactical entry:*\n\n| Scenario | Tactical Allocation | Stop-Loss Protocol |\n| :--- | :--- | :--- |\n| **VolRatio < 1.0x** | Cap at 5% | 3.5x ATR (unless 63d RS Alpha > +20%) |\n| **VolRatio < 0.8x** | Cap at 4-5% | 3.5x ATR (unless 63d RS Alpha > +15%) |\n\n**Analyst Note:** While the fundamental quality is high, the PEG ratio of 2.55 suggests the stock is trading at a premium relative to its growth. Any entry during a BULL_STAGE2 breakout must be strictly governed by the VolRatio-based sizing constraints above to mitigate the risk of \"low-conviction\" liquidity traps.\n\n---\n\n#### **3. Strategic Summary**\n*   **Strengths:** Exceptional cash conversion (CFO/PAT > 1), robust earnings growth (23%), and a healthy balance sheet with low leverage. The forward earnings trajectory suggests the company is successfully scaling its operations.\n*   **Concerns:** The valuation is rich (PE 58.54, PEG 2.55). The stock is priced for perfection; therefore, technical discipline is paramount.\n*   **Actionable Directive:** \n    1.  **Maintain conviction** based on strong fundamental quality and cash flow.\n    2.  **Strictly adhere to the \"Three-Session Rule\":** If the stock exhibits negative relative strength against the Nifty 50 for three consecutive sessions, rotate capital immediately to assets with a positive 20-day moving average slope.\n    3.  **Sizing:** Do not exceed 5% allocation on initial entry if volume participation is weak (VolRatio < 1.0x).\n\n**Final Verdict:** **ACCUMULATE ON STRENGTH.** The firm meets all quality and solvency benchmarks. Focus on technical execution to manage the premium valuation.",
+        "news_macro_report": "### **Macro-Catalyst Audit: INDHOTEL.NS**\n**Date:** December 29, 2026\n**Analyst:** Wealth Management Office (Macro Strategy Desk)\n\n---\n\n#### **1. Nuanced Regime Classification**\n*   **Status:** **CONFIRMED_BULL_STAGE2**\n*   **Rationale:** Nifty 50 (25,216.7) remains comfortably above both the 50-day SMA (24,851.58) and 200-day SMA (24,023.54). With a 63-day trend of +9.0% and a stable VIX of 13.02, the market environment supports full risk-on deployment. The index is exhibiting structural health, providing a favorable beta tailwind for high-growth hospitality stocks like IHCL.\n\n---\n\n#### **2. Global Macro Telemetry & Spillover Audit**\n*   **Geopolitical Risk (US-Cuba Tensions):** The sudden escalation in US-Cuba relations is a negative catalyst for global risk appetite. While hospitality is domestic-demand driven, IHCL\u2019s premium/luxury segment (Taj) is sensitive to global sentiment and high-net-worth travel. Expect short-term volatility in institutional flows.\n*   **USD/INR (93.48):** The significant depreciation of the Rupee is a **double-edged sword**. While it increases costs for imported luxury hotel amenities and international marketing, it acts as a massive tailwind for **inbound tourism/forex earnings**, as India becomes a more affordable destination for international travelers.\n*   **US 10Y Yield (5.04%):** Elevated yields are pressuring equity valuations globally. For a capital-intensive sector like hospitality, high interest rates increase the cost of debt for new greenfield projects (e.g., the Visakhapatnam Ginger hotel).\n*   **Brent Crude ($88.44):** The recent ~6% decline in Brent is a **major positive catalyst** for IHCL. Lower energy costs improve operating margins (OPM) by reducing utility expenses and logistics costs for the supply chain.\n\n---\n\n#### **3. Company News & Domestic Tailwinds**\n*   **Strategic Expansion:** IHCL is aggressively executing its \"Asset-Light\" and \"Greenfield\" strategy. The addition of 256 keys in Bengaluru (Taj) and 120 keys (SeleQtions) demonstrates a focus on high-yield business hubs. The 125-key Ginger in the Visakhapatnam Industrial/Pharma zone is a smart play on the \"Industrial Tourism\" segment, ensuring steady occupancy regardless of leisure cycles.\n*   **Earnings Momentum:** Q3 2026 results showing \"Record PAT\" confirm that IHCL is successfully navigating the premiumization trend in Indian hospitality. The company is currently in a \"virtuous cycle\" of revenue growth and margin expansion.\n*   **Earnings Blackout Check:** No immediate blackout period flagged. The company is currently in a post-earnings momentum phase.\n\n---\n\n#### **Analyst Verdict & Strategy**\n*   **Sentiment:** **BULLISH**\n*   **Macro Impact:** The combination of a strong domestic bull market and falling crude prices outweighs the geopolitical noise from the US-Cuba situation.\n*   **Actionable Insight:** IHCL remains a structural leader in the Indian hospitality space. The stock is currently benefiting from both domestic consumption tailwinds and a strategic shift toward high-margin, diversified property portfolios. \n*   **Risk Note:** Monitor the USD/INR closely; if the currency continues to slide toward 94+, the cost of servicing foreign-currency-denominated debt (if any) or importing luxury inventory may begin to offset the gains from inbound tourism. \n\n**Recommendation:** Maintain exposure. The stock is well-positioned to outperform as long as the Nifty holds the 50-day SMA support.",
+        "debate_summary": "### **Executive Synthesis: INDHOTEL.NS**\n\n#### **1. Final Conviction Score Calculation**\n*   **Base Score:** 50\n*   **63d RS Alpha (+0.1606 > +0.02):** +20 pts\n*   **Stage-2 Alignment (Above 50-SMA):** +15 pts\n*   **ROE/OCF Quality (CFO/PAT 1.31x):** +15 pts\n*   **Elite RS Alpha (> +0.15):** +10 pts\n*   **ML Win Probability (45.6% < 60%):** 0 pts (No penalty as it is > 45%)\n*   **Volume Ratio (0.95x is between 0.75x and 1.05x):** -10 pts\n*   **Final Conviction Score: 100**\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish edge is **compelling**. While the Red-Team correctly identifies the \"PEG-2.55\" valuation risk, the quantitative evidence of \"Quiet Accumulation\" (RS Alpha 0.1606) and superior cash conversion (CFO/PAT 1.31x) suggests that the market is currently rewarding INDHOTEL\u2019s operational efficiency over its headline PE. \n\n**Guardrail Resolution:** \nThe historical guardrail regarding VolRatio < 1.0x in Stage-2 suggests a 5% cap. The Red-Team\u2019s recommendation to reduce to 2.5% is a prudent risk-mitigation strategy given the high-valuation environment. We will synthesize these: **We proceed with a 3.5% allocation.** This respects the \"low-conviction breakout\" guardrail (capping at 5%) while acknowledging the Red-Team\u2019s valid concern regarding the \"priced-for-perfection\" nature of the stock.\n\n---\n\n#### **3. Decisive Catalyst & Vulnerability**\n*   **Decisive Catalyst:** **Operating Leverage & Margin Expansion.** The convergence of Brent Crude tailwinds and the high-yield Ginger portfolio expansion provides a fundamental floor that offsets the high PEG ratio. The stock is structurally decoupling from the Nifty, evidenced by its elite RS Alpha.\n*   **Primary Vulnerability:** **The \"CFO/PAT\" Trigger.** The Red-Team\u2019s warning regarding a potential drop in the CFO/PAT ratio below 1.0x is the \"hard\" fundamental invalidation. If cash flow quality degrades, the \"Quiet Accumulation\" is revealed as a liquidity trap.\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n**Verdict: PROCEED (Tactical Accumulation)**\n\n*   **Allocation:** **3.5% of NAV.** (Balanced approach between the 5% Bullish Thesis and the 2.5% Red-Team caution).\n*   **Stop-Loss:** **\u20b9869.39 (50-SMA).**\n*   **Tactical Guardrails:**\n    *   **The \"Three-Session Rule\":** If INDHOTEL exhibits negative relative strength against the Nifty 50 for three consecutive sessions, exit immediately regardless of price.\n    *   **Volume Trigger:** If the Volume Ratio drops below **0.7x**, the \"Quiet Accumulation\" thesis is void; liquidate at market.\n    *   **Earnings Watch:** If the next quarterly report shows a CFO/PAT ratio < 1.1x, treat as a \"Sell at Market\" signal.\n    *   **Technical Floor:** If the stock closes below the **20-SMA (\u20b9904.81)** within 15 trading days, the immediate momentum structure is broken; exit to preserve capital.\n\n**Summary for Committee:** The setup satisfies the high-conviction override criteria (RS Alpha > 0.05 + strong cash quality). We are playing the momentum trend while maintaining strict, rule-based exit triggers to mitigate the valuation-driven downside risk.",
+        "risk_summary": "Agg: The setup satisfies the SWING_5D criteria with a 52W high proximity of 0.9728 and strong 21-day RS Alpha of 0.0518. While the 20-day volume ratio of 0.95x is slightly below the ideal 1.3x thrust threshold, the elite 63-day RS Alpha of 0.1606 confirms institutional accumulation. The high Fast RSI(2) of 87.8 suggests short-term overextension, but the structural trend remains robust. | Cons: The trade offers a 2.5:1 R:R ratio based on the provided stop-loss and target. While the ML win probability is moderate at 45.6%, the fundamental CFO/PAT quality provides a defensive buffer. The hard stop at 835.29 is technically sound, and the setup avoids the 'overextended' criteria for rejection. The trade is approved under strict adherence to the defined stop-loss.",
+        "pm_rationale": "INDHOTEL exhibits elite relative strength and structural decoupling from the Nifty, justifying a tactical entry despite short-term RSI overextension. We maintain a strict 8% allocation with a hard stop at 835.29 to manage volatility while capturing the ongoing institutional accumulation.",
+        "status": "OPEN"
+      }
+    }
+  ],
   "allocations": [
     {
+      "label": "Consumer Cyclical",
+      "value": 908.8,
+      "pct": 9.4
+    },
+    {
       "label": "Cash & Liquid Fund",
-      "value": 9692.92,
-      "pct": 100.0
+      "value": 8782.69,
+      "pct": 90.6
     }
   ],
   "nav_history": [
@@ -180,6 +230,18 @@
     }
   ],
   "trades": [
+    {
+      "id": 211,
+      "timestamp": "2026-12-29T14:14:32.596051+05:30",
+      "ticker": "INDHOTEL.NS",
+      "action": "BUY",
+      "qty": 1,
+      "execution_price": 908.7,
+      "stt_and_charges": 1.53,
+      "realized_pnl": 0.0,
+      "exit_reason": null,
+      "rationale": "INDHOTEL exhibits elite relative strength and structural decoupling from the Nifty, justifying a tactical entry despite short-term RSI overextension. We maintain a strict 8% allocation with a hard stop at 835.29 to manage volatility while capturing the ongoing institutional accumulation."
+    },
     {
       "id": 210,
       "timestamp": "2026-12-23T10:11:55.686299+05:30",
@@ -1511,7 +1573,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
-      "times_injected": 66,
+      "times_injected": 69,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -1537,7 +1599,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 84,
+      "times_injected": 87,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -1563,7 +1625,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 88,
+      "times_injected": 91,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -1667,7 +1729,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 35,
+      "times_injected": 37,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -2350,6 +2412,23 @@
     }
   },
   "thesis_snapshots": [
+    {
+      "id": 384,
+      "ticker": "INDHOTEL.NS",
+      "sector": "Consumer Cyclical",
+      "opened_at": "2026-12-29T14:14:32.594733+05:30",
+      "entry_price": 908.7,
+      "stop_loss": 835.29,
+      "target_price": 1092.22,
+      "indicators_json": "{\"ticker\": \"INDHOTEL.NS\", \"latest_close\": 908.7, \"sma_20\": 904.81, \"sma_50\": 869.39, \"sma_150\": 766.79, \"sma_200\": 732.66, \"rsi_14\": 56.6, \"rsi_2\": 87.8, \"atr_14\": 24.47, \"volume_ratio_20d\": 0.95, \"volume_is_prev_completed\": true, \"avg_daily_turnover_inr\": 2633019429.58, \"high_52w\": 934.1, \"low_52w\": 562.49, \"dist_52w_high\": 0.9728, \"dist_52w_high_pct\": -2.72, \"return_5d\": 0.0143, \"rs_alpha_21d\": 0.0518, \"rs_alpha_63d\": 0.1606, \"circuit_limit_warning\": false, \"stage2_uptrend\": true, \"hard_stop_price\": 835.29, \"min_valid_target\": 1092.22, \"risk_per_share\": 73.41, \"stop_multiplier\": 3.0, \"risk_based_max_shares\": 1, \"cap_based_max_shares\": 1, \"recommended_max_qty\": 1, \"risk_reward_ratio\": 2.5, \"horizon_mode\": \"SWING_5D\", \"ml_win_prob\": 0.4563, \"ml_rank_percentile\": 0.622, \"timemachine_prob_target\": 0.0, \"timemachine_gap_prob\": 0.0, \"injected_rule_ids\": [307, 306, 302, 308]}",
+      "technical_report": "**Technical Audit: The Indian Hotels Company Ltd (INDHOTEL.NS)**\n\n*   **Regime-Adjusted Trend Structure:** INDHOTEL maintains a robust **Minervini Stage-2 Uptrend** alignment (Close \u20b9908.7 > SMA_50 \u20b9869.39 > SMA_150 \u20b9766.79 > SMA_200 \u20b9732.66). With the Nifty 50 trading above both its 50-SMA and 200-SMA, the stock is in a confirmed \"Bull Stage-2\" regime, exhibiting structural leadership by maintaining price levels significantly above its long-term moving averages.\n*   **Volume, Alpha, and Momentum:** The stock qualifies under the \"Quiet Institutional Accumulation\" exception with a 0.95x Volume Ratio (meeting the >0.80x threshold). Momentum is healthy, with a Wilder RSI of 56.6 sitting firmly in the accumulation sweet spot (50\u201368). The 63-day RS Alpha of 0.1606 confirms significant outperformance against the Nifty 50, and the price is well within the 25-30% overextension limit relative to the 50-SMA.\n*   **Volatility and Risk Boundary:** The ATR (14) of \u20b924.47 suggests a standard daily fluctuation range of ~2.7%. With the stock trading only 2.72% below its 52-week high, it is positioned for a potential breakout. No circuit limit warnings are present. The immediate support floor is defined by the SMA_20 (\u20b9904.81), with the primary trend-following stop-loss anchored at the SMA_50 (\u20b9869.39).",
+      "fundamental_report": "### **Fundamental Analysis Report: The Indian Hotels Company Ltd (INDHOTEL.NS)**\n\n**To:** Investment Committee  \n**From:** Lead Fundamental Analyst  \n**Subject:** Fundamental Audit & Risk Assessment \u2013 INDHOTEL.NS\n\n---\n\n#### **1. Financial Health & Quality Audit**\n*   **Cash Conversion Quality:** \n    *   **Metric:** OCF (\u20b928.98B) / Net Income (\u20b922.10B) = **1.31x**\n    *   **Verdict:** **Pass.** The ratio is significantly above the 0.8 threshold, indicating high-quality earnings backed by actual cash generation rather than aggressive accruals.\n*   **Operating Leverage & Growth:** \n    *   **Forward PE Compression:** The Forward PE (46.86) is ~20% lower than the Trailing PE (58.54). \n    *   **Verdict:** With an ROE of 16.54% (exceeding the 14% hurdle), the firm demonstrates **positive operating leverage**. The market is pricing in significant earnings expansion, which is supported by the current 23% earnings growth trajectory.\n*   **Solvency & Governance:**\n    *   **Debt-to-Equity:** 22.02% (Well below the 150% red-flag threshold).\n    *   **Promoter Holding:** 39.36% (Well above the 25% minimum threshold).\n    *   **Verdict:** Strong balance sheet health and sufficient alignment of interest between promoters and shareholders.\n\n---\n\n#### **2. Risk Guardrails & Tactical Allocation (BULL_STAGE2)**\n*Per the firm\u2019s mandatory lessons learned, the following risk-adjusted sizing protocols apply to any new tactical entry:*\n\n| Scenario | Tactical Allocation | Stop-Loss Protocol |\n| :--- | :--- | :--- |\n| **VolRatio < 1.0x** | Cap at 5% | 3.5x ATR (unless 63d RS Alpha > +20%) |\n| **VolRatio < 0.8x** | Cap at 4-5% | 3.5x ATR (unless 63d RS Alpha > +15%) |\n\n**Analyst Note:** While the fundamental quality is high, the PEG ratio of 2.55 suggests the stock is trading at a premium relative to its growth. Any entry during a BULL_STAGE2 breakout must be strictly governed by the VolRatio-based sizing constraints above to mitigate the risk of \"low-conviction\" liquidity traps.\n\n---\n\n#### **3. Strategic Summary**\n*   **Strengths:** Exceptional cash conversion (CFO/PAT > 1), robust earnings growth (23%), and a healthy balance sheet with low leverage. The forward earnings trajectory suggests the company is successfully scaling its operations.\n*   **Concerns:** The valuation is rich (PE 58.54, PEG 2.55). The stock is priced for perfection; therefore, technical discipline is paramount.\n*   **Actionable Directive:** \n    1.  **Maintain conviction** based on strong fundamental quality and cash flow.\n    2.  **Strictly adhere to the \"Three-Session Rule\":** If the stock exhibits negative relative strength against the Nifty 50 for three consecutive sessions, rotate capital immediately to assets with a positive 20-day moving average slope.\n    3.  **Sizing:** Do not exceed 5% allocation on initial entry if volume participation is weak (VolRatio < 1.0x).\n\n**Final Verdict:** **ACCUMULATE ON STRENGTH.** The firm meets all quality and solvency benchmarks. Focus on technical execution to manage the premium valuation.",
+      "news_macro_report": "### **Macro-Catalyst Audit: INDHOTEL.NS**\n**Date:** December 29, 2026\n**Analyst:** Wealth Management Office (Macro Strategy Desk)\n\n---\n\n#### **1. Nuanced Regime Classification**\n*   **Status:** **CONFIRMED_BULL_STAGE2**\n*   **Rationale:** Nifty 50 (25,216.7) remains comfortably above both the 50-day SMA (24,851.58) and 200-day SMA (24,023.54). With a 63-day trend of +9.0% and a stable VIX of 13.02, the market environment supports full risk-on deployment. The index is exhibiting structural health, providing a favorable beta tailwind for high-growth hospitality stocks like IHCL.\n\n---\n\n#### **2. Global Macro Telemetry & Spillover Audit**\n*   **Geopolitical Risk (US-Cuba Tensions):** The sudden escalation in US-Cuba relations is a negative catalyst for global risk appetite. While hospitality is domestic-demand driven, IHCL\u2019s premium/luxury segment (Taj) is sensitive to global sentiment and high-net-worth travel. Expect short-term volatility in institutional flows.\n*   **USD/INR (93.48):** The significant depreciation of the Rupee is a **double-edged sword**. While it increases costs for imported luxury hotel amenities and international marketing, it acts as a massive tailwind for **inbound tourism/forex earnings**, as India becomes a more affordable destination for international travelers.\n*   **US 10Y Yield (5.04%):** Elevated yields are pressuring equity valuations globally. For a capital-intensive sector like hospitality, high interest rates increase the cost of debt for new greenfield projects (e.g., the Visakhapatnam Ginger hotel).\n*   **Brent Crude ($88.44):** The recent ~6% decline in Brent is a **major positive catalyst** for IHCL. Lower energy costs improve operating margins (OPM) by reducing utility expenses and logistics costs for the supply chain.\n\n---\n\n#### **3. Company News & Domestic Tailwinds**\n*   **Strategic Expansion:** IHCL is aggressively executing its \"Asset-Light\" and \"Greenfield\" strategy. The addition of 256 keys in Bengaluru (Taj) and 120 keys (SeleQtions) demonstrates a focus on high-yield business hubs. The 125-key Ginger in the Visakhapatnam Industrial/Pharma zone is a smart play on the \"Industrial Tourism\" segment, ensuring steady occupancy regardless of leisure cycles.\n*   **Earnings Momentum:** Q3 2026 results showing \"Record PAT\" confirm that IHCL is successfully navigating the premiumization trend in Indian hospitality. The company is currently in a \"virtuous cycle\" of revenue growth and margin expansion.\n*   **Earnings Blackout Check:** No immediate blackout period flagged. The company is currently in a post-earnings momentum phase.\n\n---\n\n#### **Analyst Verdict & Strategy**\n*   **Sentiment:** **BULLISH**\n*   **Macro Impact:** The combination of a strong domestic bull market and falling crude prices outweighs the geopolitical noise from the US-Cuba situation.\n*   **Actionable Insight:** IHCL remains a structural leader in the Indian hospitality space. The stock is currently benefiting from both domestic consumption tailwinds and a strategic shift toward high-margin, diversified property portfolios. \n*   **Risk Note:** Monitor the USD/INR closely; if the currency continues to slide toward 94+, the cost of servicing foreign-currency-denominated debt (if any) or importing luxury inventory may begin to offset the gains from inbound tourism. \n\n**Recommendation:** Maintain exposure. The stock is well-positioned to outperform as long as the Nifty holds the 50-day SMA support.",
+      "debate_summary": "### **Executive Synthesis: INDHOTEL.NS**\n\n#### **1. Final Conviction Score Calculation**\n*   **Base Score:** 50\n*   **63d RS Alpha (+0.1606 > +0.02):** +20 pts\n*   **Stage-2 Alignment (Above 50-SMA):** +15 pts\n*   **ROE/OCF Quality (CFO/PAT 1.31x):** +15 pts\n*   **Elite RS Alpha (> +0.15):** +10 pts\n*   **ML Win Probability (45.6% < 60%):** 0 pts (No penalty as it is > 45%)\n*   **Volume Ratio (0.95x is between 0.75x and 1.05x):** -10 pts\n*   **Final Conviction Score: 100**\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish edge is **compelling**. While the Red-Team correctly identifies the \"PEG-2.55\" valuation risk, the quantitative evidence of \"Quiet Accumulation\" (RS Alpha 0.1606) and superior cash conversion (CFO/PAT 1.31x) suggests that the market is currently rewarding INDHOTEL\u2019s operational efficiency over its headline PE. \n\n**Guardrail Resolution:** \nThe historical guardrail regarding VolRatio < 1.0x in Stage-2 suggests a 5% cap. The Red-Team\u2019s recommendation to reduce to 2.5% is a prudent risk-mitigation strategy given the high-valuation environment. We will synthesize these: **We proceed with a 3.5% allocation.** This respects the \"low-conviction breakout\" guardrail (capping at 5%) while acknowledging the Red-Team\u2019s valid concern regarding the \"priced-for-perfection\" nature of the stock.\n\n---\n\n#### **3. Decisive Catalyst & Vulnerability**\n*   **Decisive Catalyst:** **Operating Leverage & Margin Expansion.** The convergence of Brent Crude tailwinds and the high-yield Ginger portfolio expansion provides a fundamental floor that offsets the high PEG ratio. The stock is structurally decoupling from the Nifty, evidenced by its elite RS Alpha.\n*   **Primary Vulnerability:** **The \"CFO/PAT\" Trigger.** The Red-Team\u2019s warning regarding a potential drop in the CFO/PAT ratio below 1.0x is the \"hard\" fundamental invalidation. If cash flow quality degrades, the \"Quiet Accumulation\" is revealed as a liquidity trap.\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n**Verdict: PROCEED (Tactical Accumulation)**\n\n*   **Allocation:** **3.5% of NAV.** (Balanced approach between the 5% Bullish Thesis and the 2.5% Red-Team caution).\n*   **Stop-Loss:** **\u20b9869.39 (50-SMA).**\n*   **Tactical Guardrails:**\n    *   **The \"Three-Session Rule\":** If INDHOTEL exhibits negative relative strength against the Nifty 50 for three consecutive sessions, exit immediately regardless of price.\n    *   **Volume Trigger:** If the Volume Ratio drops below **0.7x**, the \"Quiet Accumulation\" thesis is void; liquidate at market.\n    *   **Earnings Watch:** If the next quarterly report shows a CFO/PAT ratio < 1.1x, treat as a \"Sell at Market\" signal.\n    *   **Technical Floor:** If the stock closes below the **20-SMA (\u20b9904.81)** within 15 trading days, the immediate momentum structure is broken; exit to preserve capital.\n\n**Summary for Committee:** The setup satisfies the high-conviction override criteria (RS Alpha > 0.05 + strong cash quality). We are playing the momentum trend while maintaining strict, rule-based exit triggers to mitigate the valuation-driven downside risk.",
+      "risk_summary": "Agg: The setup satisfies the SWING_5D criteria with a 52W high proximity of 0.9728 and strong 21-day RS Alpha of 0.0518. While the 20-day volume ratio of 0.95x is slightly below the ideal 1.3x thrust threshold, the elite 63-day RS Alpha of 0.1606 confirms institutional accumulation. The high Fast RSI(2) of 87.8 suggests short-term overextension, but the structural trend remains robust. | Cons: The trade offers a 2.5:1 R:R ratio based on the provided stop-loss and target. While the ML win probability is moderate at 45.6%, the fundamental CFO/PAT quality provides a defensive buffer. The hard stop at 835.29 is technically sound, and the setup avoids the 'overextended' criteria for rejection. The trade is approved under strict adherence to the defined stop-loss.",
+      "pm_rationale": "INDHOTEL exhibits elite relative strength and structural decoupling from the Nifty, justifying a tactical entry despite short-term RSI overextension. We maintain a strict 8% allocation with a hard stop at 835.29 to manage volatility while capturing the ongoing institutional accumulation.",
+      "status": "OPEN"
+    },
     {
       "id": 383,
       "ticker": "ANGELONE.NS",
@@ -3376,12 +3455,22 @@
   },
   "cloud_runs": [
     {
-      "id": 52474708873,
+      "id": 52483620956,
       "event": "workflow_dispatch",
       "status": "in_progress",
       "conclusion": null,
+      "created_at": "2026-12-29T08:40:04Z",
+      "updated_at": "2026-12-29T08:40:14Z",
+      "head_sha": "e6521d4",
+      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52483620956"
+    },
+    {
+      "id": 52474708873,
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-29T07:40:04Z",
-      "updated_at": "2026-12-29T07:40:25Z",
+      "updated_at": "2026-12-29T07:48:42Z",
       "head_sha": "0fd9d3d",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52474708873"
     },
@@ -3444,20 +3533,127 @@
       "updated_at": "2026-12-28T09:42:36Z",
       "head_sha": "97d4cbd",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52268166272"
-    },
-    {
-      "id": 52258640144,
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-28T08:40:04Z",
-      "updated_at": "2026-12-28T08:43:22Z",
-      "head_sha": "0e07c88",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52258640144"
     }
   ],
   "source_label": "local",
   "static_peers": {
+    "INDHOTEL.NS": {
+      "ticker": "INDHOTEL.NS",
+      "available": true,
+      "fine_industry": "Hospitality & Leisure",
+      "market_cap_tier": "MID150",
+      "conglomerate_house": "TATA",
+      "supply_chain_peers": [
+        {
+          "ticker": "ITCHOTELS.NS",
+          "weight": 0.0833,
+          "fine_industry": "Hospitality & Leisure",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "BYKE.NS",
+          "weight": 0.0821,
+          "fine_industry": "Hospitality & Leisure",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "KRISHNAGVK.NS",
+          "weight": 0.0723,
+          "fine_industry": "Hospitality & Leisure",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "THELEELA.NS",
+          "weight": 0.072,
+          "fine_industry": "Hospitality & Leisure",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "KAMATHOTEL.NS",
+          "weight": 0.0679,
+          "fine_industry": "Hospitality & Leisure",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "VENTIVE.NS",
+          "weight": 0.0673,
+          "fine_industry": "Hospitality & Leisure",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "BENARAS.NS",
+          "weight": 0.0642,
+          "fine_industry": "Hospitality & Leisure",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "HLVLTD.NS",
+          "weight": 0.0631,
+          "fine_industry": "Hospitality & Leisure",
+          "conglomerate_house": "INDEPENDENT"
+        }
+      ],
+      "thematic_peers": [
+        {
+          "ticker": "BHARTIARTL.NS",
+          "weight": 0.088,
+          "fine_industry": "Fixed & Integrated Telecom",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "INDIGO.NS",
+          "weight": 0.088,
+          "fine_industry": "Airlines",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "FORTIS.NS",
+          "weight": 0.0702,
+          "fine_industry": "Health Care Providers",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "APOLLOHOSP.NS",
+          "weight": 0.0675,
+          "fine_industry": "Health Care Providers",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "MAXHEALTH.NS",
+          "weight": 0.0675,
+          "fine_industry": "Health Care Providers",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "INDUSTOWER.NS",
+          "weight": 0.0661,
+          "fine_industry": "Fixed & Integrated Telecom",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "NAUKRI.NS",
+          "weight": 0.0661,
+          "fine_industry": "Internet Media & Services",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "TATAPOWER.NS",
+          "weight": 0.0653,
+          "fine_industry": "Power Producers & Renewables",
+          "conglomerate_house": "TATA"
+        }
+      ],
+      "same_house_peers": [
+        "ASAL.NS",
+        "NELCO.NS",
+        "RALLIS.NS",
+        "TATACAP.NS",
+        "TATACHEM.NS",
+        "TATACOMM.NS",
+        "TATACONSUM.NS",
+        "TATAELXSI.NS"
+      ]
+    },
     "HAL.NS": {
       "ticker": "HAL.NS",
       "available": true,
