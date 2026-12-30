@@ -1,49 +1,49 @@
 {
-  "generated_at_ist": "2026-12-30T11:15:14.469019+05:30",
+  "generated_at_ist": "2026-12-30T12:15:49.789598+05:30",
   "source_meta": {
     "active_source": "local",
     "local_latest_date": "2026-12-29",
     "cloud_latest_date": "2026-12-29",
     "cloud_ahead": false,
-    "origin_commit": "d229e27"
+    "origin_commit": "82f5dbd"
   },
   "summary": {
     "initial_capital": 10000.0,
-    "live_nav": 9728.03,
+    "live_nav": 9727.04,
     "cash": 0.0,
-    "liquid_fund_balance": 7661.83,
-    "invested_value": 2066.2,
-    "cost_value": 2030.7,
-    "day_pnl": 33.2,
-    "day_return_pct": 0.34,
-    "unrealized_pnl": 35.5,
-    "total_return_inr": -271.97,
-    "total_return_pct": -2.72,
+    "liquid_fund_balance": 6238.84,
+    "invested_value": 3488.2,
+    "cost_value": 3451.3,
+    "day_pnl": 34.6,
+    "day_return_pct": 0.36,
+    "unrealized_pnl": 36.9,
+    "total_return_inr": -272.96,
+    "total_return_pct": -2.73,
     "alpha_pct": 1.19,
     "excess_return_pct": 1.59,
     "beta": 0.85,
     "sharpe_ratio": -2.78,
     "max_drawdown_pct": -1.38,
-    "open_positions_count": 2,
-    "total_trades_count": 16,
+    "open_positions_count": 3,
+    "total_trades_count": 17,
     "active_rules_count": 16,
-    "vetoes_count": 84,
-    "quotes_fetched_at": "2026-12-30T11:15:14.454306+05:30"
+    "vetoes_count": 85,
+    "quotes_fetched_at": "2026-12-30T12:15:49.774215+05:30"
   },
   "benchmarks": {
     "nifty50": {
-      "price": 25265.4,
-      "change_pct": -0.04,
+      "price": 25221.95,
+      "change_pct": -0.21,
       "last_date": "2026-12-30"
     },
     "nifty500": {
-      "price": 23590.5,
-      "change_pct": -0.28,
+      "price": 23533.4,
+      "change_pct": -0.52,
       "last_date": "2026-12-30"
     },
     "india_vix": {
-      "price": 12.83,
-      "change_pct": -2.04
+      "price": 12.98,
+      "change_pct": -0.88
     },
     "deterministic_regime": "CHOPPY_RANGE",
     "hmm": {
@@ -63,18 +63,18 @@
       "opened_at": "2026-12-29T14:14:32.595259+05:30",
       "max_hold_until": "2027-01-03T08:44:32.595246",
       "snapshot_id": 384,
-      "last_price": 923.2,
+      "last_price": 925.5,
       "prev_close": 911.0,
       "last_quote_date": "2026-12-30",
-      "market_value": 923.2,
+      "market_value": 925.5,
       "cost_value": 908.7,
-      "day_pnl": 12.2,
-      "day_pct": 1.34,
-      "total_pnl": 14.5,
-      "total_pct": 1.6,
-      "dist_to_stop_pct": 9.52,
-      "dist_to_target_pct": 18.31,
-      "range_progress_pct": 34.2,
+      "day_pnl": 14.5,
+      "day_pct": 1.59,
+      "total_pnl": 16.8,
+      "total_pct": 1.85,
+      "dist_to_stop_pct": 9.75,
+      "dist_to_target_pct": 18.01,
+      "range_progress_pct": 35.1,
       "days_held": 1,
       "fine_industry": "Hospitality & Leisure",
       "conglomerate_house": "TATA",
@@ -140,18 +140,62 @@
         "pm_rationale": "NYKAA exhibits strong institutional accumulation with a 1.29x volume ratio and robust cash flow metrics. We are initiating a 7% tactical position to capture the Stage-2 momentum breakout while maintaining strict adherence to the 20-day SMA exit trigger.",
         "status": "OPEN"
       }
+    },
+    {
+      "ticker": "UNOMINDA.NS",
+      "sector": "Consumer Cyclical",
+      "qty": 1,
+      "avg_price": 1420.6,
+      "stop_loss": 1296.82,
+      "target_price": 1730.05,
+      "opened_at": "2026-12-30T12:15:02.190713+05:30",
+      "max_hold_until": "2027-01-04T06:45:02.190696",
+      "snapshot_id": 386,
+      "last_price": 1419.7,
+      "prev_close": 1420.6,
+      "last_quote_date": "2026-12-30",
+      "market_value": 1419.7,
+      "cost_value": 1420.6,
+      "day_pnl": -0.9,
+      "day_pct": -0.06,
+      "total_pnl": -0.9,
+      "total_pct": -0.06,
+      "dist_to_stop_pct": 8.66,
+      "dist_to_target_pct": 21.86,
+      "range_progress_pct": 28.4,
+      "days_held": 0,
+      "fine_industry": "Auto Parts",
+      "conglomerate_house": "INDEPENDENT",
+      "has_thesis": true,
+      "thesis": {
+        "id": 386,
+        "ticker": "UNOMINDA.NS",
+        "sector": "Consumer Cyclical",
+        "opened_at": "2026-12-30T12:15:02.190116+05:30",
+        "entry_price": 1420.6,
+        "stop_loss": 1296.82,
+        "target_price": 1730.05,
+        "indicators_json": "{\"ticker\": \"UNOMINDA.NS\", \"latest_close\": 1420.6, \"sma_20\": 1399.69, \"sma_50\": 1305.24, \"sma_150\": 1214.24, \"sma_200\": 1182.82, \"rsi_14\": 58.37, \"rsi_2\": 94.05, \"atr_14\": 41.26, \"volume_ratio_20d\": 1.62, \"volume_is_prev_completed\": true, \"avg_daily_turnover_inr\": 1204792751.45, \"high_52w\": 1475.7, \"low_52w\": 992.46, \"dist_52w_high\": 0.9627, \"dist_52w_high_pct\": -3.73, \"return_5d\": 0.0608, \"rs_alpha_21d\": 0.0463, \"rs_alpha_63d\": 0.0591, \"circuit_limit_warning\": false, \"stage2_uptrend\": true, \"hard_stop_price\": 1296.82, \"min_valid_target\": 1730.05, \"risk_per_share\": 123.78, \"stop_multiplier\": 3.0, \"risk_based_max_shares\": 1, \"cap_based_max_shares\": 1, \"recommended_max_qty\": 1, \"risk_reward_ratio\": 2.5, \"horizon_mode\": \"SWING_5D\", \"ml_win_prob\": 0.4954, \"ml_rank_percentile\": 0.8773, \"timemachine_prob_target\": 0.0015, \"timemachine_gap_prob\": 0.0005, \"injected_rule_ids\": [307, 306, 302, 308]}",
+        "technical_report": "**Technical Audit: UNO MINDA Ltd (UNOMINDA.NS)**\n\n*   **Regime-Adjusted Trend Structure:** The stock maintains a robust **Minervini Stage-2 Uptrend** alignment, with the price (\u20b91420.6) trading comfortably above the SMA_20 (\u20b91399.69), SMA_50 (\u20b91305.24), SMA_150 (\u20b91214.24), and SMA_200 (\u20b91182.82). With the Nifty 50 trading above its 50-SMA and 200-SMA, the broader market environment is supportive, confirming UNOMINDA as a structural leader currently trading only 3.73% off its 52-week high.\n*   **Volume, Alpha, & Momentum:** The stock exhibits strong institutional participation with a **20-day Volume Ratio of 1.62x**, significantly exceeding the 1.15x breakout hurdle. The **63-day RS Alpha of 0.0591** confirms consistent outperformance against the Nifty 50, while the **Wilder RSI of 58.37** sits firmly within the optimal momentum accumulation zone (50\u201368), indicating sustained buying pressure without immediate overextension.\n*   **Volatility & Risk Boundary:** With an **ATR (14) of \u20b941.26**, the stock displays manageable volatility relative to its price. The price is currently ~8.8% above the 50-SMA, well within the 25-30% threshold for structural momentum leaders. No circuit limit warnings are present, and the 49.5% ML Win Probability (top 12% of Nifty 500) reinforces a high-conviction profile for continued trend participation.",
+        "fundamental_report": "### **Equity Research Note: Uno Minda Ltd (UNOMINDA.NS)**\n**Date:** May 22, 2024  \n**Analyst:** Lead Fundamental Analyst, Wealth Management Office  \n**Rating:** Fundamental Overweight / Tactical Watch\n\n---\n\n#### **1. Fundamental Audit & Financial Health**\n*   **Cash Conversion Quality:** \n    *   **CFO/PAT Ratio:** \u20b917.54B / \u20b913.18B = **1.33x**.\n    *   *Verdict:* **Pass.** The company demonstrates high-quality earnings with cash flow generation significantly exceeding reported net income, indicating minimal reliance on aggressive accruals.\n*   **Operating Leverage & Growth:** \n    *   **Forward PE Compression:** -29.9% (61.46 \u2192 43.09).\n    *   **ROE:** 19.4% (Exceeds the 14% threshold).\n    *   *Verdict:* **Positive.** The significant forward PE compression combined with strong ROE confirms robust operating leverage and market confidence in earnings expansion.\n*   **Solvency & Governance:**\n    *   **Debt/Equity:** 37.17% (Well below the 150% red-flag threshold).\n    *   **Promoter Holding:** 68.48% (Strong alignment; well above the 25% minimum).\n\n---\n\n#### **2. Strategic Analysis**\nUno Minda presents a compelling growth profile within the Consumer Cyclical sector. The combination of 38% revenue growth and 37.8% earnings growth suggests the firm is successfully capturing market share in the premiumization of the Indian automotive component space (lighting, switches, and EV-specific components). \n\nThe **PEG ratio of 1.63** is reasonable for a high-growth auto-ancillary player, and the forward earnings trajectory suggests the current valuation premium is supported by fundamental expansion rather than speculative multiple inflation.\n\n---\n\n#### **3. Tactical Guardrails & Risk Management**\nPer the firm\u2019s mandatory risk protocols, the following constraints apply to any tactical entry in the current **BULL_STAGE2** environment:\n\n*   **Volume-Based Sizing:** If the entry breakout occurs with a **Volume Ratio < 1.0x**, tactical allocation must be capped at **5%**.\n*   **Low-Conviction Whipsaw Protection:** If the breakout occurs with a **Volume Ratio < 0.8x**, the allocation is further restricted to **4-5%**, and the initial stop-loss must be widened to **3.5x ATR** to absorb liquidity-driven volatility. \n    *   *Exception:* Standard sizing may be resumed only if the **63d RS Alpha exceeds +15%**, providing sufficient conviction to override the low-volume signal.\n*   **Trend Integrity:** Should the asset exhibit negative relative strength against the Nifty Auto/Index for three consecutive sessions, the position must be liquidated in favor of assets with a positive 20-day moving average slope, regardless of fundamental strength.\n\n---\n\n#### **4. Analyst Summary**\nUno Minda is a high-conviction fundamental play. The balance sheet is pristine, and the cash conversion cycle is exemplary. \n\n**Investment Stance:** \n*   **Fundamental View:** Bullish. The firm is effectively scaling, and the forward earnings expansion justifies the current valuation.\n*   **Execution Strategy:** Maintain strict adherence to the **Volume Ratio guardrails**. Do not chase breakouts on low volume without the requisite 63d RS Alpha confirmation. Monitor the 20-day MA slope closely; if the stock loses its relative momentum, rotate capital immediately to preserve the portfolio's alpha.\n\n**Risk Flag:** None identified. The firm meets all solvency and governance criteria.",
+        "news_macro_report": "### **Macro-Analyst Report: UNOMINDA.NS**\n**Date:** December 30, 2026\n**Analyst:** Wealth Management Office (Macro Strategy Desk)\n\n---\n\n#### **1. Nuanced Regime Classification**\n**Status: CONFIRMED_BULL_STAGE2**\n*   **Rationale:** Nifty 50 (25,223) remains comfortably above both the 50-day SMA (24,897) and 200-day SMA (24,027). The 63-day trend of +10.7% indicates strong momentum, and the India VIX at 12.98 reflects a low-volatility, risk-on environment.\n*   **Deployment Strategy:** Full risk-on deployment (80\u201396% equity). Focus on high-beta, high-growth industrial and auto-ancillary leaders like Uno Minda that exhibit strong idiosyncratic alpha.\n\n---\n\n#### **2. Global Macro Telemetry & Spillover Audit**\n*   **US Fed & 10Y Yields (5.06%):** The rising 10Y yield is a headwind for valuation multiples. While Uno Minda is a domestic play, sustained high yields in the US exert pressure on FII flows into Emerging Markets. However, the company\u2019s strong earnings growth (Q2 FY27) provides a buffer against yield-induced multiple compression.\n*   **USD/INR (93.63):** The depreciating Rupee is a double-edged sword. While it increases the cost of imported raw materials (aluminum/electronics components), it enhances the competitiveness of Uno Minda\u2019s export-oriented segments, especially as India secures new trade deals with the US, EU, and Canada.\n*   **Brent Crude ($86.00):** The recent 3.77% drop in Brent is a **significant tailwind**. Lower crude prices reduce input costs for plastic/polymer-based automotive components and improve the margins of the broader Indian auto sector, directly benefiting Uno Minda\u2019s bottom line.\n*   **Global Risk Tone:** The \"AI-led caution\" and tech weakness in the US (Nasdaq -0.61%) suggest a rotation out of high-valuation tech into value/industrial sectors. Uno Minda, as a tangible manufacturing play, is well-positioned to capture this rotation.\n\n---\n\n#### **3. Company News & Domestic Tailwinds**\n*   **Earnings Performance:** Uno Minda reported record Q2 FY27 revenue (INR 6,655 Cr) and profit. The growth in \"green mobility\" revenue is a critical long-term catalyst, signaling successful transition into EV-compatible components.\n*   **Capex Momentum:** The announcement of a new aluminum casting plant confirms aggressive capacity expansion. This aligns with the broader \"China+1\" strategy and domestic PLI (Production Linked Incentive) tailwinds, ensuring the company captures market share as JSW and other OEMs ramp up production.\n*   **Market Sentiment:** The 26% surge in November reflects strong institutional accumulation. The stock is currently exhibiting high relative strength (RS) against the Nifty 50.\n\n---\n\n#### **4. Analyst Verdict & Risk Flag**\n*   **Earnings Blackout:** None. Q2 results are already public; the next cycle is not imminent.\n*   **Catalyst Summary:** \n    *   **Bullish:** Falling crude oil prices, robust domestic auto demand, and successful diversification into EV/Green mobility.\n    *   **Bearish/Risk:** Potential for further USD/INR depreciation increasing import costs for high-tech electronic components; global macro volatility stemming from Fed policy uncertainty.\n*   **Actionable Insight:** Maintain/Accumulate. Uno Minda is a structural play on the premiumization of the Indian automotive sector. The stock\u2019s proximity to record highs in a \"Confirmed Bull\" regime suggests momentum is likely to persist, provided the 50-day SMA holds as support.\n\n***Disclaimer:** This report is for informational purposes only and does not constitute financial advice. Please consult with your portfolio manager before executing trades.*",
+        "debate_summary": "### **Executive Synthesis: UNOMINDA.NS**\n\n#### **1. Final Conviction Score Calculation**\n*   **Base Score:** 50\n*   **+20 pts:** 63-day RS Alpha is 0.0591 (> +0.02 threshold).\n*   **+15 pts:** Confirmed Minervini Stage-2 Uptrend.\n*   **+15 pts:** ROE of 19.4% (> 15% threshold) with strong CFO/PAT (1.33x).\n*   **+10 pts:** 20-day Volume Ratio is 1.62x (> 1.2x threshold).\n*   **-0 pts:** ML Win Probability (49.5%) is neutral (no penalty/bonus).\n*   **Final Conviction Score: 110**\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish edge is **dominant**. While the Red-Team correctly identifies the \"brittleness\" of the trade (PEG sensitivity and potential for institutional profit-taking), the quantitative metrics\u2014specifically the high RS Alpha and institutional volume\u2014provide a robust buffer. \n\n**Guardrail Compliance:**\n*   The setup satisfies the \"High-Conviction Override\" criteria (RS Alpha > 0.05 and strong earnings quality).\n*   The Red-Team\u2019s concern regarding \"crowdedness\" is mitigated by the current 1.62x Volume Ratio, which confirms active, ongoing accumulation rather than a distribution phase.\n*   The risk-to-reward ratio (> 2.7:1) satisfies our mandate, and the structural quality (CFO/PAT 1.33x) provides the fundamental \"moat\" required to hold through minor volatility.\n\n---\n\n#### **3. Decisive Catalyst & Vulnerability**\n*   **Decisive Catalyst:** **Institutional Volume Persistence.** The 1.62x Volume Ratio is the primary engine of this breakout. As long as this ratio remains > 1.0x, the \"Premiumization-EV\" narrative is being validated by capital flows.\n*   **Primary Vulnerability:** **Relative Strength Decay.** The most immediate threat is not a macro shock, but a sector-specific rotation. If the Nifty Auto Index outperforms UNOMINDA for three consecutive sessions, it signals that the \"smart money\" is rotating out of this specific name, rendering the fundamental quality irrelevant in the short term.\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n\n**Verdict: PROCEED (Active Deployment)**\n\n*   **Tactical Allocation:** **8% of NAV.** (We are slightly above the Red-Team\u2019s 7% recommendation due to the high RS Alpha override, but below our standard 12-14% mandate to account for the \"top-heavy\" risk profile).\n*   **Stop-Loss Protocol:** \n    *   **Initial Stop:** \u20b91338 (approx. 2x ATR).\n    *   **Hard Stop:** If the 20-day Volume Ratio drops below 1.0x, reduce allocation to 4% and widen the stop to 3.5x ATR (\u20b91256) to prevent \"noise-based\" liquidation.\n*   **Rotation Trigger:** If the stock exhibits negative relative strength against the Nifty Auto Index for three consecutive sessions, liquidate the position immediately regardless of the 20-day SMA status.\n\n**Summary for Committee:** UNOMINDA.NS is a high-quality structural leader. We are capitalizing on the current institutional accumulation phase while maintaining strict, volume-sensitive exit guardrails to protect against the \"brittleness\" identified by the Red-Team.",
+        "risk_summary": "Agg: UNOMINDA exhibits strong momentum with a 21-day RS Alpha of 0.0463 and 63-day RS Alpha of 0.0591, comfortably exceeding the 0.02 threshold. The 52W high proximity of 0.9627 and 1.62x volume ratio confirm a high-conviction breakout setup suitable for the SWING_5D horizon. | Cons: The trade offers a 2.7:1 R:R ratio, satisfying the 2.5:1 mandate. While the ML win probability is neutral at 49.5%, the setup adheres to the SWING_5D criteria. The hard stop at 1296.82 is mathematically sound, and the target of 1730.05 provides sufficient upside. The trade is approved under the condition of strict adherence to the volume-based exit triggers.",
+        "pm_rationale": "UNOMINDA shows strong institutional accumulation and positive RS Alpha, meeting all criteria for a SWING_5D breakout. We are initiating an 8% position with a strict hard stop at 1296.82 to maintain a 2.7:1 risk-to-reward ratio.",
+        "status": "OPEN"
+      }
     }
   ],
   "allocations": [
     {
       "label": "Consumer Cyclical",
-      "value": 2066.2,
-      "pct": 21.2
+      "value": 3488.2,
+      "pct": 35.9
     },
     {
       "label": "Cash & Liquid Fund",
-      "value": 7661.83,
-      "pct": 78.8
+      "value": 6238.84,
+      "pct": 64.1
     }
   ],
   "nav_history": [
@@ -287,6 +331,18 @@
     }
   ],
   "trades": [
+    {
+      "id": 213,
+      "timestamp": "2026-12-30T12:15:02.191551+05:30",
+      "ticker": "UNOMINDA.NS",
+      "action": "BUY",
+      "qty": 1,
+      "execution_price": 1420.6,
+      "stt_and_charges": 2.39,
+      "realized_pnl": 0.0,
+      "exit_reason": null,
+      "rationale": "UNOMINDA shows strong institutional accumulation and positive RS Alpha, meeting all criteria for a SWING_5D breakout. We are initiating an 8% position with a strict hard stop at 1296.82 to maintain a 2.7:1 risk-to-reward ratio."
+    },
     {
       "id": 212,
       "timestamp": "2026-12-29T17:12:39.219608+05:30",
@@ -604,6 +660,19 @@
     }
   ],
   "vetoes": [
+    {
+      "id": 85,
+      "veto_date": "2026-12-30",
+      "ticker": "GROWW.NS",
+      "sector": "Financial Services",
+      "market_regime": "BULL_STAGE2",
+      "price_at_veto": 244.05,
+      "stop_at_veto": 221.67,
+      "rs_alpha_at_veto": 0.2234,
+      "vetoing_stage": "RISK_COMMITTEE",
+      "rationale": "Risk Committee rejected the setup due to low volume and poor win probability metrics. Per the mandate, we prioritize capital preservation over marginal setups and will park funds in the 6.75% Liquid Fund.",
+      "audited": 0
+    },
     {
       "id": 84,
       "veto_date": "2026-12-30",
@@ -1746,7 +1815,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
-      "times_injected": 87,
+      "times_injected": 92,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -1772,7 +1841,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 105,
+      "times_injected": 110,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -1798,7 +1867,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 109,
+      "times_injected": 114,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -1902,7 +1971,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 44,
+      "times_injected": 48,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -2585,6 +2654,23 @@
     }
   },
   "thesis_snapshots": [
+    {
+      "id": 386,
+      "ticker": "UNOMINDA.NS",
+      "sector": "Consumer Cyclical",
+      "opened_at": "2026-12-30T12:15:02.190116+05:30",
+      "entry_price": 1420.6,
+      "stop_loss": 1296.82,
+      "target_price": 1730.05,
+      "indicators_json": "{\"ticker\": \"UNOMINDA.NS\", \"latest_close\": 1420.6, \"sma_20\": 1399.69, \"sma_50\": 1305.24, \"sma_150\": 1214.24, \"sma_200\": 1182.82, \"rsi_14\": 58.37, \"rsi_2\": 94.05, \"atr_14\": 41.26, \"volume_ratio_20d\": 1.62, \"volume_is_prev_completed\": true, \"avg_daily_turnover_inr\": 1204792751.45, \"high_52w\": 1475.7, \"low_52w\": 992.46, \"dist_52w_high\": 0.9627, \"dist_52w_high_pct\": -3.73, \"return_5d\": 0.0608, \"rs_alpha_21d\": 0.0463, \"rs_alpha_63d\": 0.0591, \"circuit_limit_warning\": false, \"stage2_uptrend\": true, \"hard_stop_price\": 1296.82, \"min_valid_target\": 1730.05, \"risk_per_share\": 123.78, \"stop_multiplier\": 3.0, \"risk_based_max_shares\": 1, \"cap_based_max_shares\": 1, \"recommended_max_qty\": 1, \"risk_reward_ratio\": 2.5, \"horizon_mode\": \"SWING_5D\", \"ml_win_prob\": 0.4954, \"ml_rank_percentile\": 0.8773, \"timemachine_prob_target\": 0.0015, \"timemachine_gap_prob\": 0.0005, \"injected_rule_ids\": [307, 306, 302, 308]}",
+      "technical_report": "**Technical Audit: UNO MINDA Ltd (UNOMINDA.NS)**\n\n*   **Regime-Adjusted Trend Structure:** The stock maintains a robust **Minervini Stage-2 Uptrend** alignment, with the price (\u20b91420.6) trading comfortably above the SMA_20 (\u20b91399.69), SMA_50 (\u20b91305.24), SMA_150 (\u20b91214.24), and SMA_200 (\u20b91182.82). With the Nifty 50 trading above its 50-SMA and 200-SMA, the broader market environment is supportive, confirming UNOMINDA as a structural leader currently trading only 3.73% off its 52-week high.\n*   **Volume, Alpha, & Momentum:** The stock exhibits strong institutional participation with a **20-day Volume Ratio of 1.62x**, significantly exceeding the 1.15x breakout hurdle. The **63-day RS Alpha of 0.0591** confirms consistent outperformance against the Nifty 50, while the **Wilder RSI of 58.37** sits firmly within the optimal momentum accumulation zone (50\u201368), indicating sustained buying pressure without immediate overextension.\n*   **Volatility & Risk Boundary:** With an **ATR (14) of \u20b941.26**, the stock displays manageable volatility relative to its price. The price is currently ~8.8% above the 50-SMA, well within the 25-30% threshold for structural momentum leaders. No circuit limit warnings are present, and the 49.5% ML Win Probability (top 12% of Nifty 500) reinforces a high-conviction profile for continued trend participation.",
+      "fundamental_report": "### **Equity Research Note: Uno Minda Ltd (UNOMINDA.NS)**\n**Date:** May 22, 2024  \n**Analyst:** Lead Fundamental Analyst, Wealth Management Office  \n**Rating:** Fundamental Overweight / Tactical Watch\n\n---\n\n#### **1. Fundamental Audit & Financial Health**\n*   **Cash Conversion Quality:** \n    *   **CFO/PAT Ratio:** \u20b917.54B / \u20b913.18B = **1.33x**.\n    *   *Verdict:* **Pass.** The company demonstrates high-quality earnings with cash flow generation significantly exceeding reported net income, indicating minimal reliance on aggressive accruals.\n*   **Operating Leverage & Growth:** \n    *   **Forward PE Compression:** -29.9% (61.46 \u2192 43.09).\n    *   **ROE:** 19.4% (Exceeds the 14% threshold).\n    *   *Verdict:* **Positive.** The significant forward PE compression combined with strong ROE confirms robust operating leverage and market confidence in earnings expansion.\n*   **Solvency & Governance:**\n    *   **Debt/Equity:** 37.17% (Well below the 150% red-flag threshold).\n    *   **Promoter Holding:** 68.48% (Strong alignment; well above the 25% minimum).\n\n---\n\n#### **2. Strategic Analysis**\nUno Minda presents a compelling growth profile within the Consumer Cyclical sector. The combination of 38% revenue growth and 37.8% earnings growth suggests the firm is successfully capturing market share in the premiumization of the Indian automotive component space (lighting, switches, and EV-specific components). \n\nThe **PEG ratio of 1.63** is reasonable for a high-growth auto-ancillary player, and the forward earnings trajectory suggests the current valuation premium is supported by fundamental expansion rather than speculative multiple inflation.\n\n---\n\n#### **3. Tactical Guardrails & Risk Management**\nPer the firm\u2019s mandatory risk protocols, the following constraints apply to any tactical entry in the current **BULL_STAGE2** environment:\n\n*   **Volume-Based Sizing:** If the entry breakout occurs with a **Volume Ratio < 1.0x**, tactical allocation must be capped at **5%**.\n*   **Low-Conviction Whipsaw Protection:** If the breakout occurs with a **Volume Ratio < 0.8x**, the allocation is further restricted to **4-5%**, and the initial stop-loss must be widened to **3.5x ATR** to absorb liquidity-driven volatility. \n    *   *Exception:* Standard sizing may be resumed only if the **63d RS Alpha exceeds +15%**, providing sufficient conviction to override the low-volume signal.\n*   **Trend Integrity:** Should the asset exhibit negative relative strength against the Nifty Auto/Index for three consecutive sessions, the position must be liquidated in favor of assets with a positive 20-day moving average slope, regardless of fundamental strength.\n\n---\n\n#### **4. Analyst Summary**\nUno Minda is a high-conviction fundamental play. The balance sheet is pristine, and the cash conversion cycle is exemplary. \n\n**Investment Stance:** \n*   **Fundamental View:** Bullish. The firm is effectively scaling, and the forward earnings expansion justifies the current valuation.\n*   **Execution Strategy:** Maintain strict adherence to the **Volume Ratio guardrails**. Do not chase breakouts on low volume without the requisite 63d RS Alpha confirmation. Monitor the 20-day MA slope closely; if the stock loses its relative momentum, rotate capital immediately to preserve the portfolio's alpha.\n\n**Risk Flag:** None identified. The firm meets all solvency and governance criteria.",
+      "news_macro_report": "### **Macro-Analyst Report: UNOMINDA.NS**\n**Date:** December 30, 2026\n**Analyst:** Wealth Management Office (Macro Strategy Desk)\n\n---\n\n#### **1. Nuanced Regime Classification**\n**Status: CONFIRMED_BULL_STAGE2**\n*   **Rationale:** Nifty 50 (25,223) remains comfortably above both the 50-day SMA (24,897) and 200-day SMA (24,027). The 63-day trend of +10.7% indicates strong momentum, and the India VIX at 12.98 reflects a low-volatility, risk-on environment.\n*   **Deployment Strategy:** Full risk-on deployment (80\u201396% equity). Focus on high-beta, high-growth industrial and auto-ancillary leaders like Uno Minda that exhibit strong idiosyncratic alpha.\n\n---\n\n#### **2. Global Macro Telemetry & Spillover Audit**\n*   **US Fed & 10Y Yields (5.06%):** The rising 10Y yield is a headwind for valuation multiples. While Uno Minda is a domestic play, sustained high yields in the US exert pressure on FII flows into Emerging Markets. However, the company\u2019s strong earnings growth (Q2 FY27) provides a buffer against yield-induced multiple compression.\n*   **USD/INR (93.63):** The depreciating Rupee is a double-edged sword. While it increases the cost of imported raw materials (aluminum/electronics components), it enhances the competitiveness of Uno Minda\u2019s export-oriented segments, especially as India secures new trade deals with the US, EU, and Canada.\n*   **Brent Crude ($86.00):** The recent 3.77% drop in Brent is a **significant tailwind**. Lower crude prices reduce input costs for plastic/polymer-based automotive components and improve the margins of the broader Indian auto sector, directly benefiting Uno Minda\u2019s bottom line.\n*   **Global Risk Tone:** The \"AI-led caution\" and tech weakness in the US (Nasdaq -0.61%) suggest a rotation out of high-valuation tech into value/industrial sectors. Uno Minda, as a tangible manufacturing play, is well-positioned to capture this rotation.\n\n---\n\n#### **3. Company News & Domestic Tailwinds**\n*   **Earnings Performance:** Uno Minda reported record Q2 FY27 revenue (INR 6,655 Cr) and profit. The growth in \"green mobility\" revenue is a critical long-term catalyst, signaling successful transition into EV-compatible components.\n*   **Capex Momentum:** The announcement of a new aluminum casting plant confirms aggressive capacity expansion. This aligns with the broader \"China+1\" strategy and domestic PLI (Production Linked Incentive) tailwinds, ensuring the company captures market share as JSW and other OEMs ramp up production.\n*   **Market Sentiment:** The 26% surge in November reflects strong institutional accumulation. The stock is currently exhibiting high relative strength (RS) against the Nifty 50.\n\n---\n\n#### **4. Analyst Verdict & Risk Flag**\n*   **Earnings Blackout:** None. Q2 results are already public; the next cycle is not imminent.\n*   **Catalyst Summary:** \n    *   **Bullish:** Falling crude oil prices, robust domestic auto demand, and successful diversification into EV/Green mobility.\n    *   **Bearish/Risk:** Potential for further USD/INR depreciation increasing import costs for high-tech electronic components; global macro volatility stemming from Fed policy uncertainty.\n*   **Actionable Insight:** Maintain/Accumulate. Uno Minda is a structural play on the premiumization of the Indian automotive sector. The stock\u2019s proximity to record highs in a \"Confirmed Bull\" regime suggests momentum is likely to persist, provided the 50-day SMA holds as support.\n\n***Disclaimer:** This report is for informational purposes only and does not constitute financial advice. Please consult with your portfolio manager before executing trades.*",
+      "debate_summary": "### **Executive Synthesis: UNOMINDA.NS**\n\n#### **1. Final Conviction Score Calculation**\n*   **Base Score:** 50\n*   **+20 pts:** 63-day RS Alpha is 0.0591 (> +0.02 threshold).\n*   **+15 pts:** Confirmed Minervini Stage-2 Uptrend.\n*   **+15 pts:** ROE of 19.4% (> 15% threshold) with strong CFO/PAT (1.33x).\n*   **+10 pts:** 20-day Volume Ratio is 1.62x (> 1.2x threshold).\n*   **-0 pts:** ML Win Probability (49.5%) is neutral (no penalty/bonus).\n*   **Final Conviction Score: 110**\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish edge is **dominant**. While the Red-Team correctly identifies the \"brittleness\" of the trade (PEG sensitivity and potential for institutional profit-taking), the quantitative metrics\u2014specifically the high RS Alpha and institutional volume\u2014provide a robust buffer. \n\n**Guardrail Compliance:**\n*   The setup satisfies the \"High-Conviction Override\" criteria (RS Alpha > 0.05 and strong earnings quality).\n*   The Red-Team\u2019s concern regarding \"crowdedness\" is mitigated by the current 1.62x Volume Ratio, which confirms active, ongoing accumulation rather than a distribution phase.\n*   The risk-to-reward ratio (> 2.7:1) satisfies our mandate, and the structural quality (CFO/PAT 1.33x) provides the fundamental \"moat\" required to hold through minor volatility.\n\n---\n\n#### **3. Decisive Catalyst & Vulnerability**\n*   **Decisive Catalyst:** **Institutional Volume Persistence.** The 1.62x Volume Ratio is the primary engine of this breakout. As long as this ratio remains > 1.0x, the \"Premiumization-EV\" narrative is being validated by capital flows.\n*   **Primary Vulnerability:** **Relative Strength Decay.** The most immediate threat is not a macro shock, but a sector-specific rotation. If the Nifty Auto Index outperforms UNOMINDA for three consecutive sessions, it signals that the \"smart money\" is rotating out of this specific name, rendering the fundamental quality irrelevant in the short term.\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n\n**Verdict: PROCEED (Active Deployment)**\n\n*   **Tactical Allocation:** **8% of NAV.** (We are slightly above the Red-Team\u2019s 7% recommendation due to the high RS Alpha override, but below our standard 12-14% mandate to account for the \"top-heavy\" risk profile).\n*   **Stop-Loss Protocol:** \n    *   **Initial Stop:** \u20b91338 (approx. 2x ATR).\n    *   **Hard Stop:** If the 20-day Volume Ratio drops below 1.0x, reduce allocation to 4% and widen the stop to 3.5x ATR (\u20b91256) to prevent \"noise-based\" liquidation.\n*   **Rotation Trigger:** If the stock exhibits negative relative strength against the Nifty Auto Index for three consecutive sessions, liquidate the position immediately regardless of the 20-day SMA status.\n\n**Summary for Committee:** UNOMINDA.NS is a high-quality structural leader. We are capitalizing on the current institutional accumulation phase while maintaining strict, volume-sensitive exit guardrails to protect against the \"brittleness\" identified by the Red-Team.",
+      "risk_summary": "Agg: UNOMINDA exhibits strong momentum with a 21-day RS Alpha of 0.0463 and 63-day RS Alpha of 0.0591, comfortably exceeding the 0.02 threshold. The 52W high proximity of 0.9627 and 1.62x volume ratio confirm a high-conviction breakout setup suitable for the SWING_5D horizon. | Cons: The trade offers a 2.7:1 R:R ratio, satisfying the 2.5:1 mandate. While the ML win probability is neutral at 49.5%, the setup adheres to the SWING_5D criteria. The hard stop at 1296.82 is mathematically sound, and the target of 1730.05 provides sufficient upside. The trade is approved under the condition of strict adherence to the volume-based exit triggers.",
+      "pm_rationale": "UNOMINDA shows strong institutional accumulation and positive RS Alpha, meeting all criteria for a SWING_5D breakout. We are initiating an 8% position with a strict hard stop at 1296.82 to maintain a 2.7:1 risk-to-reward ratio.",
+      "status": "OPEN"
+    },
     {
       "id": 385,
       "ticker": "NYKAA.NS",
@@ -3645,12 +3731,22 @@
   },
   "cloud_runs": [
     {
-      "id": 52688487835,
+      "id": 52696476791,
       "event": "workflow_dispatch",
       "status": "in_progress",
       "conclusion": null,
+      "created_at": "2026-12-30T06:40:04Z",
+      "updated_at": "2026-12-30T06:40:16Z",
+      "head_sha": "82f5dbd",
+      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52696476791"
+    },
+    {
+      "id": 52688487835,
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-30T05:40:04Z",
-      "updated_at": "2026-12-30T05:40:15Z",
+      "updated_at": "2026-12-30T05:45:20Z",
       "head_sha": "d229e27",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52688487835"
     },
@@ -3713,16 +3809,6 @@
       "updated_at": "2026-12-29T07:48:42Z",
       "head_sha": "0fd9d3d",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52474708873"
-    },
-    {
-      "id": 52466213246,
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-29T06:40:04Z",
-      "updated_at": "2026-12-29T06:46:19Z",
-      "head_sha": "cea093b",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52466213246"
     }
   ],
   "source_label": "local",
@@ -3948,6 +4034,114 @@
           "weight": 0.0667,
           "fine_industry": "Consumer Lending",
           "conglomerate_house": "MAHINDRA"
+        }
+      ],
+      "same_house_peers": []
+    },
+    "UNOMINDA.NS": {
+      "ticker": "UNOMINDA.NS",
+      "available": true,
+      "fine_industry": "Auto Parts",
+      "market_cap_tier": "MID150",
+      "conglomerate_house": "INDEPENDENT",
+      "supply_chain_peers": [
+        {
+          "ticker": "SJS.NS",
+          "weight": 0.0852,
+          "fine_industry": "Auto Parts",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "ZFCVINDIA.NS",
+          "weight": 0.0828,
+          "fine_industry": "Auto Parts",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "LUMAXIND.NS",
+          "weight": 0.0761,
+          "fine_industry": "Auto Parts",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "SHIVAMAUTO.NS",
+          "weight": 0.0691,
+          "fine_industry": "Auto Parts",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "BELRISE.NS",
+          "weight": 0.0659,
+          "fine_industry": "Auto Parts",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "LUMAXTECH.NS",
+          "weight": 0.0646,
+          "fine_industry": "Auto Parts",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "SONACOMS.NS",
+          "weight": 0.0646,
+          "fine_industry": "Auto Parts",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "ISTLTD.NS",
+          "weight": 0.063,
+          "fine_industry": "Auto Parts",
+          "conglomerate_house": "INDEPENDENT"
+        }
+      ],
+      "thematic_peers": [
+        {
+          "ticker": "TIINDIA.NS",
+          "weight": 0.0802,
+          "fine_industry": "Conglomerates",
+          "conglomerate_house": "MURUGAPPA"
+        },
+        {
+          "ticker": "SONACOMS.NS",
+          "weight": 0.0788,
+          "fine_industry": "Auto Parts",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "BOSCHLTD.NS",
+          "weight": 0.077,
+          "fine_industry": "Auto Parts",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "HYUNDAI.NS",
+          "weight": 0.077,
+          "fine_industry": "Automobiles",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "TMPV.NS",
+          "weight": 0.077,
+          "fine_industry": "Automobiles",
+          "conglomerate_house": "TATA"
+        },
+        {
+          "ticker": "ASHOKLEY.NS",
+          "weight": 0.0675,
+          "fine_industry": "Machinery",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "BAJAJ-AUTO.NS",
+          "weight": 0.0652,
+          "fine_industry": "Automobiles",
+          "conglomerate_house": "BAJAJ"
+        },
+        {
+          "ticker": "EICHERMOT.NS",
+          "weight": 0.0652,
+          "fine_industry": "Automobiles",
+          "conglomerate_house": "INDEPENDENT"
         }
       ],
       "same_house_peers": []
