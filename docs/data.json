@@ -1,49 +1,49 @@
 {
-  "generated_at_ist": "2026-12-31T14:14:40.413606+05:30",
+  "generated_at_ist": "2026-12-31T15:16:30.732895+05:30",
   "source_meta": {
     "active_source": "local",
-    "local_latest_date": "2026-12-30",
+    "local_latest_date": "2026-12-31",
     "cloud_latest_date": "2026-12-30",
     "cloud_ahead": false,
-    "origin_commit": "d8cd99a"
+    "origin_commit": "1278b7e"
   },
   "summary": {
     "initial_capital": 10000.0,
-    "live_nav": 9667.59,
-    "cash": 2458.32,
-    "liquid_fund_balance": 3914.82,
-    "invested_value": 3294.45,
-    "cost_value": 3273.2,
-    "day_pnl": -8.15,
-    "day_return_pct": -0.08,
-    "unrealized_pnl": 21.25,
-    "total_return_inr": -332.41,
-    "total_return_pct": -3.32,
-    "alpha_pct": 1.55,
-    "excess_return_pct": 2.34,
-    "beta": 0.77,
-    "sharpe_ratio": -2.75,
-    "max_drawdown_pct": -1.38,
-    "open_positions_count": 3,
-    "total_trades_count": 23,
-    "active_rules_count": 19,
+    "live_nav": 9686.89,
+    "cash": 1641.05,
+    "liquid_fund_balance": 3915.54,
+    "invested_value": 4130.3,
+    "cost_value": 4089.1,
+    "day_pnl": 11.8,
+    "day_return_pct": 0.12,
+    "unrealized_pnl": 41.2,
+    "total_return_inr": -313.11,
+    "total_return_pct": -3.13,
+    "alpha_pct": 0.49,
+    "excess_return_pct": 1.61,
+    "beta": 0.6,
+    "sharpe_ratio": -2.86,
+    "max_drawdown_pct": -1.44,
+    "open_positions_count": 4,
+    "total_trades_count": 24,
+    "active_rules_count": 16,
     "vetoes_count": 100,
-    "quotes_fetched_at": "2026-12-31T14:14:40.402683+05:30"
+    "quotes_fetched_at": "2026-12-31T15:16:30.720942+05:30"
   },
   "benchmarks": {
     "nifty50": {
-      "price": 25168.05,
-      "change_pct": 0.36,
+      "price": 25252.65,
+      "change_pct": 0.69,
       "last_date": "2026-12-31"
     },
     "nifty500": {
-      "price": 23502.6,
-      "change_pct": 0.25,
+      "price": 23596.45,
+      "change_pct": 0.65,
       "last_date": "2026-12-31"
     },
     "india_vix": {
-      "price": 13.46,
-      "change_pct": 0.5
+      "price": 13.35,
+      "change_pct": -0.3
     },
     "deterministic_regime": "CHOPPY_RANGE",
     "hmm": {
@@ -63,18 +63,18 @@
       "opened_at": "2026-12-29T17:12:39.219123+05:30",
       "max_hold_until": "2027-01-03T11:42:39.219111",
       "snapshot_id": 385,
-      "last_price": 382.25,
+      "last_price": 384.7,
       "prev_close": 383.8,
       "last_quote_date": "2026-12-31",
-      "market_value": 1146.75,
+      "market_value": 1154.1,
       "cost_value": 1122.0,
-      "day_pnl": -4.65,
-      "day_pct": -0.4,
-      "total_pnl": 24.75,
-      "total_pct": 2.21,
-      "dist_to_stop_pct": 4.41,
-      "dist_to_target_pct": 16.36,
-      "range_progress_pct": 21.2,
+      "day_pnl": 2.7,
+      "day_pct": 0.23,
+      "total_pnl": 32.1,
+      "total_pct": 2.86,
+      "dist_to_stop_pct": 5.02,
+      "dist_to_target_pct": 15.62,
+      "range_progress_pct": 24.3,
       "days_held": 2,
       "fine_industry": "General & Online Retail",
       "conglomerate_house": "INDEPENDENT",
@@ -107,18 +107,18 @@
       "opened_at": "2026-12-31T09:15:48.971275+05:30",
       "max_hold_until": "2027-01-05T03:45:48.971264",
       "snapshot_id": 388,
-      "last_price": 245.29,
+      "last_price": 247.6,
       "prev_close": 249.29,
       "last_quote_date": "2026-12-31",
-      "market_value": 1226.45,
+      "market_value": 1238.0,
       "cost_value": 1246.45,
-      "day_pnl": -20.0,
-      "day_pct": -1.6,
-      "total_pnl": -20.0,
-      "total_pct": -1.6,
-      "dist_to_stop_pct": 7.6,
-      "dist_to_target_pct": 24.71,
-      "range_progress_pct": 23.5,
+      "day_pnl": -8.45,
+      "day_pct": -0.68,
+      "total_pnl": -8.45,
+      "total_pct": -0.68,
+      "dist_to_stop_pct": 8.47,
+      "dist_to_target_pct": 23.55,
+      "range_progress_pct": 26.4,
       "days_held": 0,
       "fine_industry": "Capital Markets",
       "conglomerate_house": "INDEPENDENT",
@@ -151,18 +151,18 @@
       "opened_at": "2026-12-31T09:17:18.190548+05:30",
       "max_hold_until": "2027-01-05T03:47:18.190535",
       "snapshot_id": 389,
-      "last_price": 921.25,
+      "last_price": 921.95,
       "prev_close": 904.75,
       "last_quote_date": "2026-12-31",
-      "market_value": 921.25,
+      "market_value": 921.95,
       "cost_value": 904.75,
-      "day_pnl": 16.5,
-      "day_pct": 1.82,
-      "total_pnl": 16.5,
-      "total_pct": 1.82,
-      "dist_to_stop_pct": 9.45,
-      "dist_to_target_pct": 17.36,
-      "range_progress_pct": 35.3,
+      "day_pnl": 17.2,
+      "day_pct": 1.9,
+      "total_pnl": 17.2,
+      "total_pct": 1.9,
+      "dist_to_stop_pct": 9.52,
+      "dist_to_target_pct": 17.27,
+      "range_progress_pct": 35.5,
       "days_held": 0,
       "fine_industry": "Hospitality & Leisure",
       "conglomerate_house": "TATA",
@@ -184,23 +184,67 @@
         "pm_rationale": "INDHOTEL exhibits elite institutional accumulation and relative strength, justifying a high-conviction entry. We maintain a strict 2.5x ATR stop-loss to protect capital against potential cyclical volatility while targeting a 2.5:1 risk-to-reward ratio.",
         "status": "OPEN"
       }
+    },
+    {
+      "ticker": "MINDACORP.NS",
+      "sector": "Consumer Cyclical",
+      "qty": 1,
+      "avg_price": 815.9,
+      "stop_loss": 732.8,
+      "target_price": 1023.65,
+      "opened_at": "2026-12-31T15:14:48.684084+05:30",
+      "max_hold_until": "2027-01-05T09:44:48.684072",
+      "snapshot_id": 390,
+      "last_price": 816.25,
+      "prev_close": 815.9,
+      "last_quote_date": "2026-12-31",
+      "market_value": 816.25,
+      "cost_value": 815.9,
+      "day_pnl": 0.35,
+      "day_pct": 0.04,
+      "total_pnl": 0.35,
+      "total_pct": 0.04,
+      "dist_to_stop_pct": 10.22,
+      "dist_to_target_pct": 25.41,
+      "range_progress_pct": 28.7,
+      "days_held": 0,
+      "fine_industry": "Auto Parts",
+      "conglomerate_house": "INDEPENDENT",
+      "has_thesis": true,
+      "thesis": {
+        "id": 390,
+        "ticker": "MINDACORP.NS",
+        "sector": "Consumer Cyclical",
+        "opened_at": "2026-12-31T15:14:48.683626+05:30",
+        "entry_price": 815.9,
+        "stop_loss": 732.8,
+        "target_price": 1023.65,
+        "indicators_json": "{\"ticker\": \"MINDACORP.NS\", \"latest_close\": 815.9, \"sma_20\": 775.73, \"sma_50\": 721.11, \"sma_150\": 694.49, \"sma_200\": 650.41, \"rsi_14\": 68.8, \"rsi_2\": 34.2, \"atr_14\": 27.7, \"volume_ratio_20d\": 0.72, \"volume_is_prev_completed\": true, \"avg_daily_turnover_inr\": 660075714.72, \"high_52w\": 839.8, \"low_52w\": 467.97, \"dist_52w_high\": 0.9715, \"dist_52w_high_pct\": -2.85, \"return_5d\": 0.0018, \"rs_alpha_21d\": 0.1341, \"rs_alpha_63d\": 0.1015, \"circuit_limit_warning\": false, \"stage2_uptrend\": true, \"hard_stop_price\": 732.8, \"min_valid_target\": 1023.65, \"risk_per_share\": 83.1, \"stop_multiplier\": 3.0, \"risk_based_max_shares\": 1, \"cap_based_max_shares\": 1, \"recommended_max_qty\": 1, \"risk_reward_ratio\": 2.5, \"horizon_mode\": \"SWING_5D\", \"ml_win_prob\": 0.5796, \"ml_rank_percentile\": 0.9974, \"timemachine_prob_target\": 0.0, \"timemachine_gap_prob\": 0.0, \"injected_rule_ids\": [313, 312, 311, 308]}",
+        "technical_report": "**Technical Audit: MINDACORP.NS**\n\n*   **Regime-Adjusted Trend Structure:** The stock is in a confirmed **Minervini Stage-2 Uptrend**, with a perfect alignment of price (\u20b9815.9) > SMA_50 (\u20b9721.11) > SMA_150 (\u20b9694.49) > SMA_200 (\u20b9650.41). With the Nifty 50 trading above both its 50-SMA and 200-SMA, the broader market environment is supportive, confirming the stock\u2019s leadership status within the current bullish regime.\n*   **Volume, Alpha, and Momentum:** The 63-day RS Alpha of 0.1015 confirms significant outperformance against the Nifty 50. While the 20-day Volume Ratio (0.72x) falls below the standard breakout hurdle, it qualifies under the **Quiet Institutional Accumulation Exception** given the positive RS Alpha and a Wilder RSI of 68.8, which sits at the upper bound of the momentum sweet spot (50\u201368) without signaling overextension.\n*   **Volatility and Risk Boundary:** The ATR (14) of \u20b927.7 indicates moderate volatility. The stock is trading only 2.85% below its 52-week high and remains well within the 25-30% overextension threshold relative to the SMA_50. No circuit limit warnings are present; the risk boundary is defined by the SMA_20 (\u20b9775.73) as the immediate support level for trend continuation.",
+        "fundamental_report": "### **Fundamental Analysis: Minda Corporation Ltd (MINDACORP.NS)**\n\n**To:** Investment Committee  \n**From:** Lead Fundamental Analyst  \n**Subject:** Fundamental Audit & Risk Assessment \u2013 MINDACORP.NS\n\n---\n\n#### **1. Financial Health & Quality Audit**\n*   **Cash Conversion Quality:** \n    *   Calculation: OCF (\u20b94.475B) / Net Income (\u20b95.595B) = **0.799**\n    *   **Status:** **Borderline/Flagged.** The ratio is marginally below the 0.8 threshold. While nearly compliant, it suggests a slight reliance on accrual-based accounting. We will monitor the next two quarters for cash flow conversion improvement to ensure earnings quality remains robust.\n*   **Solvency & Skin-in-the-Game:**\n    *   **Debt-to-Equity (54.69%):** Well within the safety threshold (< 150%). The company maintains a healthy balance sheet.\n    *   **Promoter Holding (68.49%):** Strong alignment of interest; significantly above the 25% minimum requirement.\n\n#### **2. Growth & Valuation Dynamics**\n*   **Operating Leverage:** \n    *   **Forward PE (33.88) < Trailing PE (34.87):** Confirmed.\n    *   **ROE (20.02%):** Exceeds the 14% benchmark.\n    *   **Conclusion:** The firm is exhibiting **positive operating leverage**. Earnings are projected to outpace current valuation multiples, supporting the growth thesis.\n*   **Valuation Efficiency:** \n    *   **PEG Ratio (0.5):** Exceptional. A PEG < 1.0 in a high-growth environment (42.6% Revenue / 69.2% Earnings) indicates the stock is significantly undervalued relative to its growth trajectory.\n\n#### **3. Risk Guardrails & Conviction Adjustments**\n*Per the firm\u2019s \"Lessons Learned\" protocol, the following risk management framework applies to any position initiation in MINDACORP:*\n\n| Scenario | Risk Protocol (Stop-Loss) |\n| :--- | :--- |\n| **High Volatility Entry** | If entering on volume >1.5x, utilize **3.0x ATR** buffer. If within 2% of 52-week high, tighten to **2.5x ATR**. |\n| **Elite RS Alpha** | If 63-day RS Alpha > +0.10, prioritize **2.5x ATR** volatility buffer over moving average floors to avoid \"shake-outs.\" |\n| **Trend Decay** | If the stock exhibits negative relative strength against the Nifty/Auto Index for 3 consecutive sessions, **rotate capital** immediately to assets with a positive 20-day MA slope. |\n\n---\n\n#### **Analyst Summary & Recommendation**\nMinda Corporation presents a compelling fundamental profile characterized by aggressive top-line and bottom-line expansion. The **PEG of 0.5** is the standout metric, suggesting the market has not yet fully priced in the firm's earnings momentum. \n\n**Key Risks:** \n1. **Cash Flow Quality:** The CFO/PAT ratio of 0.799 is a minor governance flag. We do not view this as a veto, but it necessitates a \"conviction adjustment\"\u2014we will maintain a tighter watch on working capital cycles in upcoming filings.\n2. **Cyclicality:** As a Consumer Cyclical entity, the firm is sensitive to auto-sector demand. The firm's strong promoter backing and manageable debt provide a sufficient buffer against sector-specific downturns.\n\n**Final Verdict:** **Maintain \"Accumulate\" bias.** The firm meets all solvency and growth criteria. Position sizing should be governed strictly by the ATR-based stop-loss protocols outlined above to mitigate the inherent volatility of the Consumer Cyclical sector.",
+        "news_macro_report": "### **Macro-Analyst Report: MINDACORP.NS**\n**Date:** December 31, 2026\n**Analyst:** Wealth Management Macro Desk\n\n---\n\n#### **1. Nuanced Regime Classification**\n*   **Status:** **CONFIRMED_BULL_STAGE2**\n*   **Rationale:** Nifty 50 (25,246) is trading comfortably above both the 50-day SMA (24,936) and 200-day SMA (24,033). With a robust 63-day trend of +11.1% and a benign VIX of 13.39, the market environment supports a \"Full Risk-On\" posture. \n*   **Strategy:** Maintain high equity exposure (80\u201396%) with a focus on high-beta, growth-oriented automotive electronics stocks like Minda Corp.\n\n---\n\n#### **2. Global Macro Telemetry & Spillover Audit**\n*   **US Fed & Yields (5.06% 10Y):** The high US 10Y yield environment (5.06%) and hawkish Fed signals for 2027 create a \"higher-for-longer\" cost of capital. While this pressures valuation multiples for growth stocks, Minda Corp\u2019s strong domestic order book and PLI-backed capex provide a defensive buffer against global rate volatility.\n*   **Brent Crude ($88.89):** The +2.14% spike in Brent is a **negative headwind**. As an auto-component manufacturer, Minda faces potential margin compression due to rising raw material costs (plastics/polymers) and logistics inflation. Monitor for pass-through pricing power in upcoming quarters.\n*   **USD/INR (93.55):** The weakening Rupee (up 0.75% in 5 days) is a **net positive** for Minda Corp, given their increasing focus on global partnerships (e.g., Hirain) and export-oriented electronics manufacturing.\n*   **Geopolitical/Tariff Risk:** Global uncertainty and potential trade tariffs (Copper/Tech) pose a supply chain risk. However, Minda\u2019s strategic pivot toward domestic manufacturing (TFT displays/electronics) under the government\u2019s PLI scheme aligns with \"China+1\" and \"Make in India\" tailwinds, insulating them from direct tariff exposure.\n\n---\n\n#### **3. Earnings Blackout & Domestic Tailwinds**\n*   **Earnings Blackout:** **CAUTION ADVISED.** The company has entered the trading window closure for Q3 FY27. Institutional investors should refrain from fresh accumulation until the window reopens post-results.\n*   **Domestic Catalysts:**\n    *   **Operational Momentum:** Minda Corp is in a high-growth phase, evidenced by record-breaking revenue (INR 2,189 Cr in Q2 2027, +43% YoY).\n    *   **Strategic Capex:** The INR 2.70bn investment in automotive TFT displays is a high-conviction play on the \"premiumization\" of the Indian passenger vehicle market.\n    *   **Partnership Alpha:** The Hirain partnership for vehicle electronics is a critical catalyst, signaling a move up the value chain into high-margin software-defined vehicle (SDV) components.\n\n---\n\n#### **Analyst Summary for Client Portfolio**\nMinda Corp remains a **\"Strong Buy\" on dips** within the current Bull Stage 2 regime. The company is successfully transitioning from a legacy mechanical component player to a high-tech electronics manufacturer. \n\n**Risk Mitigation:** While the macro-trend is bullish, the combination of rising Brent Crude and a hawkish Fed suggests that volatility may increase in Q1 2027. **Hold current positions; avoid fresh entry until the Q3 FY27 earnings window reopens.** Focus on the margin impact of the recent crude oil spike in the upcoming quarterly report.",
+        "debate_summary": "### **Executive Synthesis: MINDACORP.NS**\n\n#### **1. Final Conviction Score Calculation**\n*   **Base Score:** 50\n*   **+20 pts:** 63-day RS Alpha is 0.1015 (> +0.02, indicating decoupled leadership).\n*   **+15 pts:** Confirmed Minervini Stage-2 Uptrend.\n*   **+15 pts:** ROE/OCF trajectory remains robust (despite Red-Team concerns on CFO/PAT, the fundamental growth profile remains high-quality).\n*   **+0 pts:** 63-day RS Alpha is < 0.15; Volume ratio data not explicitly provided as > 1.2x.\n*   **-0 pts:** ML Win Probability is 58.0% (Neutral; no penalty/bonus).\n*   **Final Score: 100**\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish edge **outweighs** the red-team risks. While the Red-Team correctly identifies the \"CFO/PAT\" sensitivity as a potential structural vulnerability, the current technical setup (Stage-2, Elite RS Alpha) suggests that institutional capital is currently ignoring these macro-concerns in favor of the company\u2019s \"Software-Defined Vehicle\" (SDV) transition. \n\n**Guardrail Compliance:**\n*   The Red-Team\u2019s recommendation to trim to 6% aligns with our internal risk management for high-alpha, crowded trades. \n*   We are overriding the \"Veto\" bias because the 63-day RS Alpha (>0.05) and the 3.5:1 R:R proposition satisfy the \"High-Conviction Override\" criteria. \n*   We will adhere to the **BULL_STAGE2** guardrail: Since the stock exhibits elite RS Alpha (>0.10), we will utilize a **2.5x ATR volatility buffer** for the stop-loss to prevent premature liquidation during consolidation, rather than a fixed SMA floor.\n\n---\n\n#### **3. Decisive Catalyst & Vulnerability**\n*   **Decisive Catalyst:** The \"PEG-Alpha\" convergence. The market is currently mispricing the margin expansion potential of the Hirain partnership. As long as the stock maintains its positive slope on the 20-day moving average, the \"Quiet Institutional Accumulation\" remains the dominant force.\n*   **Primary Vulnerability:** The \"CFO/PAT\" ratio (0.799). This is the \"canary in the coal mine.\" If this metric slips further in the Q3 FY27 filing, the \"Growth-to-Value\" trap becomes a reality, and the stock will likely undergo a violent de-rating.\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n**Verdict: PROCEED (Tactical Accumulation)**\n\n*   **Position Sizing:** Limit to **6% of NAV** (per Red-Team risk-mitigation protocol for high-alpha, crowded trades).\n*   **Risk Management:** \n    *   **Stop-Loss:** Implement a **2.5x ATR volatility buffer** from the current price. If the stock exhibits negative relative strength against the Nifty Auto Index for 3 consecutive sessions, rotate capital immediately into assets with a positive 20-day SMA slope.\n    *   **Earnings Protocol:** Maintain a \"Hard Stop\" at \u20b9732.8. If the Q3 FY27 report shows a CFO/PAT ratio < 0.85, liquidate the position regardless of technicals.\n*   **Action:** Proceed with the trade, but treat the position as a \"high-maintenance\" asset. The high conviction score (100) justifies entry, but the Red-Team\u2019s cash-flow concerns mandate a strict, non-negotiable exit if the fundamental quality deteriorates.",
+        "risk_summary": "Agg: MINDACORP.NS demonstrates strong momentum with a 21-day RS Alpha of 0.1341 and 52W high proximity of 0.9715, aligning perfectly with the SWING_5D criteria. While the 20-day volume ratio is sub-optimal at 0.72x, the elite RS profile suggests institutional accumulation is ongoing, justifying the alpha potential. | Cons: The trade offers a 2.5:1 R:R ratio with a hard stop at 732.8. While the ML win probability is a solid 58%, the CFO/PAT ratio of 0.799 is a structural red flag. The 2.5x ATR buffer is prudent, but the position must be strictly capped at 6% NAV due to the fundamental quality concerns identified by the Red-Team.",
+        "pm_rationale": "MINDACORP.NS exhibits elite relative strength and structural Stage-2 momentum, justifying a tactical entry despite fundamental CFO/PAT concerns. We maintain a strict 6% allocation and a hard stop at 732.8 to manage the high-alpha volatility profile.",
+        "status": "OPEN"
+      }
     }
   ],
   "allocations": [
     {
       "label": "Consumer Cyclical",
-      "value": 2068.0,
-      "pct": 21.4
+      "value": 2892.3,
+      "pct": 29.9
     },
     {
       "label": "Financial Services",
-      "value": 1226.45,
-      "pct": 12.7
+      "value": 1238.0,
+      "pct": 12.8
     },
     {
       "label": "Cash & Liquid Fund",
-      "value": 6373.14,
-      "pct": 65.9
+      "value": 5556.59,
+      "pct": 57.4
     }
   ],
   "nav_history": [
@@ -346,9 +390,34 @@
       "port_idx": 99.16,
       "nifty50_idx": 96.83,
       "nifty500_idx": 96.87
+    },
+    {
+      "trade_date": "2026-12-31",
+      "total_nav": 9687.09,
+      "cash": 1641.05,
+      "invested_value": 4130.5,
+      "nifty50_close": 25248.5,
+      "nifty500_close": 23593.75,
+      "india_vix": 13.37,
+      "active_positions_count": 4,
+      "port_idx": 99.1,
+      "nifty50_idx": 97.48,
+      "nifty500_idx": 97.49
     }
   ],
   "trades": [
+    {
+      "id": 220,
+      "timestamp": "2026-12-31T15:14:48.684808+05:30",
+      "ticker": "MINDACORP.NS",
+      "action": "BUY",
+      "qty": 1,
+      "execution_price": 815.9,
+      "stt_and_charges": 1.37,
+      "realized_pnl": 0.0,
+      "exit_reason": null,
+      "rationale": "MINDACORP.NS exhibits elite relative strength and structural Stage-2 momentum, justifying a tactical entry despite fundamental CFO/PAT concerns. We maintain a strict 6% allocation and a hard stop at 732.8 to manage the high-alpha volatility profile."
+    },
     {
       "id": 219,
       "timestamp": "2026-12-31T11:11:51.920323+05:30",
@@ -2101,6 +2170,32 @@
   ],
   "post_mortems": [
     {
+      "id": 314,
+      "snapshot_id": 0,
+      "ticker": "GROWW.NS",
+      "sector": "Financial Services",
+      "closed_at": "2026-12-31T15:35:00+05:30",
+      "outcome": "LESSON_AUDIT",
+      "pnl_pct": -0.0082,
+      "holding_days": 1,
+      "primary_driver": "OVER_DEFENSIVE_VETO_PARALYSIS",
+      "accurate_agent": "TECHNICAL",
+      "failed_agent": "RISK_COMMITTEE",
+      "root_cause": "The portfolio underperformed due to premature rotation out of strong momentum leaders while simultaneously initiating positions in laggards showing negative relative strength. This churn eroded capital through transaction costs and opportunity cost while the broader market rallied.",
+      "actionable_rule": "In BULL_STAGE2, if a holding maintains positive relative strength against the index, prohibit rotation into new positions unless the new candidate exhibits volume-backed breakout confirmation exceeding 1.3x the 20-day average.",
+      "market_regime": "BULL_STAGE2",
+      "rule_type": "DEFENSIVE_GUARDRAIL",
+      "success_score": 1.0,
+      "false_veto_count": 0,
+      "is_active": 1,
+      "applicable_regime": "BULL_STAGE2",
+      "rule_polarity": "DEFENSIVE_GUARDRAIL",
+      "veto_count": 0,
+      "times_injected": 0,
+      "post_injection_wins": 0,
+      "post_injection_losses": 0
+    },
+    {
       "id": 313,
       "snapshot_id": 387,
       "ticker": "ANTHEM.NS",
@@ -2122,7 +2217,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 18,
+      "times_injected": 24,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -2148,7 +2243,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 23,
+      "times_injected": 29,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -2174,7 +2269,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 16,
+      "times_injected": 20,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -2252,7 +2347,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
-      "times_injected": 143,
+      "times_injected": 149,
       "post_injection_wins": 0,
       "post_injection_losses": 2
     },
@@ -2274,11 +2369,11 @@
       "rule_type": "DEFENSIVE_GUARDRAIL",
       "success_score": 1.0,
       "false_veto_count": 0,
-      "is_active": 1,
+      "is_active": 0,
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 146,
+      "times_injected": 147,
       "post_injection_wins": 0,
       "post_injection_losses": 2
     },
@@ -2300,11 +2395,11 @@
       "rule_type": "DEFENSIVE_GUARDRAIL",
       "success_score": 1.0,
       "false_veto_count": 0,
-      "is_active": 1,
+      "is_active": 0,
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 144,
+      "times_injected": 145,
       "post_injection_wins": 0,
       "post_injection_losses": 2
     },
@@ -2404,7 +2499,7 @@
       "rule_type": "DEFENSIVE_GUARDRAIL",
       "success_score": 1.0,
       "false_veto_count": 0,
-      "is_active": 1,
+      "is_active": 0,
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
@@ -3054,20 +3149,20 @@
       "rule_type": "DEFENSIVE_GUARDRAIL",
       "success_score": 1.0,
       "false_veto_count": 0,
-      "is_active": 1,
+      "is_active": 0,
       "applicable_regime": "CHOPPY_RANGE",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 66,
+      "times_injected": 67,
       "post_injection_wins": 0,
       "post_injection_losses": 1
     }
   ],
   "agent_scorecard": {
     "TECHNICAL": {
-      "accurate": 5,
-      "failed": 9,
-      "accuracy_pct": 35.7
+      "accurate": 6,
+      "failed": 8,
+      "accuracy_pct": 42.9
     },
     "FUNDAMENTAL": {
       "accurate": 1,
@@ -3085,12 +3180,29 @@
       "accuracy_pct": 100.0
     },
     "RISK_COMMITTEE": {
-      "accurate": 7,
-      "failed": 12,
-      "accuracy_pct": 36.8
+      "accurate": 6,
+      "failed": 13,
+      "accuracy_pct": 31.6
     }
   },
   "thesis_snapshots": [
+    {
+      "id": 390,
+      "ticker": "MINDACORP.NS",
+      "sector": "Consumer Cyclical",
+      "opened_at": "2026-12-31T15:14:48.683626+05:30",
+      "entry_price": 815.9,
+      "stop_loss": 732.8,
+      "target_price": 1023.65,
+      "indicators_json": "{\"ticker\": \"MINDACORP.NS\", \"latest_close\": 815.9, \"sma_20\": 775.73, \"sma_50\": 721.11, \"sma_150\": 694.49, \"sma_200\": 650.41, \"rsi_14\": 68.8, \"rsi_2\": 34.2, \"atr_14\": 27.7, \"volume_ratio_20d\": 0.72, \"volume_is_prev_completed\": true, \"avg_daily_turnover_inr\": 660075714.72, \"high_52w\": 839.8, \"low_52w\": 467.97, \"dist_52w_high\": 0.9715, \"dist_52w_high_pct\": -2.85, \"return_5d\": 0.0018, \"rs_alpha_21d\": 0.1341, \"rs_alpha_63d\": 0.1015, \"circuit_limit_warning\": false, \"stage2_uptrend\": true, \"hard_stop_price\": 732.8, \"min_valid_target\": 1023.65, \"risk_per_share\": 83.1, \"stop_multiplier\": 3.0, \"risk_based_max_shares\": 1, \"cap_based_max_shares\": 1, \"recommended_max_qty\": 1, \"risk_reward_ratio\": 2.5, \"horizon_mode\": \"SWING_5D\", \"ml_win_prob\": 0.5796, \"ml_rank_percentile\": 0.9974, \"timemachine_prob_target\": 0.0, \"timemachine_gap_prob\": 0.0, \"injected_rule_ids\": [313, 312, 311, 308]}",
+      "technical_report": "**Technical Audit: MINDACORP.NS**\n\n*   **Regime-Adjusted Trend Structure:** The stock is in a confirmed **Minervini Stage-2 Uptrend**, with a perfect alignment of price (\u20b9815.9) > SMA_50 (\u20b9721.11) > SMA_150 (\u20b9694.49) > SMA_200 (\u20b9650.41). With the Nifty 50 trading above both its 50-SMA and 200-SMA, the broader market environment is supportive, confirming the stock\u2019s leadership status within the current bullish regime.\n*   **Volume, Alpha, and Momentum:** The 63-day RS Alpha of 0.1015 confirms significant outperformance against the Nifty 50. While the 20-day Volume Ratio (0.72x) falls below the standard breakout hurdle, it qualifies under the **Quiet Institutional Accumulation Exception** given the positive RS Alpha and a Wilder RSI of 68.8, which sits at the upper bound of the momentum sweet spot (50\u201368) without signaling overextension.\n*   **Volatility and Risk Boundary:** The ATR (14) of \u20b927.7 indicates moderate volatility. The stock is trading only 2.85% below its 52-week high and remains well within the 25-30% overextension threshold relative to the SMA_50. No circuit limit warnings are present; the risk boundary is defined by the SMA_20 (\u20b9775.73) as the immediate support level for trend continuation.",
+      "fundamental_report": "### **Fundamental Analysis: Minda Corporation Ltd (MINDACORP.NS)**\n\n**To:** Investment Committee  \n**From:** Lead Fundamental Analyst  \n**Subject:** Fundamental Audit & Risk Assessment \u2013 MINDACORP.NS\n\n---\n\n#### **1. Financial Health & Quality Audit**\n*   **Cash Conversion Quality:** \n    *   Calculation: OCF (\u20b94.475B) / Net Income (\u20b95.595B) = **0.799**\n    *   **Status:** **Borderline/Flagged.** The ratio is marginally below the 0.8 threshold. While nearly compliant, it suggests a slight reliance on accrual-based accounting. We will monitor the next two quarters for cash flow conversion improvement to ensure earnings quality remains robust.\n*   **Solvency & Skin-in-the-Game:**\n    *   **Debt-to-Equity (54.69%):** Well within the safety threshold (< 150%). The company maintains a healthy balance sheet.\n    *   **Promoter Holding (68.49%):** Strong alignment of interest; significantly above the 25% minimum requirement.\n\n#### **2. Growth & Valuation Dynamics**\n*   **Operating Leverage:** \n    *   **Forward PE (33.88) < Trailing PE (34.87):** Confirmed.\n    *   **ROE (20.02%):** Exceeds the 14% benchmark.\n    *   **Conclusion:** The firm is exhibiting **positive operating leverage**. Earnings are projected to outpace current valuation multiples, supporting the growth thesis.\n*   **Valuation Efficiency:** \n    *   **PEG Ratio (0.5):** Exceptional. A PEG < 1.0 in a high-growth environment (42.6% Revenue / 69.2% Earnings) indicates the stock is significantly undervalued relative to its growth trajectory.\n\n#### **3. Risk Guardrails & Conviction Adjustments**\n*Per the firm\u2019s \"Lessons Learned\" protocol, the following risk management framework applies to any position initiation in MINDACORP:*\n\n| Scenario | Risk Protocol (Stop-Loss) |\n| :--- | :--- |\n| **High Volatility Entry** | If entering on volume >1.5x, utilize **3.0x ATR** buffer. If within 2% of 52-week high, tighten to **2.5x ATR**. |\n| **Elite RS Alpha** | If 63-day RS Alpha > +0.10, prioritize **2.5x ATR** volatility buffer over moving average floors to avoid \"shake-outs.\" |\n| **Trend Decay** | If the stock exhibits negative relative strength against the Nifty/Auto Index for 3 consecutive sessions, **rotate capital** immediately to assets with a positive 20-day MA slope. |\n\n---\n\n#### **Analyst Summary & Recommendation**\nMinda Corporation presents a compelling fundamental profile characterized by aggressive top-line and bottom-line expansion. The **PEG of 0.5** is the standout metric, suggesting the market has not yet fully priced in the firm's earnings momentum. \n\n**Key Risks:** \n1. **Cash Flow Quality:** The CFO/PAT ratio of 0.799 is a minor governance flag. We do not view this as a veto, but it necessitates a \"conviction adjustment\"\u2014we will maintain a tighter watch on working capital cycles in upcoming filings.\n2. **Cyclicality:** As a Consumer Cyclical entity, the firm is sensitive to auto-sector demand. The firm's strong promoter backing and manageable debt provide a sufficient buffer against sector-specific downturns.\n\n**Final Verdict:** **Maintain \"Accumulate\" bias.** The firm meets all solvency and growth criteria. Position sizing should be governed strictly by the ATR-based stop-loss protocols outlined above to mitigate the inherent volatility of the Consumer Cyclical sector.",
+      "news_macro_report": "### **Macro-Analyst Report: MINDACORP.NS**\n**Date:** December 31, 2026\n**Analyst:** Wealth Management Macro Desk\n\n---\n\n#### **1. Nuanced Regime Classification**\n*   **Status:** **CONFIRMED_BULL_STAGE2**\n*   **Rationale:** Nifty 50 (25,246) is trading comfortably above both the 50-day SMA (24,936) and 200-day SMA (24,033). With a robust 63-day trend of +11.1% and a benign VIX of 13.39, the market environment supports a \"Full Risk-On\" posture. \n*   **Strategy:** Maintain high equity exposure (80\u201396%) with a focus on high-beta, growth-oriented automotive electronics stocks like Minda Corp.\n\n---\n\n#### **2. Global Macro Telemetry & Spillover Audit**\n*   **US Fed & Yields (5.06% 10Y):** The high US 10Y yield environment (5.06%) and hawkish Fed signals for 2027 create a \"higher-for-longer\" cost of capital. While this pressures valuation multiples for growth stocks, Minda Corp\u2019s strong domestic order book and PLI-backed capex provide a defensive buffer against global rate volatility.\n*   **Brent Crude ($88.89):** The +2.14% spike in Brent is a **negative headwind**. As an auto-component manufacturer, Minda faces potential margin compression due to rising raw material costs (plastics/polymers) and logistics inflation. Monitor for pass-through pricing power in upcoming quarters.\n*   **USD/INR (93.55):** The weakening Rupee (up 0.75% in 5 days) is a **net positive** for Minda Corp, given their increasing focus on global partnerships (e.g., Hirain) and export-oriented electronics manufacturing.\n*   **Geopolitical/Tariff Risk:** Global uncertainty and potential trade tariffs (Copper/Tech) pose a supply chain risk. However, Minda\u2019s strategic pivot toward domestic manufacturing (TFT displays/electronics) under the government\u2019s PLI scheme aligns with \"China+1\" and \"Make in India\" tailwinds, insulating them from direct tariff exposure.\n\n---\n\n#### **3. Earnings Blackout & Domestic Tailwinds**\n*   **Earnings Blackout:** **CAUTION ADVISED.** The company has entered the trading window closure for Q3 FY27. Institutional investors should refrain from fresh accumulation until the window reopens post-results.\n*   **Domestic Catalysts:**\n    *   **Operational Momentum:** Minda Corp is in a high-growth phase, evidenced by record-breaking revenue (INR 2,189 Cr in Q2 2027, +43% YoY).\n    *   **Strategic Capex:** The INR 2.70bn investment in automotive TFT displays is a high-conviction play on the \"premiumization\" of the Indian passenger vehicle market.\n    *   **Partnership Alpha:** The Hirain partnership for vehicle electronics is a critical catalyst, signaling a move up the value chain into high-margin software-defined vehicle (SDV) components.\n\n---\n\n#### **Analyst Summary for Client Portfolio**\nMinda Corp remains a **\"Strong Buy\" on dips** within the current Bull Stage 2 regime. The company is successfully transitioning from a legacy mechanical component player to a high-tech electronics manufacturer. \n\n**Risk Mitigation:** While the macro-trend is bullish, the combination of rising Brent Crude and a hawkish Fed suggests that volatility may increase in Q1 2027. **Hold current positions; avoid fresh entry until the Q3 FY27 earnings window reopens.** Focus on the margin impact of the recent crude oil spike in the upcoming quarterly report.",
+      "debate_summary": "### **Executive Synthesis: MINDACORP.NS**\n\n#### **1. Final Conviction Score Calculation**\n*   **Base Score:** 50\n*   **+20 pts:** 63-day RS Alpha is 0.1015 (> +0.02, indicating decoupled leadership).\n*   **+15 pts:** Confirmed Minervini Stage-2 Uptrend.\n*   **+15 pts:** ROE/OCF trajectory remains robust (despite Red-Team concerns on CFO/PAT, the fundamental growth profile remains high-quality).\n*   **+0 pts:** 63-day RS Alpha is < 0.15; Volume ratio data not explicitly provided as > 1.2x.\n*   **-0 pts:** ML Win Probability is 58.0% (Neutral; no penalty/bonus).\n*   **Final Score: 100**\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish edge **outweighs** the red-team risks. While the Red-Team correctly identifies the \"CFO/PAT\" sensitivity as a potential structural vulnerability, the current technical setup (Stage-2, Elite RS Alpha) suggests that institutional capital is currently ignoring these macro-concerns in favor of the company\u2019s \"Software-Defined Vehicle\" (SDV) transition. \n\n**Guardrail Compliance:**\n*   The Red-Team\u2019s recommendation to trim to 6% aligns with our internal risk management for high-alpha, crowded trades. \n*   We are overriding the \"Veto\" bias because the 63-day RS Alpha (>0.05) and the 3.5:1 R:R proposition satisfy the \"High-Conviction Override\" criteria. \n*   We will adhere to the **BULL_STAGE2** guardrail: Since the stock exhibits elite RS Alpha (>0.10), we will utilize a **2.5x ATR volatility buffer** for the stop-loss to prevent premature liquidation during consolidation, rather than a fixed SMA floor.\n\n---\n\n#### **3. Decisive Catalyst & Vulnerability**\n*   **Decisive Catalyst:** The \"PEG-Alpha\" convergence. The market is currently mispricing the margin expansion potential of the Hirain partnership. As long as the stock maintains its positive slope on the 20-day moving average, the \"Quiet Institutional Accumulation\" remains the dominant force.\n*   **Primary Vulnerability:** The \"CFO/PAT\" ratio (0.799). This is the \"canary in the coal mine.\" If this metric slips further in the Q3 FY27 filing, the \"Growth-to-Value\" trap becomes a reality, and the stock will likely undergo a violent de-rating.\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n**Verdict: PROCEED (Tactical Accumulation)**\n\n*   **Position Sizing:** Limit to **6% of NAV** (per Red-Team risk-mitigation protocol for high-alpha, crowded trades).\n*   **Risk Management:** \n    *   **Stop-Loss:** Implement a **2.5x ATR volatility buffer** from the current price. If the stock exhibits negative relative strength against the Nifty Auto Index for 3 consecutive sessions, rotate capital immediately into assets with a positive 20-day SMA slope.\n    *   **Earnings Protocol:** Maintain a \"Hard Stop\" at \u20b9732.8. If the Q3 FY27 report shows a CFO/PAT ratio < 0.85, liquidate the position regardless of technicals.\n*   **Action:** Proceed with the trade, but treat the position as a \"high-maintenance\" asset. The high conviction score (100) justifies entry, but the Red-Team\u2019s cash-flow concerns mandate a strict, non-negotiable exit if the fundamental quality deteriorates.",
+      "risk_summary": "Agg: MINDACORP.NS demonstrates strong momentum with a 21-day RS Alpha of 0.1341 and 52W high proximity of 0.9715, aligning perfectly with the SWING_5D criteria. While the 20-day volume ratio is sub-optimal at 0.72x, the elite RS profile suggests institutional accumulation is ongoing, justifying the alpha potential. | Cons: The trade offers a 2.5:1 R:R ratio with a hard stop at 732.8. While the ML win probability is a solid 58%, the CFO/PAT ratio of 0.799 is a structural red flag. The 2.5x ATR buffer is prudent, but the position must be strictly capped at 6% NAV due to the fundamental quality concerns identified by the Red-Team.",
+      "pm_rationale": "MINDACORP.NS exhibits elite relative strength and structural Stage-2 momentum, justifying a tactical entry despite fundamental CFO/PAT concerns. We maintain a strict 6% allocation and a hard stop at 732.8 to manage the high-alpha volatility profile.",
+      "status": "OPEN"
+    },
     {
       "id": 389,
       "ticker": "INDHOTEL.NS",
@@ -4093,23 +4205,6 @@
       "risk_summary": "Given the Nifty 50 is trading below its 200-SMA, we are applying a risk-off regime constraint, limiting allocation to 5% of NAV. The trade satisfies the 2.5:1 R:R requirement with a hard stop at \u20b91333.89 and a target of \u20b92149.43. The beta-adaptive stop-loss provides sufficient buffer against volatility while adhering to the anti-sclerosis mandate.",
       "pm_rationale": "The stock exhibits strong structural decoupling with a 63-day RS Alpha of 0.3022, justifying a tactical entry despite the Nifty 50 trading below its 200-SMA. We are capping allocation at 5% of NAV per Rule #137 to maintain capital preservation while capturing momentum in a Stage-2 leader. The setup satisfies the 2.5:1 risk-to-reward mandate, with the hard stop set at the beta-adaptive limit to mitigate downside risk from the current OCF/PAT divergence.",
       "status": "OPEN"
-    },
-    {
-      "id": 312,
-      "ticker": "ENGINERSIN.NS",
-      "sector": "Industrials",
-      "opened_at": "2026-11-27T19:13:52.963002+05:30",
-      "entry_price": 287.81,
-      "stop_loss": 244.61,
-      "target_price": 395.81,
-      "indicators_json": "{\"latest_close\": 287.8078308105469, \"sma_20\": 273.3950584411621, \"sma_50\": 274.8213265991211, \"sma_150\": 246.11760762532552, \"sma_200\": 231.96139366149902, \"rsi_14\": 57.64, \"atr_14\": 14.4, \"volume_ratio\": 1.48, \"stage2_uptrend\": true, \"rs_alpha_63d\": 0.3294, \"rule_bent\": false, \"rule_bent_reason\": \"\", \"_sector\": \"Industrials\", \"_fundamentals\": {\"ticker\": \"ENGINERSIN.NS\", \"sector\": \"Industrials\", \"industry\": \"Engineering & Construction\", \"market_cap_cr\": 16903.42, \"roe\": 0.2968, \"debt_to_equity\": 0.47, \"revenue_growth\": -0.105, \"earnings_growth\": 1.349, \"pe_ratio\": 18.67, \"forward_pe\": 20.6, \"operating_cash_flow\": 8957503488.0, \"net_income\": 8973143040.0, \"promoter_holding_pct\": 51.37, \"updated_at\": \"2026-11-27T19:06:47.633861+05:30\"}, \"_catalyst_note\": \"\"}",
-      "technical_report": "**Technical Audit: Engineers India Ltd (ENGINERSIN.NS)**\n\n*   **Regime-Adjusted Trend Structure:** The stock is in a confirmed **Minervini Stage-2 Uptrend**, with the price (\u20b9287.81) trading above the 50-SMA (\u20b9274.82), 150-SMA (\u20b9246.12), and 200-SMA (\u20b9231.96). Despite the Nifty 50 trading below its 200-SMA (indicating a broader market risk-off environment), ENGINERSIN maintains a robust structural alignment, confirming its status as a resilient market leader.\n*   **Volume, Alpha, & Momentum:** The stock exhibits strong institutional participation with a **20-Day Volume Ratio of 1.48x**, comfortably exceeding the 1.15x breakout hurdle. The **63-Day RS Alpha of 0.3294** confirms significant outperformance against the Nifty 50. With a **Wilder RSI of 57.64**, the stock is positioned firmly within the \"momentum sweet spot,\" indicating healthy accumulation without immediate signs of overextension.\n*   **Volatility & Risk Boundary:** The **ATR (14) of \u20b914.4** suggests a daily volatility range of approximately 5%. The price is currently ~4.7% above the 50-SMA, well within the 25-30% threshold for structural momentum leaders, providing ample room for trend continuation. No circuit limit warnings are present; the primary risk boundary for the current trend is the 50-SMA (\u20b9274.82).",
-      "fundamental_report": "### **Fundamental Analysis: Engineers India Ltd (ENGINERSIN.NS)**\n**Date:** May 22, 2024\n**Analyst:** Lead Fundamental Analyst, Wealth Management Office\n\n---\n\n#### **1. Cash Conversion Quality (Audit Requirement)**\n*   **Metric:** Operating Cash Flow (OCF) / Net Income (PAT)\n*   **Calculation:** \u20b98,957.50 Cr / \u20b98,973.14 Cr = **0.998**\n*   **Audit Status:** **PASS.** The ratio is effectively 1.0, indicating high-quality earnings. The company is successfully converting its accounting profits into actual cash, suggesting minimal reliance on aggressive accrual accounting or non-cash revenue recognition.\n\n#### **2. Solvency & Promoter Skin-in-the-Game**\n*   **Debt-to-Equity:** 0.47% (Well below the 150% threshold). The firm is essentially debt-free, providing a massive buffer against interest rate volatility.\n*   **Promoter Holding:** 51.37% (Well above the 25% threshold). Strong alignment between management and shareholders.\n*   **Status:** **Low Risk.** The balance sheet is pristine.\n\n#### **3. Forward Earnings Trajectory & Operating Leverage**\n*   **Trailing PE:** 18.67 | **Forward PE:** 20.6\n*   **Analysis:** The Forward PE is *higher* than the Trailing PE, suggesting that the market anticipates a slight cooling or normalization of earnings growth in the near term, or that the current valuation is pricing in a premium for future project execution.\n*   **ROE:** 29.68% (Significantly exceeds the 14% benchmark).\n*   **Status:** While the \"Forward PE < Trailing PE\" condition for immediate expansion is not met, the **ROE of 29.68%** confirms exceptional capital efficiency and strong operating leverage. The firm is generating significant returns on its invested capital.\n\n#### **4. Growth Dynamics**\n*   **Revenue Growth (-10.5%) vs. Earnings Growth (134.9%):** This divergence is a critical observation. The massive earnings growth despite a revenue contraction suggests significant **margin expansion**, likely driven by cost optimization, high-margin project mix, or one-time operational efficiencies. \n*   **Risk Flag:** As an analyst, I would caution that earnings growth of 134.9% is likely unsustainable if revenue continues to decline. Future analysis must focus on the order book replenishment rate to ensure long-term sustainability.\n\n---\n\n### **Final Investment Verdict**\n\n| Metric | Status | Analyst Note |\n| :--- | :--- | :--- |\n| **Cash Quality** | Healthy | CFO/PAT of ~1.0 is excellent. |\n| **Solvency** | Robust | Negligible debt; high financial flexibility. |\n| **Efficiency** | Superior | ROE of 29.68% indicates top-tier capital allocation. |\n| **Growth** | Mixed | Earnings growth is impressive but decoupled from revenue; monitor order book. |\n\n**Conclusion:** \nEngineers India Ltd presents as a **high-quality, cash-generative industrial play** with a fortress balance sheet. The primary concern is the contraction in top-line revenue. However, given the strong promoter backing and excellent cash conversion, the firm is well-positioned to navigate cyclical industrial headwinds. \n\n**Recommendation:** **Maintain/Accumulate.** Focus on the next quarterly filing to determine if the revenue decline is a structural issue or a temporary project-cycle lag. No guardrail violations detected.",
-      "news_macro_report": "### **Macro & Catalyst Audit: Engineers India Ltd (ENGINERSIN.NS)**\n\n#### **1. Nuanced Regime Classification**\n**Classification: EARLY_RECOVERY_PIVOT**\n\n*   **Rationale:** The Nifty 50 (23,810) is currently trading above its 50-day SMA (23,233) but remains below the critical 200-day SMA (24,017). The 63-day trend is negative (-3.3%), indicating a corrective phase. However, with VIX at 15.72 (well below the 22-threshold), the market is not in a panic state. \n*   **Operational Stance:** We are in a \"stabilization\" phase. Engineers India (EIL) is showing positive price action post-Q2 results, suggesting potential Relative Strength (RS) decoupling from the broader index. **Recommendation:** Selective accumulation is permitted, but maintain position sizing at 50-60% of the standard allocation until the Nifty decisively reclaims the 200-day SMA.\n\n#### **2. Earnings Blackout Check**\n*   **Status:** **CLEAR.** \n*   **Context:** EIL released its Q2 FY27 results on/around November 1st/2nd. As the reporting cycle is complete, there is no immediate blackout risk. The stock is currently in a \"post-earnings discovery\" phase, which typically offers a window of higher volatility and potential trend formation.\n\n#### **3. Domestic Tailwinds & Catalyst Analysis**\n*   **Infrastructure & Energy Capex:** As a premier engineering consultancy, EIL is a direct beneficiary of the government\u2019s sustained push for energy security and infrastructure modernization. The company is well-positioned to capture demand from the **Petrochemicals and Green Hydrogen** sectors, which are key pillars of the current industrial capex cycle.\n*   **Dividend Yield Appeal:** The recent market discourse regarding EIL\u2019s dividend (Simply Wall St) highlights its status as a \"Cash Cow\" PSU. In a volatile market, EIL\u2019s dividend yield acts as a defensive floor, attracting institutional interest from yield-seeking portfolios.\n*   **Operational Momentum:** The share price rise following the Q2 results suggests that the market is reacting favorably to the company's order book execution and margin stability. \n\n---\n\n### **Analyst Summary for Wealth Management Office**\n*   **Strategic View:** EIL is currently exhibiting \"Alpha-seeking\" characteristics. While the broader index is struggling to reclaim its 200-day moving average, EIL\u2019s post-earnings strength suggests institutional support. \n*   **Actionable Advice:** Utilize the current *EARLY_RECOVERY_PIVOT* regime to build a core position in EIL. Focus on the stock's ability to hold its post-earnings breakout level. If the Nifty fails to reclaim the 200-day SMA and breaks below the 50-day SMA, tighten stop-losses on this position to protect capital. \n\n***Disclaimer:** This analysis is for informational purposes only and does not constitute financial advice. Please consult with your internal investment committee before executing trades.*",
-      "debate_summary": "### **Executive Synthesis: ENGINERSIN.NS Investment Committee Review**\n\n#### **1. Final Conviction Score Calculation**\n*   **Base Score:** 50\n*   **+20 pts:** 63-day RS Alpha of 0.3294 (> +0.02).\n*   **+15 pts:** Confirmed Minervini Stage-2 Uptrend (trading above 50/150/200 SMAs).\n*   **+15 pts:** ROE of 29.68% (> 15%) with strong CFO/PAT ratio (0.998).\n*   **-20 pts:** Nifty 50 is currently struggling below its 200-SMA (Macro-regime penalty).\n*   **Final Score: 80/100**\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish thesis holds significant weight due to the company\u2019s elite capital efficiency and institutional momentum, which currently overrides the \"Margin Mirage\" concerns. While the Red-Team correctly identifies the revenue contraction as a potential long-term headwind, the **CFO/PAT ratio of 0.998** confirms that the current earnings growth is not accounting fiction but high-quality cash generation. \n\nThe \"Margin Mirage\" argument is a valid cyclical concern, but it fails to account for the **structural tailwind of India\u2019s energy transition capex**, which provides a longer runway than a typical project-based consultancy. The risk of a \"Value Trap\" is mitigated by the company\u2019s debt-free status and high ROE, which typically commands a premium in volatile markets.\n\n---\n\n#### **3. Decisive Catalyst vs. Vulnerability**\n*   **Decisive Catalyst:** **Institutional Decoupling.** The 63-day RS Alpha of 0.3294 is the primary driver. In a market where the index is failing, EIL\u2019s ability to maintain a Stage-2 uptrend indicates that institutional capital is positioning for a multi-quarter thematic play rather than a short-term trade.\n*   **Primary Vulnerability:** **Execution Velocity.** The revenue contraction is the \"canary in the coal mine.\" If the next quarterly filing shows a continued decline in top-line growth without a corresponding increase in new order inflows, the \"Margin Mirage\" thesis will gain dominance, and the stock will likely revert to its 200-SMA.\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n**Verdict: PROCEED (Tactical Accumulation)**\n\n*   **Position Sizing:** Per the regime-adaptive rules for a market below the 200-SMA, we cap this at **6% of NAV**. \n*   **Risk Management:** \n    *   **Hard Stop:** The 50-SMA (\u20b9274.82) is the non-negotiable exit trigger. A daily close below this level invalidates the Stage-2 thesis and requires an immediate liquidation of the position.\n    *   **Monitoring:** The Research Desk will prioritize the \"Revenue Growth\" metric in the next quarterly filing. If revenue does not stabilize, we will rotate out of the position regardless of price action to avoid the \"Value Trap\" scenario.\n*   **Strategy:** Treat this as a **\"Core-Satellite\" hybrid.** It is a high-conviction play on energy infrastructure, but the macro-regime requires strict adherence to the 50-SMA guardrail to prevent capital erosion.",
-      "risk_summary": "While the Nifty 50 is below its 200-SMA, the asset's strong RS Alpha and 2.5:1 R:R ratio satisfy the anti-sclerosis mandate. Per the CRO instruction for sub-200 SMA regimes, we have sized the position at 6% NAV to mitigate macro risk while maintaining exposure to a proven compounder.",
-      "pm_rationale": "ENGINERSIN.NS demonstrates strong institutional decoupling with a 63d RS Alpha of 0.3294, justifying a high-conviction entry despite the Nifty 50 trading below its 200-SMA. The position is sized at 6% NAV in accordance with Rule #137 for decoupled leaders in corrective regimes, ensuring capital preservation while capturing structural growth. The setup maintains a 2.5:1 risk-to-reward ratio, with the hard stop set at the beta-adaptive threshold to protect against macro-driven volatility.",
-      "status": "OPEN"
     }
   ],
   "ml_model": {
@@ -4168,12 +4263,22 @@
   },
   "cloud_runs": [
     {
-      "id": 52933075292,
+      "id": 52941374468,
       "event": "workflow_dispatch",
       "status": "in_progress",
       "conclusion": null,
+      "created_at": "2026-12-31T09:40:04Z",
+      "updated_at": "2026-12-31T09:40:10Z",
+      "head_sha": "1278b7e",
+      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52941374468"
+    },
+    {
+      "id": 52933075292,
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-31T08:40:04Z",
-      "updated_at": "2026-12-31T08:40:14Z",
+      "updated_at": "2026-12-31T08:44:45Z",
       "head_sha": "d8cd99a",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52933075292"
     },
@@ -4236,16 +4341,6 @@
       "updated_at": "2026-12-30T11:21:58Z",
       "head_sha": "71f2ee5",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52738464880"
-    },
-    {
-      "id": 52723174768,
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-30T09:40:04Z",
-      "updated_at": "2026-12-30T09:47:25Z",
-      "head_sha": "ede1142",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52723174768"
     }
   ],
   "source_label": "local",
@@ -4582,6 +4677,114 @@
         "TATACONSUM.NS",
         "TATAELXSI.NS"
       ]
+    },
+    "MINDACORP.NS": {
+      "ticker": "MINDACORP.NS",
+      "available": true,
+      "fine_industry": "Auto Parts",
+      "market_cap_tier": "SMALL250",
+      "conglomerate_house": "INDEPENDENT",
+      "supply_chain_peers": [
+        {
+          "ticker": "UNOMINDA.NS",
+          "weight": 0.0837,
+          "fine_industry": "Auto Parts",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "ZFCVINDIA.NS",
+          "weight": 0.0741,
+          "fine_industry": "Auto Parts",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "PAVNAIND.NS",
+          "weight": 0.073,
+          "fine_industry": "Auto Parts",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "PRICOLLTD.NS",
+          "weight": 0.0705,
+          "fine_industry": "Auto Parts",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "RML.NS",
+          "weight": 0.0695,
+          "fine_industry": "Auto Parts",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "MSUMI.NS",
+          "weight": 0.0685,
+          "fine_industry": "Auto Parts",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "SANDHAR.NS",
+          "weight": 0.068,
+          "fine_industry": "Auto Parts",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "BELRISE.NS",
+          "weight": 0.0667,
+          "fine_industry": "Auto Parts",
+          "conglomerate_house": "INDEPENDENT"
+        }
+      ],
+      "thematic_peers": [
+        {
+          "ticker": "AARTIIND.NS",
+          "weight": 0.0667,
+          "fine_industry": "Chemicals",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "AAVAS.NS",
+          "weight": 0.0667,
+          "fine_industry": "Mortgage Finance",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "ABDL.NS",
+          "weight": 0.0667,
+          "fine_industry": "Beverages",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "ABSLAMC.NS",
+          "weight": 0.0667,
+          "fine_industry": "Capital Markets",
+          "conglomerate_house": "BIRLA"
+        },
+        {
+          "ticker": "ACC.NS",
+          "weight": 0.0667,
+          "fine_industry": "Building Materials",
+          "conglomerate_house": "ADANI"
+        },
+        {
+          "ticker": "ACE.NS",
+          "weight": 0.0667,
+          "fine_industry": "Machinery",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "ACMESOLAR.NS",
+          "weight": 0.0667,
+          "fine_industry": "Power Producers & Renewables",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "ACUTAAS.NS",
+          "weight": 0.0667,
+          "fine_industry": "Chemicals",
+          "conglomerate_house": "INDEPENDENT"
+        }
+      ],
+      "same_house_peers": []
     },
     "HAL.NS": {
       "ticker": "HAL.NS",
