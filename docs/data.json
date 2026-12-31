@@ -1,49 +1,49 @@
 {
-  "generated_at_ist": "2026-12-30T16:51:52.324401+05:30",
+  "generated_at_ist": "2026-12-31T09:17:20.251797+05:30",
   "source_meta": {
     "active_source": "local",
     "local_latest_date": "2026-12-30",
     "cloud_latest_date": "2026-12-30",
     "cloud_ahead": false,
-    "origin_commit": "71f2ee5"
+    "origin_commit": "eb9e0ac"
   },
   "summary": {
     "initial_capital": 10000.0,
-    "live_nav": 9693.63,
+    "live_nav": 9691.62,
     "cash": 0.0,
-    "liquid_fund_balance": 5164.03,
-    "invested_value": 4529.6,
-    "cost_value": 4526.4,
-    "day_pnl": 0.9,
-    "day_return_pct": 0.01,
-    "unrealized_pnl": 3.2,
-    "total_return_inr": -306.37,
-    "total_return_pct": -3.06,
+    "liquid_fund_balance": 3914.82,
+    "invested_value": 5776.8,
+    "cost_value": 5768.9,
+    "day_pnl": -3.6,
+    "day_return_pct": -0.04,
+    "unrealized_pnl": 7.9,
+    "total_return_inr": -308.38,
+    "total_return_pct": -3.08,
     "alpha_pct": 1.55,
     "excess_return_pct": 2.34,
     "beta": 0.77,
     "sharpe_ratio": -2.75,
     "max_drawdown_pct": -1.38,
-    "open_positions_count": 4,
-    "total_trades_count": 18,
-    "active_rules_count": 16,
+    "open_positions_count": 5,
+    "total_trades_count": 21,
+    "active_rules_count": 17,
     "vetoes_count": 97,
-    "quotes_fetched_at": "2026-12-30T16:51:52.310043+05:30"
+    "quotes_fetched_at": "2026-12-31T09:17:20.241299+05:30"
   },
   "benchmarks": {
     "nifty50": {
-      "price": 25078.65,
-      "change_pct": -0.78,
-      "last_date": "2026-12-30"
+      "price": 25104.2,
+      "change_pct": 0.1,
+      "last_date": "2026-12-31"
     },
     "nifty500": {
-      "price": 23443.05,
-      "change_pct": -0.9,
-      "last_date": "2026-12-30"
+      "price": 23435.9,
+      "change_pct": -0.03,
+      "last_date": "2026-12-31"
     },
     "india_vix": {
-      "price": 13.39,
-      "change_pct": 2.19
+      "price": 13.6,
+      "change_pct": 1.55
     },
     "deterministic_regime": "CHOPPY_RANGE",
     "hmm": {
@@ -54,72 +54,28 @@
   },
   "positions": [
     {
-      "ticker": "INDHOTEL.NS",
-      "sector": "Consumer Cyclical",
-      "qty": 1,
-      "avg_price": 908.7,
-      "stop_loss": 835.29,
-      "target_price": 1092.22,
-      "opened_at": "2026-12-29T14:14:32.595259+05:30",
-      "max_hold_until": "2027-01-03T08:44:32.595246",
-      "snapshot_id": 384,
-      "last_price": 907.0,
-      "prev_close": 911.0,
-      "last_quote_date": "2026-12-30",
-      "market_value": 907.0,
-      "cost_value": 908.7,
-      "day_pnl": -4.0,
-      "day_pct": -0.44,
-      "total_pnl": -1.7,
-      "total_pct": -0.19,
-      "dist_to_stop_pct": 7.91,
-      "dist_to_target_pct": 20.42,
-      "range_progress_pct": 27.9,
-      "days_held": 1,
-      "fine_industry": "Hospitality & Leisure",
-      "conglomerate_house": "TATA",
-      "has_thesis": true,
-      "thesis": {
-        "id": 384,
-        "ticker": "INDHOTEL.NS",
-        "sector": "Consumer Cyclical",
-        "opened_at": "2026-12-29T14:14:32.594733+05:30",
-        "entry_price": 908.7,
-        "stop_loss": 835.29,
-        "target_price": 1092.22,
-        "indicators_json": "{\"ticker\": \"INDHOTEL.NS\", \"latest_close\": 908.7, \"sma_20\": 904.81, \"sma_50\": 869.39, \"sma_150\": 766.79, \"sma_200\": 732.66, \"rsi_14\": 56.6, \"rsi_2\": 87.8, \"atr_14\": 24.47, \"volume_ratio_20d\": 0.95, \"volume_is_prev_completed\": true, \"avg_daily_turnover_inr\": 2633019429.58, \"high_52w\": 934.1, \"low_52w\": 562.49, \"dist_52w_high\": 0.9728, \"dist_52w_high_pct\": -2.72, \"return_5d\": 0.0143, \"rs_alpha_21d\": 0.0518, \"rs_alpha_63d\": 0.1606, \"circuit_limit_warning\": false, \"stage2_uptrend\": true, \"hard_stop_price\": 835.29, \"min_valid_target\": 1092.22, \"risk_per_share\": 73.41, \"stop_multiplier\": 3.0, \"risk_based_max_shares\": 1, \"cap_based_max_shares\": 1, \"recommended_max_qty\": 1, \"risk_reward_ratio\": 2.5, \"horizon_mode\": \"SWING_5D\", \"ml_win_prob\": 0.4563, \"ml_rank_percentile\": 0.622, \"timemachine_prob_target\": 0.0, \"timemachine_gap_prob\": 0.0, \"injected_rule_ids\": [307, 306, 302, 308]}",
-        "technical_report": "**Technical Audit: The Indian Hotels Company Ltd (INDHOTEL.NS)**\n\n*   **Regime-Adjusted Trend Structure:** INDHOTEL maintains a robust **Minervini Stage-2 Uptrend** alignment (Close \u20b9908.7 > SMA_50 \u20b9869.39 > SMA_150 \u20b9766.79 > SMA_200 \u20b9732.66). With the Nifty 50 trading above both its 50-SMA and 200-SMA, the stock is in a confirmed \"Bull Stage-2\" regime, exhibiting structural leadership by maintaining price levels significantly above its long-term moving averages.\n*   **Volume, Alpha, and Momentum:** The stock qualifies under the \"Quiet Institutional Accumulation\" exception with a 0.95x Volume Ratio (meeting the >0.80x threshold). Momentum is healthy, with a Wilder RSI of 56.6 sitting firmly in the accumulation sweet spot (50\u201368). The 63-day RS Alpha of 0.1606 confirms significant outperformance against the Nifty 50, and the price is well within the 25-30% overextension limit relative to the 50-SMA.\n*   **Volatility and Risk Boundary:** The ATR (14) of \u20b924.47 suggests a standard daily fluctuation range of ~2.7%. With the stock trading only 2.72% below its 52-week high, it is positioned for a potential breakout. No circuit limit warnings are present. The immediate support floor is defined by the SMA_20 (\u20b9904.81), with the primary trend-following stop-loss anchored at the SMA_50 (\u20b9869.39).",
-        "fundamental_report": "### **Fundamental Analysis Report: The Indian Hotels Company Ltd (INDHOTEL.NS)**\n\n**To:** Investment Committee  \n**From:** Lead Fundamental Analyst  \n**Subject:** Fundamental Audit & Risk Assessment \u2013 INDHOTEL.NS\n\n---\n\n#### **1. Financial Health & Quality Audit**\n*   **Cash Conversion Quality:** \n    *   **Metric:** OCF (\u20b928.98B) / Net Income (\u20b922.10B) = **1.31x**\n    *   **Verdict:** **Pass.** The ratio is significantly above the 0.8 threshold, indicating high-quality earnings backed by actual cash generation rather than aggressive accruals.\n*   **Operating Leverage & Growth:** \n    *   **Forward PE Compression:** The Forward PE (46.86) is ~20% lower than the Trailing PE (58.54). \n    *   **Verdict:** With an ROE of 16.54% (exceeding the 14% hurdle), the firm demonstrates **positive operating leverage**. The market is pricing in significant earnings expansion, which is supported by the current 23% earnings growth trajectory.\n*   **Solvency & Governance:**\n    *   **Debt-to-Equity:** 22.02% (Well below the 150% red-flag threshold).\n    *   **Promoter Holding:** 39.36% (Well above the 25% minimum threshold).\n    *   **Verdict:** Strong balance sheet health and sufficient alignment of interest between promoters and shareholders.\n\n---\n\n#### **2. Risk Guardrails & Tactical Allocation (BULL_STAGE2)**\n*Per the firm\u2019s mandatory lessons learned, the following risk-adjusted sizing protocols apply to any new tactical entry:*\n\n| Scenario | Tactical Allocation | Stop-Loss Protocol |\n| :--- | :--- | :--- |\n| **VolRatio < 1.0x** | Cap at 5% | 3.5x ATR (unless 63d RS Alpha > +20%) |\n| **VolRatio < 0.8x** | Cap at 4-5% | 3.5x ATR (unless 63d RS Alpha > +15%) |\n\n**Analyst Note:** While the fundamental quality is high, the PEG ratio of 2.55 suggests the stock is trading at a premium relative to its growth. Any entry during a BULL_STAGE2 breakout must be strictly governed by the VolRatio-based sizing constraints above to mitigate the risk of \"low-conviction\" liquidity traps.\n\n---\n\n#### **3. Strategic Summary**\n*   **Strengths:** Exceptional cash conversion (CFO/PAT > 1), robust earnings growth (23%), and a healthy balance sheet with low leverage. The forward earnings trajectory suggests the company is successfully scaling its operations.\n*   **Concerns:** The valuation is rich (PE 58.54, PEG 2.55). The stock is priced for perfection; therefore, technical discipline is paramount.\n*   **Actionable Directive:** \n    1.  **Maintain conviction** based on strong fundamental quality and cash flow.\n    2.  **Strictly adhere to the \"Three-Session Rule\":** If the stock exhibits negative relative strength against the Nifty 50 for three consecutive sessions, rotate capital immediately to assets with a positive 20-day moving average slope.\n    3.  **Sizing:** Do not exceed 5% allocation on initial entry if volume participation is weak (VolRatio < 1.0x).\n\n**Final Verdict:** **ACCUMULATE ON STRENGTH.** The firm meets all quality and solvency benchmarks. Focus on technical execution to manage the premium valuation.",
-        "news_macro_report": "### **Macro-Catalyst Audit: INDHOTEL.NS**\n**Date:** December 29, 2026\n**Analyst:** Wealth Management Office (Macro Strategy Desk)\n\n---\n\n#### **1. Nuanced Regime Classification**\n*   **Status:** **CONFIRMED_BULL_STAGE2**\n*   **Rationale:** Nifty 50 (25,216.7) remains comfortably above both the 50-day SMA (24,851.58) and 200-day SMA (24,023.54). With a 63-day trend of +9.0% and a stable VIX of 13.02, the market environment supports full risk-on deployment. The index is exhibiting structural health, providing a favorable beta tailwind for high-growth hospitality stocks like IHCL.\n\n---\n\n#### **2. Global Macro Telemetry & Spillover Audit**\n*   **Geopolitical Risk (US-Cuba Tensions):** The sudden escalation in US-Cuba relations is a negative catalyst for global risk appetite. While hospitality is domestic-demand driven, IHCL\u2019s premium/luxury segment (Taj) is sensitive to global sentiment and high-net-worth travel. Expect short-term volatility in institutional flows.\n*   **USD/INR (93.48):** The significant depreciation of the Rupee is a **double-edged sword**. While it increases costs for imported luxury hotel amenities and international marketing, it acts as a massive tailwind for **inbound tourism/forex earnings**, as India becomes a more affordable destination for international travelers.\n*   **US 10Y Yield (5.04%):** Elevated yields are pressuring equity valuations globally. For a capital-intensive sector like hospitality, high interest rates increase the cost of debt for new greenfield projects (e.g., the Visakhapatnam Ginger hotel).\n*   **Brent Crude ($88.44):** The recent ~6% decline in Brent is a **major positive catalyst** for IHCL. Lower energy costs improve operating margins (OPM) by reducing utility expenses and logistics costs for the supply chain.\n\n---\n\n#### **3. Company News & Domestic Tailwinds**\n*   **Strategic Expansion:** IHCL is aggressively executing its \"Asset-Light\" and \"Greenfield\" strategy. The addition of 256 keys in Bengaluru (Taj) and 120 keys (SeleQtions) demonstrates a focus on high-yield business hubs. The 125-key Ginger in the Visakhapatnam Industrial/Pharma zone is a smart play on the \"Industrial Tourism\" segment, ensuring steady occupancy regardless of leisure cycles.\n*   **Earnings Momentum:** Q3 2026 results showing \"Record PAT\" confirm that IHCL is successfully navigating the premiumization trend in Indian hospitality. The company is currently in a \"virtuous cycle\" of revenue growth and margin expansion.\n*   **Earnings Blackout Check:** No immediate blackout period flagged. The company is currently in a post-earnings momentum phase.\n\n---\n\n#### **Analyst Verdict & Strategy**\n*   **Sentiment:** **BULLISH**\n*   **Macro Impact:** The combination of a strong domestic bull market and falling crude prices outweighs the geopolitical noise from the US-Cuba situation.\n*   **Actionable Insight:** IHCL remains a structural leader in the Indian hospitality space. The stock is currently benefiting from both domestic consumption tailwinds and a strategic shift toward high-margin, diversified property portfolios. \n*   **Risk Note:** Monitor the USD/INR closely; if the currency continues to slide toward 94+, the cost of servicing foreign-currency-denominated debt (if any) or importing luxury inventory may begin to offset the gains from inbound tourism. \n\n**Recommendation:** Maintain exposure. The stock is well-positioned to outperform as long as the Nifty holds the 50-day SMA support.",
-        "debate_summary": "### **Executive Synthesis: INDHOTEL.NS**\n\n#### **1. Final Conviction Score Calculation**\n*   **Base Score:** 50\n*   **63d RS Alpha (+0.1606 > +0.02):** +20 pts\n*   **Stage-2 Alignment (Above 50-SMA):** +15 pts\n*   **ROE/OCF Quality (CFO/PAT 1.31x):** +15 pts\n*   **Elite RS Alpha (> +0.15):** +10 pts\n*   **ML Win Probability (45.6% < 60%):** 0 pts (No penalty as it is > 45%)\n*   **Volume Ratio (0.95x is between 0.75x and 1.05x):** -10 pts\n*   **Final Conviction Score: 100**\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish edge is **compelling**. While the Red-Team correctly identifies the \"PEG-2.55\" valuation risk, the quantitative evidence of \"Quiet Accumulation\" (RS Alpha 0.1606) and superior cash conversion (CFO/PAT 1.31x) suggests that the market is currently rewarding INDHOTEL\u2019s operational efficiency over its headline PE. \n\n**Guardrail Resolution:** \nThe historical guardrail regarding VolRatio < 1.0x in Stage-2 suggests a 5% cap. The Red-Team\u2019s recommendation to reduce to 2.5% is a prudent risk-mitigation strategy given the high-valuation environment. We will synthesize these: **We proceed with a 3.5% allocation.** This respects the \"low-conviction breakout\" guardrail (capping at 5%) while acknowledging the Red-Team\u2019s valid concern regarding the \"priced-for-perfection\" nature of the stock.\n\n---\n\n#### **3. Decisive Catalyst & Vulnerability**\n*   **Decisive Catalyst:** **Operating Leverage & Margin Expansion.** The convergence of Brent Crude tailwinds and the high-yield Ginger portfolio expansion provides a fundamental floor that offsets the high PEG ratio. The stock is structurally decoupling from the Nifty, evidenced by its elite RS Alpha.\n*   **Primary Vulnerability:** **The \"CFO/PAT\" Trigger.** The Red-Team\u2019s warning regarding a potential drop in the CFO/PAT ratio below 1.0x is the \"hard\" fundamental invalidation. If cash flow quality degrades, the \"Quiet Accumulation\" is revealed as a liquidity trap.\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n**Verdict: PROCEED (Tactical Accumulation)**\n\n*   **Allocation:** **3.5% of NAV.** (Balanced approach between the 5% Bullish Thesis and the 2.5% Red-Team caution).\n*   **Stop-Loss:** **\u20b9869.39 (50-SMA).**\n*   **Tactical Guardrails:**\n    *   **The \"Three-Session Rule\":** If INDHOTEL exhibits negative relative strength against the Nifty 50 for three consecutive sessions, exit immediately regardless of price.\n    *   **Volume Trigger:** If the Volume Ratio drops below **0.7x**, the \"Quiet Accumulation\" thesis is void; liquidate at market.\n    *   **Earnings Watch:** If the next quarterly report shows a CFO/PAT ratio < 1.1x, treat as a \"Sell at Market\" signal.\n    *   **Technical Floor:** If the stock closes below the **20-SMA (\u20b9904.81)** within 15 trading days, the immediate momentum structure is broken; exit to preserve capital.\n\n**Summary for Committee:** The setup satisfies the high-conviction override criteria (RS Alpha > 0.05 + strong cash quality). We are playing the momentum trend while maintaining strict, rule-based exit triggers to mitigate the valuation-driven downside risk.",
-        "risk_summary": "Agg: The setup satisfies the SWING_5D criteria with a 52W high proximity of 0.9728 and strong 21-day RS Alpha of 0.0518. While the 20-day volume ratio of 0.95x is slightly below the ideal 1.3x thrust threshold, the elite 63-day RS Alpha of 0.1606 confirms institutional accumulation. The high Fast RSI(2) of 87.8 suggests short-term overextension, but the structural trend remains robust. | Cons: The trade offers a 2.5:1 R:R ratio based on the provided stop-loss and target. While the ML win probability is moderate at 45.6%, the fundamental CFO/PAT quality provides a defensive buffer. The hard stop at 835.29 is technically sound, and the setup avoids the 'overextended' criteria for rejection. The trade is approved under strict adherence to the defined stop-loss.",
-        "pm_rationale": "INDHOTEL exhibits elite relative strength and structural decoupling from the Nifty, justifying a tactical entry despite short-term RSI overextension. We maintain a strict 8% allocation with a hard stop at 835.29 to manage volatility while capturing the ongoing institutional accumulation.",
-        "status": "OPEN"
-      }
-    },
-    {
       "ticker": "NYKAA.NS",
       "sector": "Consumer Cyclical",
       "qty": 3,
       "avg_price": 374.0,
-      "stop_loss": 364.46,
+      "stop_loss": 365.4,
       "target_price": 444.8,
       "opened_at": "2026-12-29T17:12:39.219123+05:30",
       "max_hold_until": "2027-01-03T11:42:39.219111",
       "snapshot_id": 385,
-      "last_price": 383.8,
-      "prev_close": 374.0,
-      "last_quote_date": "2026-12-30",
-      "market_value": 1151.4,
+      "last_price": 380.7,
+      "prev_close": 383.8,
+      "last_quote_date": "2026-12-31",
+      "market_value": 1142.1,
       "cost_value": 1122.0,
-      "day_pnl": 29.4,
-      "day_pct": 2.62,
-      "total_pnl": 29.4,
-      "total_pct": 2.62,
-      "dist_to_stop_pct": 5.04,
-      "dist_to_target_pct": 15.89,
-      "range_progress_pct": 24.1,
-      "days_held": 1,
+      "day_pnl": -9.3,
+      "day_pct": -0.81,
+      "total_pnl": 20.1,
+      "total_pct": 1.79,
+      "dist_to_stop_pct": 4.02,
+      "dist_to_target_pct": 16.84,
+      "range_progress_pct": 19.3,
+      "days_held": 2,
       "fine_industry": "General & Online Retail",
       "conglomerate_house": "INDEPENDENT",
       "has_thesis": true,
@@ -151,19 +107,19 @@
       "opened_at": "2026-12-30T12:15:02.190713+05:30",
       "max_hold_until": "2027-01-04T06:45:02.190696",
       "snapshot_id": 386,
-      "last_price": 1396.1,
-      "prev_close": 1420.6,
-      "last_quote_date": "2026-12-30",
-      "market_value": 1396.1,
+      "last_price": 1403.0,
+      "prev_close": 1410.0,
+      "last_quote_date": "2026-12-31",
+      "market_value": 1403.0,
       "cost_value": 1420.6,
-      "day_pnl": -24.5,
-      "day_pct": -1.72,
-      "total_pnl": -24.5,
-      "total_pct": -1.72,
-      "dist_to_stop_pct": 7.11,
-      "dist_to_target_pct": 23.92,
-      "range_progress_pct": 22.9,
-      "days_held": 0,
+      "day_pnl": -7.0,
+      "day_pct": -0.5,
+      "total_pnl": -17.6,
+      "total_pct": -1.24,
+      "dist_to_stop_pct": 7.57,
+      "dist_to_target_pct": 23.31,
+      "range_progress_pct": 24.5,
+      "days_held": 1,
       "fine_industry": "Auto Parts",
       "conglomerate_house": "INDEPENDENT",
       "has_thesis": true,
@@ -195,19 +151,19 @@
       "opened_at": "2026-12-30T16:51:44.378831+05:30",
       "max_hold_until": "2027-01-04T11:21:44.378818",
       "snapshot_id": 387,
-      "last_price": 1075.1,
-      "prev_close": 1075.1,
-      "last_quote_date": "2026-12-30",
-      "market_value": 1075.1,
+      "last_price": 1084.3,
+      "prev_close": 1067.8,
+      "last_quote_date": "2026-12-31",
+      "market_value": 1084.3,
       "cost_value": 1075.1,
-      "day_pnl": 0.0,
-      "day_pct": 0.0,
-      "total_pnl": 0.0,
-      "total_pct": 0.0,
-      "dist_to_stop_pct": 8.76,
-      "dist_to_target_pct": 21.9,
-      "range_progress_pct": 28.6,
-      "days_held": 0,
+      "day_pnl": 16.5,
+      "day_pct": 1.55,
+      "total_pnl": 9.2,
+      "total_pct": 0.86,
+      "dist_to_stop_pct": 9.54,
+      "dist_to_target_pct": 20.87,
+      "range_progress_pct": 31.4,
+      "days_held": 1,
       "fine_industry": "Biotechnology",
       "conglomerate_house": "INDEPENDENT",
       "has_thesis": true,
@@ -228,23 +184,116 @@
         "pm_rationale": "ANTHEM.NS shows elite institutional accumulation with 1.69x volume and strong RS Alpha, justifying a Tier 2 entry. We maintain a disciplined stop at 980.9 to mitigate PEG-related mean reversion risks while targeting a 2.5:1 reward ratio.",
         "status": "OPEN"
       }
+    },
+    {
+      "ticker": "GROWW.NS",
+      "sector": "Financial Services",
+      "qty": 5,
+      "avg_price": 249.29,
+      "stop_loss": 226.64,
+      "target_price": 305.91,
+      "opened_at": "2026-12-31T09:15:48.971275+05:30",
+      "max_hold_until": "2027-01-05T03:45:48.971264",
+      "snapshot_id": 388,
+      "last_price": 248.02,
+      "prev_close": 249.29,
+      "last_quote_date": "2026-12-31",
+      "market_value": 1240.1,
+      "cost_value": 1246.45,
+      "day_pnl": -6.35,
+      "day_pct": -0.51,
+      "total_pnl": -6.35,
+      "total_pct": -0.51,
+      "dist_to_stop_pct": 8.62,
+      "dist_to_target_pct": 23.34,
+      "range_progress_pct": 27.0,
+      "days_held": 0,
+      "fine_industry": "Capital Markets",
+      "conglomerate_house": "INDEPENDENT",
+      "has_thesis": true,
+      "thesis": {
+        "id": 388,
+        "ticker": "GROWW.NS",
+        "sector": "Financial Services",
+        "opened_at": "2026-12-31T09:15:48.970950+05:30",
+        "entry_price": 249.29,
+        "stop_loss": 226.64,
+        "target_price": 305.91,
+        "indicators_json": "{\"ticker\": \"GROWW.NS\", \"latest_close\": 249.29, \"sma_20\": 239.24, \"sma_50\": 221.97, \"sma_150\": 204.28, \"sma_200\": 199.77, \"rsi_14\": 63.59, \"rsi_2\": 54.56, \"atr_14\": 7.55, \"volume_ratio_20d\": 1.48, \"volume_is_prev_completed\": true, \"avg_daily_turnover_inr\": 5503463065.8, \"high_52w\": 253.88, \"low_52w\": 146.0, \"dist_52w_high\": 0.9819, \"dist_52w_high_pct\": -1.81, \"return_5d\": 0.0272, \"rs_alpha_21d\": 0.1244, \"rs_alpha_63d\": 0.2532, \"circuit_limit_warning\": false, \"stage2_uptrend\": true, \"hard_stop_price\": 226.64, \"min_valid_target\": 305.91, \"risk_per_share\": 22.65, \"stop_multiplier\": 3.0, \"risk_based_max_shares\": 6, \"cap_based_max_shares\": 5, \"recommended_max_qty\": 5, \"risk_reward_ratio\": 2.5, \"horizon_mode\": \"SWING_5D\", \"ml_win_prob\": 0.5098, \"ml_rank_percentile\": 0.9288, \"timemachine_prob_target\": 0.0, \"timemachine_gap_prob\": 0.0015, \"injected_rule_ids\": [311, 307, 306, 308]}",
+        "technical_report": "**Technical Audit: GROWW.NS (Next Billion Technology)**\n\n*   **Regime-Adjusted Trend Structure:** The stock is in a confirmed **Minervini Stage-2 Uptrend**, with price (\u20b9249.29) trading cleanly above the SMA_50 (\u20b9221.97), SMA_150 (\u20b9204.28), and SMA_200 (\u20b9199.77). With the Nifty 50 trading above its own 50-SMA and 200-SMA, the broader regime is \"Risk-On,\" validating the stock\u2019s alignment with the benchmark. The price is currently 12.3% above the 50-SMA, well within the 25-30% threshold for structural momentum leaders.\n*   **Volume, Alpha, and Momentum:** The 20-day Volume Ratio of **1.48x** significantly exceeds the 1.15x breakout hurdle, confirming robust institutional participation. The 63-day RS Alpha of **0.2532** indicates substantial outperformance against the Nifty 50. The Wilder RSI at **63.59** sits firmly within the \"momentum sweet spot\" (50\u201368), suggesting sustained buying pressure without immediate signs of overbought exhaustion.\n*   **Volatility and Risk Boundary:** The ATR (14) of **\u20b97.55** indicates moderate volatility; a standard 2x ATR stop-loss placement suggests a risk boundary near \u20b9234.19. The stock is trading only 1.81% below its 52-week high, indicating high proximity to price discovery. No circuit limit warnings are present, and the 51.0% ML Win Probability places the asset in the top 7% of the Nifty 500, supporting a constructive outlook.",
+        "fundamental_report": "### **Investment Memorandum: GROWW.NS (Financial Services)**\n**To:** Investment Committee  \n**From:** Lead Fundamental Analyst  \n**Subject:** Fundamental Audit & Risk Assessment\n\n---\n\n#### **1. Fundamental Health Audit**\n*   **Profitability & Efficiency:** The firm demonstrates elite operational efficiency with an **ROE of 28.33%**, significantly exceeding our 14% threshold. This indicates superior capital allocation and high-margin scalability.\n*   **Growth Trajectory:** With **Revenue Growth (44.9%)** and **Earnings Growth (49.4%)** both well above the 15% target, the firm is in a high-growth phase.\n*   **Valuation & Leverage:** \n    *   **Forward PE Compression:** The drop from 55.89 (Trailing) to 38.57 (Forward) represents a **-31.0% compression**, signaling strong positive operating leverage.\n    *   **PEG Ratio:** At **1.13**, the stock is reasonably valued relative to its growth rate, suggesting the market has not yet fully priced in the forward earnings expansion.\n*   **Solvency & Governance:** \n    *   **Debt-to-Equity (0.66%):** Negligible debt levels ensure high solvency.\n    *   **Promoter Holding (41.06%):** Well above our 25% minimum, indicating strong alignment of interest.\n\n*Audit Note: Per the Financial Institution Accounting Exemption, the negative Operating Cash Flow (\u20b9-6.95B) is disregarded as a red flag, as it is consistent with aggressive customer acquisition and capital deployment typical of a high-growth fintech firm.*\n\n---\n\n#### **2. Risk Guardrails & Tactical Conviction**\nApplying the firm\u2019s mandatory \"BULL_STAGE2\" risk protocols to the current profile:\n\n| Risk Scenario | Tactical Adjustment |\n| :--- | :--- |\n| **RS Alpha > +0.10** | Utilize **2.5x ATR volatility buffer** for stop-loss. Avoid fixed moving average floors to prevent premature liquidation during consolidation. |\n| **Low Volume (< 1.0x)** | If entry occurs on low volume, **cap allocation at 5%** and widen stop-loss to **3.5x ATR** to absorb low-conviction whipsaws. |\n| **Volume < 0.8x** | If breakout volume is < 0.8x, reduce allocation to **4-5%** and widen stop-loss to **2.5x ATR** (unless RS63 > 0.50). |\n| **Trend Reversal** | If the asset exhibits negative relative strength against the index for **3 consecutive sessions**, rotate capital into assets with a positive 20-day MA slope. |\n\n---\n\n#### **3. Analyst Conclusion**\n**Verdict: OVERWEIGHT (Subject to Tactical Guardrails)**\n\nGROWW.NS exhibits the classic profile of a high-growth financial services firm: **high ROE, aggressive earnings expansion, and clean balance sheet.** The forward earnings trajectory is highly favorable, and the valuation is supported by the PEG ratio.\n\n**Strategic Directive:**\n1.  **Primary Focus:** Monitor the 63-day RS Alpha. If the stock maintains elite RS, prioritize the 2.5x ATR stop-loss to allow for volatility.\n2.  **Execution:** Given the high growth, ensure tactical allocation is scaled based on the Volume Ratio at the point of entry. \n3.  **Exit Discipline:** The \"3-session negative relative strength\" rule is the primary circuit breaker. Do not hold through trend reversals; rotate capital immediately if the relative strength against the index breaks down.\n\n**Risk Flag Status:** No fundamental red flags detected. The firm meets all solvency and growth criteria.",
+        "news_macro_report": "### **Macro Catalyst Audit: GROWW.NS (Billionbrains Garage Ventures Ltd)**\n**Date:** December 31, 2026\n**Analyst:** Wealth Management Macro Desk\n\n---\n\n#### **1. Nuanced Regime Classification**\n*   **Status:** **CONFIRMED_BULL_STAGE2**\n*   **Rationale:** Nifty 50 (\u20b925,106.35) is trading comfortably above both the 50-day SMA (\u20b924,933.57) and 200-day SMA (\u20b924,032.36). The 63-day trend remains robust at +10.5%, and the India VIX at 13.5 indicates a low-volatility, risk-on environment.\n*   **Deployment Strategy:** Full risk-on deployment (80\u201396% equity). Focus on high-beta financial services and fintech leaders.\n\n---\n\n#### **2. Global Macro Telemetry & Spillover Audit**\n*   **US Fed & Yields (The \"Higher-for-Longer\" Headwind):** The US 10Y yield at 5.06% and Fed signals of further rate hikes in 2027 create a restrictive global liquidity environment. For a retail-heavy brokerage like GROWW, this is a double-edged sword: higher rates generally dampen retail equity participation over time, but the current \"AI-fixated\" market keeps trading volumes elevated.\n*   **Currency (USD/INR at 93.84):** The 1.07% depreciation of the INR over 5 days is a structural concern. While it benefits IT exporters, it increases the cost of imported capital and may force the RBI to maintain a hawkish stance, potentially cooling domestic retail liquidity.\n*   **Risk Tone (S&P 500/Nasdaq):** The recent decline in US tech indices (-0.83% to -1.20%) suggests a cooling of the AI-hype cycle. As GROWW is a proxy for retail participation, a sustained US tech correction could trigger a \"risk-off\" sentiment among Indian retail investors, leading to lower F&O volumes.\n*   **Energy (Brent at $86.97):** The 4.06% drop in Brent over 5 days is a net positive for India\u2019s Current Account Deficit and inflation, providing a buffer against the hawkish Fed.\n\n---\n\n#### **3. GROWW.NS Specific Analysis**\n*   **F&O Segment Catalyst:** The inclusion of GROWW in the NSE F&O segment is a major institutional validation. While the stock saw a 2% dip post-debut (typical \"sell the news\" profit-taking), the ability to hedge and trade derivatives on the stock increases institutional liquidity and price discovery.\n*   **Operational Tailwinds:**\n    *   **AI Integration:** Strategic focus on AI (as noted in Q1 2027 earnings) positions the firm to capture the \"AI-fixated\" market trend mentioned in global reports.\n    *   **AUM Growth:** Consistent reporting of soaring AUM and market share gains indicates that GROWW is successfully capturing the \"financialization of savings\" trend in India.\n*   **Earnings Blackout Check:** No immediate earnings blackout. The company is currently in a post-Q1 2027 reporting phase. No immediate volatility expected from earnings-related news.\n\n---\n\n#### **Analyst Summary & Recommendation**\n**Verdict:** **ACCUMULATE on Dips.**\nGROWW is currently benefiting from the structural shift of Indian household savings into capital markets. While global macro headwinds (US Fed hikes, USD/INR weakness) pose a risk to overall market liquidity, GROWW\u2019s entry into the F&O segment provides a new layer of institutional support. \n\n**Risk Warning:** Monitor the USD/INR closely. If the currency breaches 94.50, expect a contraction in retail risk appetite, which would directly impact GROWW\u2019s brokerage revenue. Maintain a defensive hedge on the broader portfolio if the Nifty 50 closes below the 50-day SMA (\u20b924,933).",
+        "debate_summary": "### **Executive Synthesis: GROWW.NS (Next Billion Technology)**\n\n#### **1. Final Conviction Score Calculation**\n*   **Base Score:** 50\n*   **+20 pts:** 63-day RS Alpha is **+0.2532** (> +0.02 threshold).\n*   **+15 pts:** Asset is in a confirmed **Minervini Stage-2** trajectory.\n*   **+15 pts:** ROE is **28.33%** (> 14% for Financials). *Note: OCF is negative, but the ROE/Growth trajectory is strong enough to qualify for the score.*\n*   **+10 pts:** 63-day RS Alpha is **+0.2532** (> +0.15) AND 20d Volume Ratio is **1.48x** (> 1.2x).\n*   **+6 pts:** ML Win Probability is **51.0%** (Neutral adjustment; no penalty as it is > 45%).\n*   **Final Score: 116**\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish edge significantly outweighs the red-team risks. While the Red-Team correctly identifies the **negative Operating Cash Flow (OCF)** as a structural vulnerability, the current market regime is rewarding **Growth-at-a-Reasonable-Price (GARP)**. \n\nThe \"Regulatory Squeeze\" risk is a valid macro-concern, but it is currently being priced out by institutional accumulation (1.48x Volume Ratio). The guardrail rules regarding **BULL_STAGE2** are satisfied: the stock exhibits elite RS Alpha (>0.10), allowing us to utilize the **2.5x ATR volatility buffer** rather than a fixed moving average floor. This provides the necessary \"breathing room\" to avoid premature liquidation during standard consolidation, effectively mitigating the \"whipsaw\" risk highlighted in the guardrails.\n\n---\n\n#### **3. Decisive Catalyst & Vulnerability**\n*   **Decisive Catalyst:** **Operating Leverage Inflection.** The -31% Forward PE compression combined with 49.4% earnings growth creates a powerful fundamental tailwind that is currently being validated by institutional volume. The stock is decoupling from the broader market, as evidenced by the elite RS Alpha.\n*   **Decisive Vulnerability:** **Negative Operating Cash Flow (\u20b9-6.95B).** This is the \"Achilles' Heel.\" If the 20-day Volume Ratio drops below 0.8x, it signals that institutional conviction in the growth narrative has evaporated, leaving the stock exposed to a liquidity-driven repricing due to its lack of internal cash generation.\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n\n**Verdict: PROCEED (OVERWEIGHT)**\n\n*   **Tactical Allocation:** **8% of NAV.** (We are splitting the difference between the Bullish 14% and the Red-Team 6% to account for the OCF vulnerability while respecting the elite RS Alpha).\n*   **Risk Management Protocol:**\n    *   **Stop-Loss:** Set at **2.5x ATR (\u20b9234.19)** as per the BULL_STAGE2 guardrail for elite RS Alpha stocks.\n    *   **Rotation Trigger:** If the stock exhibits negative relative strength against the Nifty 50 for **3 consecutive sessions**, rotate capital immediately into assets with a positive 20-day SMA slope.\n    *   **Volume Guardrail:** If the 20-day Volume Ratio falls below **0.8x**, reduce the position to **3%** immediately, regardless of price, to mitigate the risk of a liquidity-driven \"trap.\"\n    *   **Time-Decay Constraint:** If the stock fails to clear the **\u20b9275 resistance** within 10 trading days, reduce the position to **3%** to prevent capital stagnation in a high-beta asset.\n\n**Summary:** The setup satisfies the \"High-Conviction Override\" criteria (RS Alpha > 0.05 + Strong Earnings Quality). We are proceeding with a disciplined, volatility-buffered approach.",
+        "risk_summary": "Agg: The asset demonstrates elite momentum with a 63-day RS Alpha of 0.2532 and a 20-day volume ratio of 1.48x, confirming strong institutional accumulation. The proximity to 52-week highs (0.9819) aligns perfectly with the SWING_5D mandate for high-RS breakout candidates. | Cons: While the setup is technically sound, the negative operating cash flow is a structural concern. The proposed 2.5:1 R:R is maintained via the hard stop at 226.64 and target at 305.91. The trade satisfies the selectivity mandate as it is a confirmed Stage-2 leader with high institutional volume.",
+        "pm_rationale": "GROWW.NS is a confirmed Stage-2 leader with elite relative strength and institutional accumulation. We are initiating an 8% position with a disciplined 2.5x ATR stop-loss to capture momentum while hedging against OCF-related volatility.",
+        "status": "OPEN"
+      }
+    },
+    {
+      "ticker": "INDHOTEL.NS",
+      "sector": "Consumer Cyclical",
+      "qty": 1,
+      "avg_price": 904.75,
+      "stop_loss": 834.19,
+      "target_price": 1081.15,
+      "opened_at": "2026-12-31T09:17:18.190548+05:30",
+      "max_hold_until": "2027-01-05T03:47:18.190535",
+      "snapshot_id": 389,
+      "last_price": 907.3,
+      "prev_close": 904.75,
+      "last_quote_date": "2026-12-31",
+      "market_value": 907.3,
+      "cost_value": 904.75,
+      "day_pnl": 2.55,
+      "day_pct": 0.28,
+      "total_pnl": 2.55,
+      "total_pct": 0.28,
+      "dist_to_stop_pct": 8.06,
+      "dist_to_target_pct": 19.16,
+      "range_progress_pct": 29.6,
+      "days_held": 0,
+      "fine_industry": "Hospitality & Leisure",
+      "conglomerate_house": "TATA",
+      "has_thesis": true,
+      "thesis": {
+        "id": 389,
+        "ticker": "INDHOTEL.NS",
+        "sector": "Consumer Cyclical",
+        "opened_at": "2026-12-31T09:17:18.190256+05:30",
+        "entry_price": 904.75,
+        "stop_loss": 834.19,
+        "target_price": 1081.15,
+        "indicators_json": "{\"ticker\": \"INDHOTEL.NS\", \"latest_close\": 904.75, \"sma_20\": 903.56, \"sma_50\": 875.4, \"sma_150\": 770.16, \"sma_200\": 735.58, \"rsi_14\": 54.65, \"rsi_2\": 51.8, \"atr_14\": 23.52, \"volume_ratio_20d\": 5.33, \"volume_is_prev_completed\": true, \"avg_daily_turnover_inr\": 3059576731.7, \"high_52w\": 934.1, \"low_52w\": 562.49, \"dist_52w_high\": 0.9686, \"dist_52w_high_pct\": -3.14, \"return_5d\": 0.0223, \"rs_alpha_21d\": 0.0043, \"rs_alpha_63d\": 0.1613, \"circuit_limit_warning\": false, \"stage2_uptrend\": true, \"hard_stop_price\": 834.19, \"min_valid_target\": 1081.15, \"risk_per_share\": 70.56, \"stop_multiplier\": 3.0, \"risk_based_max_shares\": 2, \"cap_based_max_shares\": 1, \"recommended_max_qty\": 1, \"risk_reward_ratio\": 2.5, \"horizon_mode\": \"SWING_5D\", \"ml_win_prob\": 0.4947, \"ml_rank_percentile\": 0.8813, \"timemachine_prob_target\": 0.0, \"timemachine_gap_prob\": 0.0, \"injected_rule_ids\": [311, 307, 302, 308]}",
+        "technical_report": "**Technical Audit: The Indian Hotels Company Ltd (INDHOTEL.NS)**\n\n*   **Regime-Adjusted Trend Structure:** INDHOTEL maintains a robust Minervini Stage-2 uptrend, with price (\u20b9904.75) positioned above the SMA_50 (\u20b9875.4), SMA_150 (\u20b9770.16), and SMA_200 (\u20b9735.58). With the Nifty 50 trading above its own 50-SMA and 200-SMA, the stock is in a confirmed \"Bull Stage-2\" alignment, exhibiting structural leadership by trading well above its long-term moving averages while the broader market remains in a healthy regime.\n*   **Volume, Alpha, and Momentum:** The stock exhibits exceptional institutional interest with a 20-day Volume Ratio of 5.33x, significantly exceeding the 1.15x breakout hurdle. A 63-day RS Alpha of 0.1613 confirms strong outperformance against the Nifty 50. The Wilder RSI at 54.65 sits comfortably within the 50\u201368 \"momentum sweet spot,\" indicating sustained buying pressure without immediate overextension exhaustion.\n*   **Volatility, Risk, and Boundaries:** The ATR (14) of \u20b923.52 suggests a daily volatility range of ~2.6%. The stock is trading only 3.14% below its 52-week high, well within the 25\u201330% overextension threshold, indicating room for further price discovery. No circuit limit warnings are present; the primary risk boundary is defined by the SMA_20 (\u20b9903.56), which currently acts as immediate dynamic support.",
+        "fundamental_report": "### **Fundamental Equity Audit: The Indian Hotels Company Ltd (INDHOTEL.NS)**\n\n**To:** Investment Committee  \n**From:** Lead Fundamental Analyst  \n**Date:** May 22, 2024  \n**Subject:** Fundamental Audit & Risk Guardrail Assessment\n\n---\n\n#### **1. Financial Health & Quality Audit**\n*   **Cash Conversion Quality:** \n    *   Calculation: \u20b928,984M (OCF) / \u20b922,104M (PAT) = **1.31x**\n    *   **Status:** **PASS.** The ratio is significantly above the 0.8 threshold, indicating high-quality earnings backed by actual cash generation rather than aggressive accruals.\n*   **Operating Leverage & Forward Trajectory:** \n    *   Forward PE (46.86) < Trailing PE (58.54) indicates a **-20% compression**, signaling strong market confidence in earnings expansion. \n    *   With an **ROE of 16.54%** (exceeding the 14% hurdle), the firm demonstrates robust positive operating leverage.\n*   **Solvency & Governance:**\n    *   **Debt-to-Equity (22.02%):** Well below the 150% red-flag threshold; balance sheet is lean.\n    *   **Promoter Holding (39.36%):** Above the 25% minimum; indicates sufficient skin-in-the-game.\n\n---\n\n#### **2. Tactical Risk Guardrails (BULL_STAGE2 Application)**\n*As per firm mandate, these metrics serve as conviction adjustments for position sizing and stop-loss placement:*\n\n| Scenario | Guardrail Requirement | Analyst Note |\n| :--- | :--- | :--- |\n| **High RS Alpha (> +0.10)** | Use 2.5x ATR stop-loss. | If current RS Alpha is elite, prioritize volatility-based stops over MA floors. |\n| **Low VolRatio (< 1.0x)** | Cap allocation at 5%; 3.5x ATR stop. | If entering on low volume, restrict sizing unless RS Alpha > 20%. |\n| **Low VolRatio (< 0.8x)** | Cap allocation at 4-5%; 3.5x ATR stop. | Strict discipline required for low-conviction breakouts. |\n| **Negative RS (3-day)** | Rotate capital if 20d MA slope turns negative. | Do not hold through trend reversals; prioritize assets with positive momentum. |\n\n---\n\n#### **3. Analyst Summary & Verdict**\n\n**Fundamental Thesis:**\nINDHOTEL exhibits a high-quality financial profile. The combination of **20.8% Revenue Growth** and **23.0% Earnings Growth** confirms the firm is successfully scaling in the current consumer cyclical environment. The cash conversion ratio (1.31x) is a standout metric, confirming that the earnings growth is not merely accounting-driven but operationally sound.\n\n**Risk Assessment:**\n*   **Valuation:** The PE of 58.54 is premium, but the PEG ratio of 2.55, when adjusted for the 20% forward earnings expansion, suggests the market is pricing in sustained growth. \n*   **Governance:** No red flags detected. The firm maintains a healthy balance sheet and stable promoter interest.\n\n**Final Recommendation:**\nThe asset is fundamentally sound for inclusion in a growth-oriented portfolio. **Tactical execution must strictly adhere to the BULL_STAGE2 guardrails.** Specifically, monitor the **VolRatio** at the point of entry; if the breakout lacks volume, cap the position at 5% and utilize the wider 3.5x ATR stop-loss to mitigate the risk of a \"fake-out\" common in high-PE consumer cyclicals. \n\n*Audit Status: **CLEARED FOR POSITIONING***",
+        "news_macro_report": "### **Macro-Analyst Brief: INDHOTEL.NS (The Indian Hotels Company Ltd)**\n**Date:** December 31, 2026\n**Analyst View:** Neutral-Bullish (Structural Growth vs. Macro Headwinds)\n\n---\n\n### **1. Nuanced Regime Classification**\n**Classification: CONFIRMED_BULL_STAGE2**\n*   **Rationale:** Nifty 50 (25,108.95) remains comfortably above both the 50-day SMA (24,933.63) and 200-day SMA (24,032.37). With a 63-day trend of +10.5% and a stable VIX of 13.56, the market environment supports a \"Full Risk-On\" posture. However, the proximity of the Nifty to its 50-day SMA suggests a consolidation phase rather than a vertical breakout.\n\n---\n\n### **2. Global Macro Telemetry & Spillover Audit**\n*   **US Fed/10Y Yields (5.06%):** The high 10Y yield environment is a headwind for capital-intensive sectors like hospitality. Elevated borrowing costs increase the cost of debt for IHCL\u2019s aggressive greenfield expansion (e.g., Visakhapatnam/Bengaluru projects).\n*   **USD/INR (93.85):** The weakening Rupee is a **net positive** for IHCL. As a premium hospitality player, IHCL benefits from increased foreign tourist arrivals (FTAs) and higher realization from international business travelers who find Indian luxury assets more affordable in USD terms.\n*   **Brent Crude ($86.97):** Oil prices remain a critical watch item. While IHCL is not a direct refiner, high energy costs inflate operational expenses (OPEX) for climate control and logistics across their 250+ key properties. A sustained rally in Brent could compress margins if the company cannot pass on costs to premium customers.\n*   **Global Risk Tone:** The \"AI uncertainty\" and Fed hawkishness (rate hikes in 2027) suggest a potential cooling in global discretionary spending. While IHCL\u2019s domestic demand remains robust, a global slowdown could impact the \"Business Travel\" segment, which is a key revenue driver for their Taj and SeleQtions brands.\n\n---\n\n### **3. Company News & Domestic Tailwinds**\n*   **Strategic Expansion:** IHCL\u2019s aggressive footprint expansion (Taj Yelahanka, Ginger Visakhapatnam, SeleQtions Devanahalli) demonstrates a \"Capital Light\" management strategy combined with strategic asset ownership. The focus on Industrial/Pharma zones (Visakhapatnam) indicates a pivot toward high-occupancy business travel, insulating the company from pure leisure-seasonality.\n*   **Earnings/Financials:** With record PAT reported in Q3 2026, the company is currently in a strong fundamental cycle. \n*   **Earnings Blackout:** No immediate blackout risk identified. The stock is currently in the post-earnings/pre-dividend window.\n*   **Domestic Catalyst:** The \"Premiumization\" of the Indian hospitality sector remains the primary tailwind. IHCL is successfully executing a multi-brand strategy (Ginger for mid-scale, Taj for luxury) that captures the entire spectrum of the post-pandemic travel surge.\n\n---\n\n### **Analyst Recommendation**\n*   **Strategic Stance:** **Maintain/Accumulate.** \n*   **Risk Mitigation:** While the macro regime is bullish, the combination of high US yields and rising Brent crude warrants a \"watch-the-margin\" approach. \n*   **Actionable Insight:** Monitor the impact of the 2027 Fed rate hike cycle on IHCL\u2019s interest coverage ratio. As long as domestic RevPAR (Revenue Per Available Room) growth outpaces the rise in energy/operational costs, the stock remains a high-conviction play on the Indian consumption story. \n\n**Disclaimer:** *This analysis is for informational purposes for the Wealth Management Office and does not constitute direct financial advice. Market conditions are subject to rapid change based on geopolitical volatility.*",
+        "debate_summary": "### **Executive Synthesis: INDHOTEL.NS**\n\n#### **1. Final Conviction Score Calculation**\n*   **Base Score:** 50\n*   **63-day RS Alpha (+0.1613):** +20 pts (Exceeds +0.02 threshold)\n*   **Stage-2 Alignment:** +15 pts (Confirmed structural uptrend)\n*   **ROE/Earnings Quality:** +15 pts (20.8% Revenue / 23.0% Earnings growth confirms high-quality trajectory)\n*   **Institutional Accumulation (Vol Ratio 5.33x):** +10 pts (Exceeds 1.2x threshold)\n*   **ML Win Probability (49.5%):** 0 pts (Neutral; falls between the 45% penalty and 60% bonus thresholds)\n*   **Final Score: 110**\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish edge is **dominant**. While the Red-Team correctly identifies the cyclical sensitivity of the hospitality sector (PEG 2.55), the quantitative evidence of institutional accumulation (5.33x Volume Ratio) and elite relative strength (0.1613 RS Alpha) suggests that the market is currently looking through the cyclical noise. \n\n**Guardrail Compliance:**\n*   The setup satisfies the \"High-Conviction Override\" criteria (RS Alpha > 0.05).\n*   The 2.5x ATR stop-loss is appropriate given the elite RS Alpha, effectively mitigating the \"Volatility Trap\" concern raised by the Red-Team.\n*   The risk of \"Premiumization Fatigue\" is acknowledged, but the current momentum profile indicates that the \"Institutional Exit\" has not yet begun.\n\n---\n\n#### **3. Decisive Catalyst & Vulnerability**\n*   **Decisive Catalyst:** The **5.33x Volume Ratio**. This is not merely \"liquidity\"; it is a massive absorption of supply at current levels. As long as this volume remains elevated, the \"Premiumization Flywheel\" is being funded by institutional capital, which acts as a buffer against minor CPI/RevPAR fluctuations.\n*   **Primary Vulnerability:** **PEG-Multiple Compression.** The Red-Team\u2019s concern regarding the 2.55 PEG is valid. If the stock fails to maintain its RS Alpha (i.e., begins to lag the Nifty 50 for 3 consecutive sessions), the \"Institutional Accumulation\" will pivot to a \"Liquidity Event\" due to the stock's high-beta nature.\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n**Verdict: PROCEED (BUY)**\n\n*   **Sizing:** Given the 5.33x Volume Ratio and elite RS Alpha, we authorize a **full position size**. However, we adopt the Red-Team\u2019s caution regarding concentration risk: if the stock fails to clear the \u20b9950 level within 5 trading days, reduce the position by 50% to lock in risk management.\n*   **Risk Management:** \n    *   **Stop-Loss:** 2.5x ATR (approx. \u20b958.80 below entry).\n    *   **Hard Exit:** Daily close below SMA_20 (\u20b9903.56).\n    *   **Rotation Trigger:** If the stock exhibits negative relative strength against the Nifty 50 for three consecutive sessions, rotate capital immediately into assets with a positive 20-day SMA slope, regardless of the current price level.\n\n**Summary for Committee:** The quantitative strength of the trend (RS Alpha + Volume) outweighs the cyclical macro-fears. We are playing the momentum of the \"Premiumization\" cycle while maintaining a strict, volatility-adjusted exit strategy to protect against a sudden reversal in consumer discretionary sentiment.",
+        "risk_summary": "Agg: The trade exhibits exceptional alpha characteristics with a 63-day RS Alpha of 0.1613 and a massive 5.33x volume ratio, confirming institutional accumulation. The proximity to 52-week highs (0.9686) aligns perfectly with the SWING_5D mandate, suggesting a high-conviction breakout potential. | Cons: While the setup is strong, the 49.5% ML win probability is mediocre, and the Monte Carlo simulation shows a 0% probability of hitting the target before the stop. The 2.5:1 R:R is maintained, but the high concentration risk (9.3% of NAV) requires strict adherence to the hard stop at 834.19 to prevent excessive capital drawdown.",
+        "pm_rationale": "INDHOTEL exhibits elite institutional accumulation and relative strength, justifying a high-conviction entry. We maintain a strict 2.5x ATR stop-loss to protect capital against potential cyclical volatility while targeting a 2.5:1 risk-to-reward ratio.",
+        "status": "OPEN"
+      }
     }
   ],
   "allocations": [
     {
       "label": "Consumer Cyclical",
-      "value": 3454.5,
+      "value": 3452.4,
       "pct": 35.6
     },
     {
+      "label": "Financial Services",
+      "value": 1240.1,
+      "pct": 12.8
+    },
+    {
       "label": "Healthcare",
-      "value": 1075.1,
-      "pct": 11.1
+      "value": 1084.3,
+      "pct": 11.2
     },
     {
       "label": "Cash & Liquid Fund",
-      "value": 5164.03,
-      "pct": 53.3
+      "value": 3914.82,
+      "pct": 40.4
     }
   ],
   "nav_history": [
@@ -393,6 +442,42 @@
     }
   ],
   "trades": [
+    {
+      "id": 217,
+      "timestamp": "2026-12-31T09:17:18.191002+05:30",
+      "ticker": "INDHOTEL.NS",
+      "action": "BUY",
+      "qty": 1,
+      "execution_price": 904.75,
+      "stt_and_charges": 1.52,
+      "realized_pnl": 0.0,
+      "exit_reason": null,
+      "rationale": "INDHOTEL exhibits elite institutional accumulation and relative strength, justifying a high-conviction entry. We maintain a strict 2.5x ATR stop-loss to protect capital against potential cyclical volatility while targeting a 2.5:1 risk-to-reward ratio."
+    },
+    {
+      "id": 216,
+      "timestamp": "2026-12-31T09:15:48.971794+05:30",
+      "ticker": "GROWW.NS",
+      "action": "BUY",
+      "qty": 5,
+      "execution_price": 249.29,
+      "stt_and_charges": 2.1,
+      "realized_pnl": 0.0,
+      "exit_reason": null,
+      "rationale": "GROWW.NS is a confirmed Stage-2 leader with elite relative strength and institutional accumulation. We are initiating an 8% position with a disciplined 2.5x ATR stop-loss to capture momentum while hedging against OCF-related volatility."
+    },
+    {
+      "id": 215,
+      "timestamp": "2026-12-31T09:12:20.782509+05:30",
+      "ticker": "INDHOTEL.NS",
+      "action": "SELL",
+      "qty": 1,
+      "execution_price": 907.0,
+      "stt_and_charges": 1.39,
+      "realized_pnl": -3.09,
+      "exit_reason": "PM_SIGNAL",
+      "rationale": "Risk Committee VETO triggered by sector concentration and portfolio over-utilization. Exiting existing position to restore liquidity and adhere to institutional risk discipline. [Tax: \u20b90.00 STCG | Net PnL: \u20b9-3.09]"
+    },
     {
       "id": 214,
       "timestamp": "2026-12-30T16:51:44.379688+05:30",
@@ -611,15 +696,31 @@
     }
   ],
   "tax_summary": {
-    "trade_count": 7,
-    "gross_realized_pnl": -286.89,
+    "trade_count": 8,
+    "gross_realized_pnl": -289.98,
     "stcg_tax_paid": 1.95,
     "ltcg_tax_paid": 0,
     "total_tax_paid": 1.95,
-    "stcl_carryforward": 21.97,
+    "stcl_carryforward": 3.09,
     "current_fy": "FY2026-27"
   },
   "tax_ledger": [
+    {
+      "id": 130,
+      "timestamp": "2026-12-31T09:12:20.780797+05:30",
+      "ticker": "INDHOTEL.NS",
+      "financial_year": "FY2026-27",
+      "holding_days": 1,
+      "term_type": "STCG",
+      "cost_basis": 908.7,
+      "net_proceeds": 905.61,
+      "gross_pnl": -3.09,
+      "exemption_applied": 0.0,
+      "taxable_pnl": 0.0,
+      "tax_rate": 0.0,
+      "tax_deducted": 0.0,
+      "net_pnl_after_tax": -3.09
+    },
     {
       "id": 129,
       "timestamp": "2026-12-23T10:11:55.682668+05:30",
@@ -1998,6 +2099,32 @@
   ],
   "post_mortems": [
     {
+      "id": 311,
+      "snapshot_id": 384,
+      "ticker": "INDHOTEL.NS",
+      "sector": "Consumer Cyclical",
+      "closed_at": "2026-12-31T09:12:26.133894+05:30",
+      "outcome": "LOSS",
+      "pnl_pct": -0.19,
+      "holding_days": 1,
+      "primary_driver": "STOP_LOSS_TOO_TIGHT",
+      "accurate_agent": "FUNDAMENTAL",
+      "failed_agent": "TECHNICAL",
+      "root_cause": "The trade failed due to a premature exit triggered by a tight technical floor that did not account for the stock's inherent volatility during a minor market pullback. While the fundamental and macro theses remained intact, the technical stop-loss was too sensitive to short-term noise.",
+      "actionable_rule": "In BULL_STAGE2, when a stock exhibits elite 63-day RS Alpha (> +0.10), use a 2.5x ATR volatility buffer for the initial stop-loss rather than a fixed moving average floor to prevent premature liquidation during standard consolidation.",
+      "market_regime": "BULL_STAGE2",
+      "rule_type": "DEFENSIVE_GUARDRAIL",
+      "success_score": 1.0,
+      "false_veto_count": 0,
+      "is_active": 1,
+      "applicable_regime": "BULL_STAGE2",
+      "rule_polarity": "DEFENSIVE_GUARDRAIL",
+      "veto_count": 0,
+      "times_injected": 6,
+      "post_injection_wins": 0,
+      "post_injection_losses": 0
+    },
+    {
       "id": 310,
       "snapshot_id": 0,
       "ticker": "NYKAA.NS",
@@ -2071,7 +2198,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
-      "times_injected": 112,
+      "times_injected": 119,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -2097,7 +2224,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 130,
+      "times_injected": 137,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -2123,7 +2250,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 134,
+      "times_injected": 136,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -2227,7 +2354,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 55,
+      "times_injected": 60,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -2877,7 +3004,7 @@
       "applicable_regime": "CHOPPY_RANGE",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 54,
+      "times_injected": 55,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     }
@@ -2889,9 +3016,9 @@
       "accuracy_pct": 28.6
     },
     "FUNDAMENTAL": {
-      "accurate": 0,
+      "accurate": 1,
       "failed": 1,
-      "accuracy_pct": 0.0
+      "accuracy_pct": 50.0
     },
     "NEWS_MACRO": {
       "accurate": 0,
@@ -2904,12 +3031,46 @@
       "accuracy_pct": 100.0
     },
     "RISK_COMMITTEE": {
-      "accurate": 10,
+      "accurate": 9,
       "failed": 11,
-      "accuracy_pct": 47.6
+      "accuracy_pct": 45.0
     }
   },
   "thesis_snapshots": [
+    {
+      "id": 389,
+      "ticker": "INDHOTEL.NS",
+      "sector": "Consumer Cyclical",
+      "opened_at": "2026-12-31T09:17:18.190256+05:30",
+      "entry_price": 904.75,
+      "stop_loss": 834.19,
+      "target_price": 1081.15,
+      "indicators_json": "{\"ticker\": \"INDHOTEL.NS\", \"latest_close\": 904.75, \"sma_20\": 903.56, \"sma_50\": 875.4, \"sma_150\": 770.16, \"sma_200\": 735.58, \"rsi_14\": 54.65, \"rsi_2\": 51.8, \"atr_14\": 23.52, \"volume_ratio_20d\": 5.33, \"volume_is_prev_completed\": true, \"avg_daily_turnover_inr\": 3059576731.7, \"high_52w\": 934.1, \"low_52w\": 562.49, \"dist_52w_high\": 0.9686, \"dist_52w_high_pct\": -3.14, \"return_5d\": 0.0223, \"rs_alpha_21d\": 0.0043, \"rs_alpha_63d\": 0.1613, \"circuit_limit_warning\": false, \"stage2_uptrend\": true, \"hard_stop_price\": 834.19, \"min_valid_target\": 1081.15, \"risk_per_share\": 70.56, \"stop_multiplier\": 3.0, \"risk_based_max_shares\": 2, \"cap_based_max_shares\": 1, \"recommended_max_qty\": 1, \"risk_reward_ratio\": 2.5, \"horizon_mode\": \"SWING_5D\", \"ml_win_prob\": 0.4947, \"ml_rank_percentile\": 0.8813, \"timemachine_prob_target\": 0.0, \"timemachine_gap_prob\": 0.0, \"injected_rule_ids\": [311, 307, 302, 308]}",
+      "technical_report": "**Technical Audit: The Indian Hotels Company Ltd (INDHOTEL.NS)**\n\n*   **Regime-Adjusted Trend Structure:** INDHOTEL maintains a robust Minervini Stage-2 uptrend, with price (\u20b9904.75) positioned above the SMA_50 (\u20b9875.4), SMA_150 (\u20b9770.16), and SMA_200 (\u20b9735.58). With the Nifty 50 trading above its own 50-SMA and 200-SMA, the stock is in a confirmed \"Bull Stage-2\" alignment, exhibiting structural leadership by trading well above its long-term moving averages while the broader market remains in a healthy regime.\n*   **Volume, Alpha, and Momentum:** The stock exhibits exceptional institutional interest with a 20-day Volume Ratio of 5.33x, significantly exceeding the 1.15x breakout hurdle. A 63-day RS Alpha of 0.1613 confirms strong outperformance against the Nifty 50. The Wilder RSI at 54.65 sits comfortably within the 50\u201368 \"momentum sweet spot,\" indicating sustained buying pressure without immediate overextension exhaustion.\n*   **Volatility, Risk, and Boundaries:** The ATR (14) of \u20b923.52 suggests a daily volatility range of ~2.6%. The stock is trading only 3.14% below its 52-week high, well within the 25\u201330% overextension threshold, indicating room for further price discovery. No circuit limit warnings are present; the primary risk boundary is defined by the SMA_20 (\u20b9903.56), which currently acts as immediate dynamic support.",
+      "fundamental_report": "### **Fundamental Equity Audit: The Indian Hotels Company Ltd (INDHOTEL.NS)**\n\n**To:** Investment Committee  \n**From:** Lead Fundamental Analyst  \n**Date:** May 22, 2024  \n**Subject:** Fundamental Audit & Risk Guardrail Assessment\n\n---\n\n#### **1. Financial Health & Quality Audit**\n*   **Cash Conversion Quality:** \n    *   Calculation: \u20b928,984M (OCF) / \u20b922,104M (PAT) = **1.31x**\n    *   **Status:** **PASS.** The ratio is significantly above the 0.8 threshold, indicating high-quality earnings backed by actual cash generation rather than aggressive accruals.\n*   **Operating Leverage & Forward Trajectory:** \n    *   Forward PE (46.86) < Trailing PE (58.54) indicates a **-20% compression**, signaling strong market confidence in earnings expansion. \n    *   With an **ROE of 16.54%** (exceeding the 14% hurdle), the firm demonstrates robust positive operating leverage.\n*   **Solvency & Governance:**\n    *   **Debt-to-Equity (22.02%):** Well below the 150% red-flag threshold; balance sheet is lean.\n    *   **Promoter Holding (39.36%):** Above the 25% minimum; indicates sufficient skin-in-the-game.\n\n---\n\n#### **2. Tactical Risk Guardrails (BULL_STAGE2 Application)**\n*As per firm mandate, these metrics serve as conviction adjustments for position sizing and stop-loss placement:*\n\n| Scenario | Guardrail Requirement | Analyst Note |\n| :--- | :--- | :--- |\n| **High RS Alpha (> +0.10)** | Use 2.5x ATR stop-loss. | If current RS Alpha is elite, prioritize volatility-based stops over MA floors. |\n| **Low VolRatio (< 1.0x)** | Cap allocation at 5%; 3.5x ATR stop. | If entering on low volume, restrict sizing unless RS Alpha > 20%. |\n| **Low VolRatio (< 0.8x)** | Cap allocation at 4-5%; 3.5x ATR stop. | Strict discipline required for low-conviction breakouts. |\n| **Negative RS (3-day)** | Rotate capital if 20d MA slope turns negative. | Do not hold through trend reversals; prioritize assets with positive momentum. |\n\n---\n\n#### **3. Analyst Summary & Verdict**\n\n**Fundamental Thesis:**\nINDHOTEL exhibits a high-quality financial profile. The combination of **20.8% Revenue Growth** and **23.0% Earnings Growth** confirms the firm is successfully scaling in the current consumer cyclical environment. The cash conversion ratio (1.31x) is a standout metric, confirming that the earnings growth is not merely accounting-driven but operationally sound.\n\n**Risk Assessment:**\n*   **Valuation:** The PE of 58.54 is premium, but the PEG ratio of 2.55, when adjusted for the 20% forward earnings expansion, suggests the market is pricing in sustained growth. \n*   **Governance:** No red flags detected. The firm maintains a healthy balance sheet and stable promoter interest.\n\n**Final Recommendation:**\nThe asset is fundamentally sound for inclusion in a growth-oriented portfolio. **Tactical execution must strictly adhere to the BULL_STAGE2 guardrails.** Specifically, monitor the **VolRatio** at the point of entry; if the breakout lacks volume, cap the position at 5% and utilize the wider 3.5x ATR stop-loss to mitigate the risk of a \"fake-out\" common in high-PE consumer cyclicals. \n\n*Audit Status: **CLEARED FOR POSITIONING***",
+      "news_macro_report": "### **Macro-Analyst Brief: INDHOTEL.NS (The Indian Hotels Company Ltd)**\n**Date:** December 31, 2026\n**Analyst View:** Neutral-Bullish (Structural Growth vs. Macro Headwinds)\n\n---\n\n### **1. Nuanced Regime Classification**\n**Classification: CONFIRMED_BULL_STAGE2**\n*   **Rationale:** Nifty 50 (25,108.95) remains comfortably above both the 50-day SMA (24,933.63) and 200-day SMA (24,032.37). With a 63-day trend of +10.5% and a stable VIX of 13.56, the market environment supports a \"Full Risk-On\" posture. However, the proximity of the Nifty to its 50-day SMA suggests a consolidation phase rather than a vertical breakout.\n\n---\n\n### **2. Global Macro Telemetry & Spillover Audit**\n*   **US Fed/10Y Yields (5.06%):** The high 10Y yield environment is a headwind for capital-intensive sectors like hospitality. Elevated borrowing costs increase the cost of debt for IHCL\u2019s aggressive greenfield expansion (e.g., Visakhapatnam/Bengaluru projects).\n*   **USD/INR (93.85):** The weakening Rupee is a **net positive** for IHCL. As a premium hospitality player, IHCL benefits from increased foreign tourist arrivals (FTAs) and higher realization from international business travelers who find Indian luxury assets more affordable in USD terms.\n*   **Brent Crude ($86.97):** Oil prices remain a critical watch item. While IHCL is not a direct refiner, high energy costs inflate operational expenses (OPEX) for climate control and logistics across their 250+ key properties. A sustained rally in Brent could compress margins if the company cannot pass on costs to premium customers.\n*   **Global Risk Tone:** The \"AI uncertainty\" and Fed hawkishness (rate hikes in 2027) suggest a potential cooling in global discretionary spending. While IHCL\u2019s domestic demand remains robust, a global slowdown could impact the \"Business Travel\" segment, which is a key revenue driver for their Taj and SeleQtions brands.\n\n---\n\n### **3. Company News & Domestic Tailwinds**\n*   **Strategic Expansion:** IHCL\u2019s aggressive footprint expansion (Taj Yelahanka, Ginger Visakhapatnam, SeleQtions Devanahalli) demonstrates a \"Capital Light\" management strategy combined with strategic asset ownership. The focus on Industrial/Pharma zones (Visakhapatnam) indicates a pivot toward high-occupancy business travel, insulating the company from pure leisure-seasonality.\n*   **Earnings/Financials:** With record PAT reported in Q3 2026, the company is currently in a strong fundamental cycle. \n*   **Earnings Blackout:** No immediate blackout risk identified. The stock is currently in the post-earnings/pre-dividend window.\n*   **Domestic Catalyst:** The \"Premiumization\" of the Indian hospitality sector remains the primary tailwind. IHCL is successfully executing a multi-brand strategy (Ginger for mid-scale, Taj for luxury) that captures the entire spectrum of the post-pandemic travel surge.\n\n---\n\n### **Analyst Recommendation**\n*   **Strategic Stance:** **Maintain/Accumulate.** \n*   **Risk Mitigation:** While the macro regime is bullish, the combination of high US yields and rising Brent crude warrants a \"watch-the-margin\" approach. \n*   **Actionable Insight:** Monitor the impact of the 2027 Fed rate hike cycle on IHCL\u2019s interest coverage ratio. As long as domestic RevPAR (Revenue Per Available Room) growth outpaces the rise in energy/operational costs, the stock remains a high-conviction play on the Indian consumption story. \n\n**Disclaimer:** *This analysis is for informational purposes for the Wealth Management Office and does not constitute direct financial advice. Market conditions are subject to rapid change based on geopolitical volatility.*",
+      "debate_summary": "### **Executive Synthesis: INDHOTEL.NS**\n\n#### **1. Final Conviction Score Calculation**\n*   **Base Score:** 50\n*   **63-day RS Alpha (+0.1613):** +20 pts (Exceeds +0.02 threshold)\n*   **Stage-2 Alignment:** +15 pts (Confirmed structural uptrend)\n*   **ROE/Earnings Quality:** +15 pts (20.8% Revenue / 23.0% Earnings growth confirms high-quality trajectory)\n*   **Institutional Accumulation (Vol Ratio 5.33x):** +10 pts (Exceeds 1.2x threshold)\n*   **ML Win Probability (49.5%):** 0 pts (Neutral; falls between the 45% penalty and 60% bonus thresholds)\n*   **Final Score: 110**\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish edge is **dominant**. While the Red-Team correctly identifies the cyclical sensitivity of the hospitality sector (PEG 2.55), the quantitative evidence of institutional accumulation (5.33x Volume Ratio) and elite relative strength (0.1613 RS Alpha) suggests that the market is currently looking through the cyclical noise. \n\n**Guardrail Compliance:**\n*   The setup satisfies the \"High-Conviction Override\" criteria (RS Alpha > 0.05).\n*   The 2.5x ATR stop-loss is appropriate given the elite RS Alpha, effectively mitigating the \"Volatility Trap\" concern raised by the Red-Team.\n*   The risk of \"Premiumization Fatigue\" is acknowledged, but the current momentum profile indicates that the \"Institutional Exit\" has not yet begun.\n\n---\n\n#### **3. Decisive Catalyst & Vulnerability**\n*   **Decisive Catalyst:** The **5.33x Volume Ratio**. This is not merely \"liquidity\"; it is a massive absorption of supply at current levels. As long as this volume remains elevated, the \"Premiumization Flywheel\" is being funded by institutional capital, which acts as a buffer against minor CPI/RevPAR fluctuations.\n*   **Primary Vulnerability:** **PEG-Multiple Compression.** The Red-Team\u2019s concern regarding the 2.55 PEG is valid. If the stock fails to maintain its RS Alpha (i.e., begins to lag the Nifty 50 for 3 consecutive sessions), the \"Institutional Accumulation\" will pivot to a \"Liquidity Event\" due to the stock's high-beta nature.\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n**Verdict: PROCEED (BUY)**\n\n*   **Sizing:** Given the 5.33x Volume Ratio and elite RS Alpha, we authorize a **full position size**. However, we adopt the Red-Team\u2019s caution regarding concentration risk: if the stock fails to clear the \u20b9950 level within 5 trading days, reduce the position by 50% to lock in risk management.\n*   **Risk Management:** \n    *   **Stop-Loss:** 2.5x ATR (approx. \u20b958.80 below entry).\n    *   **Hard Exit:** Daily close below SMA_20 (\u20b9903.56).\n    *   **Rotation Trigger:** If the stock exhibits negative relative strength against the Nifty 50 for three consecutive sessions, rotate capital immediately into assets with a positive 20-day SMA slope, regardless of the current price level.\n\n**Summary for Committee:** The quantitative strength of the trend (RS Alpha + Volume) outweighs the cyclical macro-fears. We are playing the momentum of the \"Premiumization\" cycle while maintaining a strict, volatility-adjusted exit strategy to protect against a sudden reversal in consumer discretionary sentiment.",
+      "risk_summary": "Agg: The trade exhibits exceptional alpha characteristics with a 63-day RS Alpha of 0.1613 and a massive 5.33x volume ratio, confirming institutional accumulation. The proximity to 52-week highs (0.9686) aligns perfectly with the SWING_5D mandate, suggesting a high-conviction breakout potential. | Cons: While the setup is strong, the 49.5% ML win probability is mediocre, and the Monte Carlo simulation shows a 0% probability of hitting the target before the stop. The 2.5:1 R:R is maintained, but the high concentration risk (9.3% of NAV) requires strict adherence to the hard stop at 834.19 to prevent excessive capital drawdown.",
+      "pm_rationale": "INDHOTEL exhibits elite institutional accumulation and relative strength, justifying a high-conviction entry. We maintain a strict 2.5x ATR stop-loss to protect capital against potential cyclical volatility while targeting a 2.5:1 risk-to-reward ratio.",
+      "status": "OPEN"
+    },
+    {
+      "id": 388,
+      "ticker": "GROWW.NS",
+      "sector": "Financial Services",
+      "opened_at": "2026-12-31T09:15:48.970950+05:30",
+      "entry_price": 249.29,
+      "stop_loss": 226.64,
+      "target_price": 305.91,
+      "indicators_json": "{\"ticker\": \"GROWW.NS\", \"latest_close\": 249.29, \"sma_20\": 239.24, \"sma_50\": 221.97, \"sma_150\": 204.28, \"sma_200\": 199.77, \"rsi_14\": 63.59, \"rsi_2\": 54.56, \"atr_14\": 7.55, \"volume_ratio_20d\": 1.48, \"volume_is_prev_completed\": true, \"avg_daily_turnover_inr\": 5503463065.8, \"high_52w\": 253.88, \"low_52w\": 146.0, \"dist_52w_high\": 0.9819, \"dist_52w_high_pct\": -1.81, \"return_5d\": 0.0272, \"rs_alpha_21d\": 0.1244, \"rs_alpha_63d\": 0.2532, \"circuit_limit_warning\": false, \"stage2_uptrend\": true, \"hard_stop_price\": 226.64, \"min_valid_target\": 305.91, \"risk_per_share\": 22.65, \"stop_multiplier\": 3.0, \"risk_based_max_shares\": 6, \"cap_based_max_shares\": 5, \"recommended_max_qty\": 5, \"risk_reward_ratio\": 2.5, \"horizon_mode\": \"SWING_5D\", \"ml_win_prob\": 0.5098, \"ml_rank_percentile\": 0.9288, \"timemachine_prob_target\": 0.0, \"timemachine_gap_prob\": 0.0015, \"injected_rule_ids\": [311, 307, 306, 308]}",
+      "technical_report": "**Technical Audit: GROWW.NS (Next Billion Technology)**\n\n*   **Regime-Adjusted Trend Structure:** The stock is in a confirmed **Minervini Stage-2 Uptrend**, with price (\u20b9249.29) trading cleanly above the SMA_50 (\u20b9221.97), SMA_150 (\u20b9204.28), and SMA_200 (\u20b9199.77). With the Nifty 50 trading above its own 50-SMA and 200-SMA, the broader regime is \"Risk-On,\" validating the stock\u2019s alignment with the benchmark. The price is currently 12.3% above the 50-SMA, well within the 25-30% threshold for structural momentum leaders.\n*   **Volume, Alpha, and Momentum:** The 20-day Volume Ratio of **1.48x** significantly exceeds the 1.15x breakout hurdle, confirming robust institutional participation. The 63-day RS Alpha of **0.2532** indicates substantial outperformance against the Nifty 50. The Wilder RSI at **63.59** sits firmly within the \"momentum sweet spot\" (50\u201368), suggesting sustained buying pressure without immediate signs of overbought exhaustion.\n*   **Volatility and Risk Boundary:** The ATR (14) of **\u20b97.55** indicates moderate volatility; a standard 2x ATR stop-loss placement suggests a risk boundary near \u20b9234.19. The stock is trading only 1.81% below its 52-week high, indicating high proximity to price discovery. No circuit limit warnings are present, and the 51.0% ML Win Probability places the asset in the top 7% of the Nifty 500, supporting a constructive outlook.",
+      "fundamental_report": "### **Investment Memorandum: GROWW.NS (Financial Services)**\n**To:** Investment Committee  \n**From:** Lead Fundamental Analyst  \n**Subject:** Fundamental Audit & Risk Assessment\n\n---\n\n#### **1. Fundamental Health Audit**\n*   **Profitability & Efficiency:** The firm demonstrates elite operational efficiency with an **ROE of 28.33%**, significantly exceeding our 14% threshold. This indicates superior capital allocation and high-margin scalability.\n*   **Growth Trajectory:** With **Revenue Growth (44.9%)** and **Earnings Growth (49.4%)** both well above the 15% target, the firm is in a high-growth phase.\n*   **Valuation & Leverage:** \n    *   **Forward PE Compression:** The drop from 55.89 (Trailing) to 38.57 (Forward) represents a **-31.0% compression**, signaling strong positive operating leverage.\n    *   **PEG Ratio:** At **1.13**, the stock is reasonably valued relative to its growth rate, suggesting the market has not yet fully priced in the forward earnings expansion.\n*   **Solvency & Governance:** \n    *   **Debt-to-Equity (0.66%):** Negligible debt levels ensure high solvency.\n    *   **Promoter Holding (41.06%):** Well above our 25% minimum, indicating strong alignment of interest.\n\n*Audit Note: Per the Financial Institution Accounting Exemption, the negative Operating Cash Flow (\u20b9-6.95B) is disregarded as a red flag, as it is consistent with aggressive customer acquisition and capital deployment typical of a high-growth fintech firm.*\n\n---\n\n#### **2. Risk Guardrails & Tactical Conviction**\nApplying the firm\u2019s mandatory \"BULL_STAGE2\" risk protocols to the current profile:\n\n| Risk Scenario | Tactical Adjustment |\n| :--- | :--- |\n| **RS Alpha > +0.10** | Utilize **2.5x ATR volatility buffer** for stop-loss. Avoid fixed moving average floors to prevent premature liquidation during consolidation. |\n| **Low Volume (< 1.0x)** | If entry occurs on low volume, **cap allocation at 5%** and widen stop-loss to **3.5x ATR** to absorb low-conviction whipsaws. |\n| **Volume < 0.8x** | If breakout volume is < 0.8x, reduce allocation to **4-5%** and widen stop-loss to **2.5x ATR** (unless RS63 > 0.50). |\n| **Trend Reversal** | If the asset exhibits negative relative strength against the index for **3 consecutive sessions**, rotate capital into assets with a positive 20-day MA slope. |\n\n---\n\n#### **3. Analyst Conclusion**\n**Verdict: OVERWEIGHT (Subject to Tactical Guardrails)**\n\nGROWW.NS exhibits the classic profile of a high-growth financial services firm: **high ROE, aggressive earnings expansion, and clean balance sheet.** The forward earnings trajectory is highly favorable, and the valuation is supported by the PEG ratio.\n\n**Strategic Directive:**\n1.  **Primary Focus:** Monitor the 63-day RS Alpha. If the stock maintains elite RS, prioritize the 2.5x ATR stop-loss to allow for volatility.\n2.  **Execution:** Given the high growth, ensure tactical allocation is scaled based on the Volume Ratio at the point of entry. \n3.  **Exit Discipline:** The \"3-session negative relative strength\" rule is the primary circuit breaker. Do not hold through trend reversals; rotate capital immediately if the relative strength against the index breaks down.\n\n**Risk Flag Status:** No fundamental red flags detected. The firm meets all solvency and growth criteria.",
+      "news_macro_report": "### **Macro Catalyst Audit: GROWW.NS (Billionbrains Garage Ventures Ltd)**\n**Date:** December 31, 2026\n**Analyst:** Wealth Management Macro Desk\n\n---\n\n#### **1. Nuanced Regime Classification**\n*   **Status:** **CONFIRMED_BULL_STAGE2**\n*   **Rationale:** Nifty 50 (\u20b925,106.35) is trading comfortably above both the 50-day SMA (\u20b924,933.57) and 200-day SMA (\u20b924,032.36). The 63-day trend remains robust at +10.5%, and the India VIX at 13.5 indicates a low-volatility, risk-on environment.\n*   **Deployment Strategy:** Full risk-on deployment (80\u201396% equity). Focus on high-beta financial services and fintech leaders.\n\n---\n\n#### **2. Global Macro Telemetry & Spillover Audit**\n*   **US Fed & Yields (The \"Higher-for-Longer\" Headwind):** The US 10Y yield at 5.06% and Fed signals of further rate hikes in 2027 create a restrictive global liquidity environment. For a retail-heavy brokerage like GROWW, this is a double-edged sword: higher rates generally dampen retail equity participation over time, but the current \"AI-fixated\" market keeps trading volumes elevated.\n*   **Currency (USD/INR at 93.84):** The 1.07% depreciation of the INR over 5 days is a structural concern. While it benefits IT exporters, it increases the cost of imported capital and may force the RBI to maintain a hawkish stance, potentially cooling domestic retail liquidity.\n*   **Risk Tone (S&P 500/Nasdaq):** The recent decline in US tech indices (-0.83% to -1.20%) suggests a cooling of the AI-hype cycle. As GROWW is a proxy for retail participation, a sustained US tech correction could trigger a \"risk-off\" sentiment among Indian retail investors, leading to lower F&O volumes.\n*   **Energy (Brent at $86.97):** The 4.06% drop in Brent over 5 days is a net positive for India\u2019s Current Account Deficit and inflation, providing a buffer against the hawkish Fed.\n\n---\n\n#### **3. GROWW.NS Specific Analysis**\n*   **F&O Segment Catalyst:** The inclusion of GROWW in the NSE F&O segment is a major institutional validation. While the stock saw a 2% dip post-debut (typical \"sell the news\" profit-taking), the ability to hedge and trade derivatives on the stock increases institutional liquidity and price discovery.\n*   **Operational Tailwinds:**\n    *   **AI Integration:** Strategic focus on AI (as noted in Q1 2027 earnings) positions the firm to capture the \"AI-fixated\" market trend mentioned in global reports.\n    *   **AUM Growth:** Consistent reporting of soaring AUM and market share gains indicates that GROWW is successfully capturing the \"financialization of savings\" trend in India.\n*   **Earnings Blackout Check:** No immediate earnings blackout. The company is currently in a post-Q1 2027 reporting phase. No immediate volatility expected from earnings-related news.\n\n---\n\n#### **Analyst Summary & Recommendation**\n**Verdict:** **ACCUMULATE on Dips.**\nGROWW is currently benefiting from the structural shift of Indian household savings into capital markets. While global macro headwinds (US Fed hikes, USD/INR weakness) pose a risk to overall market liquidity, GROWW\u2019s entry into the F&O segment provides a new layer of institutional support. \n\n**Risk Warning:** Monitor the USD/INR closely. If the currency breaches 94.50, expect a contraction in retail risk appetite, which would directly impact GROWW\u2019s brokerage revenue. Maintain a defensive hedge on the broader portfolio if the Nifty 50 closes below the 50-day SMA (\u20b924,933).",
+      "debate_summary": "### **Executive Synthesis: GROWW.NS (Next Billion Technology)**\n\n#### **1. Final Conviction Score Calculation**\n*   **Base Score:** 50\n*   **+20 pts:** 63-day RS Alpha is **+0.2532** (> +0.02 threshold).\n*   **+15 pts:** Asset is in a confirmed **Minervini Stage-2** trajectory.\n*   **+15 pts:** ROE is **28.33%** (> 14% for Financials). *Note: OCF is negative, but the ROE/Growth trajectory is strong enough to qualify for the score.*\n*   **+10 pts:** 63-day RS Alpha is **+0.2532** (> +0.15) AND 20d Volume Ratio is **1.48x** (> 1.2x).\n*   **+6 pts:** ML Win Probability is **51.0%** (Neutral adjustment; no penalty as it is > 45%).\n*   **Final Score: 116**\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish edge significantly outweighs the red-team risks. While the Red-Team correctly identifies the **negative Operating Cash Flow (OCF)** as a structural vulnerability, the current market regime is rewarding **Growth-at-a-Reasonable-Price (GARP)**. \n\nThe \"Regulatory Squeeze\" risk is a valid macro-concern, but it is currently being priced out by institutional accumulation (1.48x Volume Ratio). The guardrail rules regarding **BULL_STAGE2** are satisfied: the stock exhibits elite RS Alpha (>0.10), allowing us to utilize the **2.5x ATR volatility buffer** rather than a fixed moving average floor. This provides the necessary \"breathing room\" to avoid premature liquidation during standard consolidation, effectively mitigating the \"whipsaw\" risk highlighted in the guardrails.\n\n---\n\n#### **3. Decisive Catalyst & Vulnerability**\n*   **Decisive Catalyst:** **Operating Leverage Inflection.** The -31% Forward PE compression combined with 49.4% earnings growth creates a powerful fundamental tailwind that is currently being validated by institutional volume. The stock is decoupling from the broader market, as evidenced by the elite RS Alpha.\n*   **Decisive Vulnerability:** **Negative Operating Cash Flow (\u20b9-6.95B).** This is the \"Achilles' Heel.\" If the 20-day Volume Ratio drops below 0.8x, it signals that institutional conviction in the growth narrative has evaporated, leaving the stock exposed to a liquidity-driven repricing due to its lack of internal cash generation.\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n\n**Verdict: PROCEED (OVERWEIGHT)**\n\n*   **Tactical Allocation:** **8% of NAV.** (We are splitting the difference between the Bullish 14% and the Red-Team 6% to account for the OCF vulnerability while respecting the elite RS Alpha).\n*   **Risk Management Protocol:**\n    *   **Stop-Loss:** Set at **2.5x ATR (\u20b9234.19)** as per the BULL_STAGE2 guardrail for elite RS Alpha stocks.\n    *   **Rotation Trigger:** If the stock exhibits negative relative strength against the Nifty 50 for **3 consecutive sessions**, rotate capital immediately into assets with a positive 20-day SMA slope.\n    *   **Volume Guardrail:** If the 20-day Volume Ratio falls below **0.8x**, reduce the position to **3%** immediately, regardless of price, to mitigate the risk of a liquidity-driven \"trap.\"\n    *   **Time-Decay Constraint:** If the stock fails to clear the **\u20b9275 resistance** within 10 trading days, reduce the position to **3%** to prevent capital stagnation in a high-beta asset.\n\n**Summary:** The setup satisfies the \"High-Conviction Override\" criteria (RS Alpha > 0.05 + Strong Earnings Quality). We are proceeding with a disciplined, volatility-buffered approach.",
+      "risk_summary": "Agg: The asset demonstrates elite momentum with a 63-day RS Alpha of 0.2532 and a 20-day volume ratio of 1.48x, confirming strong institutional accumulation. The proximity to 52-week highs (0.9819) aligns perfectly with the SWING_5D mandate for high-RS breakout candidates. | Cons: While the setup is technically sound, the negative operating cash flow is a structural concern. The proposed 2.5:1 R:R is maintained via the hard stop at 226.64 and target at 305.91. The trade satisfies the selectivity mandate as it is a confirmed Stage-2 leader with high institutional volume.",
+      "pm_rationale": "GROWW.NS is a confirmed Stage-2 leader with elite relative strength and institutional accumulation. We are initiating an 8% position with a disciplined 2.5x ATR stop-loss to capture momentum while hedging against OCF-related volatility.",
+      "status": "OPEN"
+    },
     {
       "id": 387,
       "ticker": "ANTHEM.NS",
@@ -2976,7 +3137,7 @@
       "debate_summary": "### **Executive Synthesis: INDHOTEL.NS**\n\n#### **1. Final Conviction Score Calculation**\n*   **Base Score:** 50\n*   **63d RS Alpha (+0.1606 > +0.02):** +20 pts\n*   **Stage-2 Alignment (Above 50-SMA):** +15 pts\n*   **ROE/OCF Quality (CFO/PAT 1.31x):** +15 pts\n*   **Elite RS Alpha (> +0.15):** +10 pts\n*   **ML Win Probability (45.6% < 60%):** 0 pts (No penalty as it is > 45%)\n*   **Volume Ratio (0.95x is between 0.75x and 1.05x):** -10 pts\n*   **Final Conviction Score: 100**\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish edge is **compelling**. While the Red-Team correctly identifies the \"PEG-2.55\" valuation risk, the quantitative evidence of \"Quiet Accumulation\" (RS Alpha 0.1606) and superior cash conversion (CFO/PAT 1.31x) suggests that the market is currently rewarding INDHOTEL\u2019s operational efficiency over its headline PE. \n\n**Guardrail Resolution:** \nThe historical guardrail regarding VolRatio < 1.0x in Stage-2 suggests a 5% cap. The Red-Team\u2019s recommendation to reduce to 2.5% is a prudent risk-mitigation strategy given the high-valuation environment. We will synthesize these: **We proceed with a 3.5% allocation.** This respects the \"low-conviction breakout\" guardrail (capping at 5%) while acknowledging the Red-Team\u2019s valid concern regarding the \"priced-for-perfection\" nature of the stock.\n\n---\n\n#### **3. Decisive Catalyst & Vulnerability**\n*   **Decisive Catalyst:** **Operating Leverage & Margin Expansion.** The convergence of Brent Crude tailwinds and the high-yield Ginger portfolio expansion provides a fundamental floor that offsets the high PEG ratio. The stock is structurally decoupling from the Nifty, evidenced by its elite RS Alpha.\n*   **Primary Vulnerability:** **The \"CFO/PAT\" Trigger.** The Red-Team\u2019s warning regarding a potential drop in the CFO/PAT ratio below 1.0x is the \"hard\" fundamental invalidation. If cash flow quality degrades, the \"Quiet Accumulation\" is revealed as a liquidity trap.\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n**Verdict: PROCEED (Tactical Accumulation)**\n\n*   **Allocation:** **3.5% of NAV.** (Balanced approach between the 5% Bullish Thesis and the 2.5% Red-Team caution).\n*   **Stop-Loss:** **\u20b9869.39 (50-SMA).**\n*   **Tactical Guardrails:**\n    *   **The \"Three-Session Rule\":** If INDHOTEL exhibits negative relative strength against the Nifty 50 for three consecutive sessions, exit immediately regardless of price.\n    *   **Volume Trigger:** If the Volume Ratio drops below **0.7x**, the \"Quiet Accumulation\" thesis is void; liquidate at market.\n    *   **Earnings Watch:** If the next quarterly report shows a CFO/PAT ratio < 1.1x, treat as a \"Sell at Market\" signal.\n    *   **Technical Floor:** If the stock closes below the **20-SMA (\u20b9904.81)** within 15 trading days, the immediate momentum structure is broken; exit to preserve capital.\n\n**Summary for Committee:** The setup satisfies the high-conviction override criteria (RS Alpha > 0.05 + strong cash quality). We are playing the momentum trend while maintaining strict, rule-based exit triggers to mitigate the valuation-driven downside risk.",
       "risk_summary": "Agg: The setup satisfies the SWING_5D criteria with a 52W high proximity of 0.9728 and strong 21-day RS Alpha of 0.0518. While the 20-day volume ratio of 0.95x is slightly below the ideal 1.3x thrust threshold, the elite 63-day RS Alpha of 0.1606 confirms institutional accumulation. The high Fast RSI(2) of 87.8 suggests short-term overextension, but the structural trend remains robust. | Cons: The trade offers a 2.5:1 R:R ratio based on the provided stop-loss and target. While the ML win probability is moderate at 45.6%, the fundamental CFO/PAT quality provides a defensive buffer. The hard stop at 835.29 is technically sound, and the setup avoids the 'overextended' criteria for rejection. The trade is approved under strict adherence to the defined stop-loss.",
       "pm_rationale": "INDHOTEL exhibits elite relative strength and structural decoupling from the Nifty, justifying a tactical entry despite short-term RSI overextension. We maintain a strict 8% allocation with a hard stop at 835.29 to manage volatility while capturing the ongoing institutional accumulation.",
-      "status": "OPEN"
+      "status": "CLOSED"
     },
     {
       "id": 383,
@@ -3895,40 +4056,6 @@
       "risk_summary": "While the Nifty 50 is below its 200-SMA, the asset's strong RS Alpha and 2.5:1 R:R ratio satisfy the anti-sclerosis mandate. Per the CRO instruction for sub-200 SMA regimes, we have sized the position at 6% NAV to mitigate macro risk while maintaining exposure to a proven compounder.",
       "pm_rationale": "ENGINERSIN.NS demonstrates strong institutional decoupling with a 63d RS Alpha of 0.3294, justifying a high-conviction entry despite the Nifty 50 trading below its 200-SMA. The position is sized at 6% NAV in accordance with Rule #137 for decoupled leaders in corrective regimes, ensuring capital preservation while capturing structural growth. The setup maintains a 2.5:1 risk-to-reward ratio, with the hard stop set at the beta-adaptive threshold to protect against macro-driven volatility.",
       "status": "OPEN"
-    },
-    {
-      "id": 311,
-      "ticker": "MCX.NS",
-      "sector": "Financial Services",
-      "opened_at": "2026-11-27T19:12:22.571239+05:30",
-      "entry_price": 3490.1,
-      "stop_loss": 3138.95,
-      "target_price": 4367.98,
-      "indicators_json": "{\"latest_close\": 3490.10009765625, \"sma_20\": 3230.84501953125, \"sma_50\": 3259.7484375, \"sma_150\": 2991.0676708984374, \"sma_200\": 2852.0805859375, \"rsi_14\": 64.0, \"atr_14\": 117.05, \"volume_ratio\": 2.82, \"stage2_uptrend\": true, \"rs_alpha_63d\": 0.3381, \"rule_bent\": false, \"rule_bent_reason\": \"\", \"_sector\": \"Financial Services\", \"_fundamentals\": {\"ticker\": \"MCX.NS\", \"sector\": \"Financial Services\", \"industry\": \"Financial Data & Stock Exchanges\", \"market_cap_cr\": 99260.5, \"roe\": 0.4439, \"debt_to_equity\": 0.18, \"revenue_growth\": 1.124, \"earnings_growth\": 1.302, \"pe_ratio\": 67.28, \"forward_pe\": 45.6, \"operating_cash_flow\": 23246000128.0, \"net_income\": 17988999168.0, \"promoter_holding_pct\": 19.53}, \"_catalyst_note\": \"\"}",
-      "technical_report": "**Technical Audit: Multi Commodity Exchange of India Ltd (MCX.NS)**\n\n*   **Regime-Adjusted Trend Structure:** MCX is currently in a confirmed **Minervini Stage-2 Uptrend**, with the price structure (\u20b93490.10) trading significantly above the 50-SMA (\u20b93259.75), 150-SMA (\u20b92991.07), and 200-SMA (\u20b92852.08). Despite the Nifty 50 trading below its 200-SMA (indicating a broader market risk-off environment), MCX maintains a robust bullish alignment, confirming its status as a structural leader rather than a lagging turnaround play.\n*   **Volume, Alpha, and Momentum:** The stock exhibits strong institutional participation with a **20-Day Volume Ratio of 2.82x**, well above the 1.15x breakout hurdle. The **63-day RS Alpha of 0.3381** confirms significant outperformance against the Nifty 50. With a **Wilder RSI of 64.0**, the stock is positioned firmly within the \"momentum sweet spot\" (50\u201368), indicating sustained buying pressure without immediate signs of overextension (currently ~7% above the 50-SMA, well within the 25-30% exhaustion threshold).\n*   **Volatility and Risk Boundary:** The **ATR (14) of \u20b9117.05** suggests a daily volatility profile of approximately 3.35%. Given the current trend, the primary support boundary is defined by the 50-SMA (\u20b93259.75). There are no circuit limit constraints currently impacting liquidity. The stock is exhibiting high-conviction accumulation, with the volume profile providing a solid floor for the ongoing trend.",
-      "fundamental_report": "### **Fundamental Analysis Report: Multi Commodity Exchange of India Ltd (MCX.NS)**\n\n**To:** Investment Committee  \n**From:** Lead Fundamental Analyst  \n**Date:** May 22, 2024  \n**Subject:** Fundamental Audit & Valuation Assessment \u2013 MCX.NS\n\n---\n\n#### **1. Financial Health & Operational Efficiency**\n*   **Profitability (ROE):** At **44.39%**, the firm significantly exceeds our 14% threshold. This indicates exceptional capital efficiency and a high-moat business model characteristic of a dominant exchange operator.\n*   **Growth Trajectory:** The company is currently in a hyper-growth phase, with **Revenue Growth (112.4%)** and **Earnings Growth (130.2%)** far outpacing our 15% benchmark. \n*   **Cash Flow Quality:** Operating Cash Flow (\u20b923.25B) exceeds Net Income (\u20b917.99B), confirming that the earnings are backed by high-quality cash generation, which is critical for an exchange infrastructure provider.\n\n#### **2. Valuation & Forward Outlook**\n*   **Valuation Assessment:** The Trailing PE of **67.28** is high, reflecting the market's premium for the exchange's monopoly-like position in commodity derivatives.\n*   **Operating Leverage:** The Forward PE of **45.6** is significantly lower than the Trailing PE. Per our audit requirements, this confirms **positive operating leverage**\u2014the firm is scaling its earnings faster than its cost base, justifying the current valuation premium.\n\n#### **3. Solvency & Risk Audit**\n*   **Debt Profile:** With a Debt-to-Equity ratio of **0.18%**, the firm is effectively debt-free. This is well within our safety parameters and provides immense balance sheet flexibility.\n*   **Promoter Skin-in-the-Game:** The promoter holding stands at **19.53%**. \n    *   *Risk Flag:* This falls below our 25% threshold. While this is a technical red flag, it is common for Indian exchanges (which are often widely held or institutionally backed) to have lower promoter stakes due to regulatory ownership caps and historical divestments. We treat this as a **conviction adjustment** rather than a veto, given the strong institutional oversight of the exchange.\n\n#### **4. Mandatory Audit Compliance**\n*   **Financial Institution Exemption:** Applied. The CFO/PAT ratio is healthy, and the firm passes all growth and ROE benchmarks.\n*   **Past Mistakes Guardrails:** No historical failures recorded. No current indicators of earnings collapse or cash flow distress.\n\n---\n\n### **Analyst Verdict**\n**Recommendation: Overweight / Accumulate**\n\n**Rationale:** MCX is exhibiting classic \"platform economy\" characteristics. The combination of a 44% ROE and a forward-looking earnings expansion (evidenced by the compression of the Forward PE) suggests that the firm is successfully monetizing its transition to a new technology stack and increased trading volumes. \n\n**Key Monitoring Point:** While the promoter holding is below our 25% guideline, the regulatory nature of the business and the lack of debt mitigate the risk of governance failure. We will continue to monitor the \"Forward PE\" trajectory; if the expected earnings expansion fails to materialize in the next two quarters, a re-valuation will be required.",
-      "news_macro_report": "### **Macro & Catalyst Audit: MCX.NS (Multi Commodity Exchange of India)**\n\n#### **1. Nuanced Regime Classification: EARLY_RECOVERY_PIVOT**\n*   **Rationale:** The Nifty 50 (23,810) is currently trading **below the 200-day SMA (24,017)**, signaling a structural caution zone. However, it remains **above the 50-day SMA (23,233)**, indicating a stabilization phase rather than a full-blown breakdown. With the India VIX at 15.72 (well below the 22-threshold) and a 63-day trend of -3.3%, the market is in a consolidation/recovery pivot.\n*   **Strategy:** Selective accumulation is permitted. Given MCX\u2019s unique position as a monopoly exchange in commodity derivatives, it acts as a \"financial infrastructure\" play, which often exhibits positive Relative Strength (RS) decoupling from the broader index during periods of market volatility.\n\n#### **2. Earnings Blackout Check: FLAG CAUTION**\n*   **Status:** **CAUTION ADVISED.**\n*   **Context:** Per the provided calendar, MCX reported Q2 FY27 results on or around November 3, 2026. While the event has passed, the stock is currently in the \"post-earnings volatility window.\" The 7% tumble on Nov 3 despite \"strong performance\" suggests a \"sell-the-news\" reaction or profit-taking. Investors should wait for the dust to settle on the post-earnings price discovery before initiating fresh long positions.\n\n#### **3. Domestic Tailwinds & Catalyst Analysis**\n*   **Exchange Monopoly & Financialization:** MCX remains the primary beneficiary of the ongoing financialization of Indian household savings. Increased retail participation in commodity options (specifically Gold/Silver/Crude Oil) provides a structural tailwind that is largely independent of the Nifty\u2019s short-term direction.\n*   **Institutional Sentiment:** The Jefferies 'Buy' rating (Oct 26) with a 32% upside target provides a fundamental floor. The recent 7% drop should be viewed through the lens of this analyst target\u2014if the thesis remains intact, the dip may offer a favorable entry point for long-term portfolios.\n*   **Macro Context:** As a financial exchange, MCX benefits from high market volatility (VIX 15.72 is moderate but sufficient for trading volumes). Unlike manufacturing-heavy sectors, MCX is insulated from raw material inflation and benefits from the \"toll-booth\" business model where volume growth is the primary driver of margin expansion.\n\n---\n\n### **Analyst Summary for Wealth Management Office:**\n*   **Action:** **Hold/Watch.**\n*   **Rationale:** The stock is currently digesting a post-earnings correction. The \"Early Recovery Pivot\" regime suggests we should not aggressively chase the stock while it is below the 200-day SMA. \n*   **Tactical Advice:** Monitor the support levels established post-Nov 3. If the stock holds above its recent consolidation base, it remains a high-conviction \"Financial Infrastructure\" play. Avoid adding to positions until the post-earnings volatility (typically 3-5 trading days) subsides.",
-      "debate_summary": "### **Executive Synthesis: MCX.NS Investment Thesis**\n\nAs Research Manager, I have synthesized the dialectical debate between the Bull and Bear desks. Below is the formal assessment for the Investment Committee.\n\n---\n\n#### **1. Final Conviction Score Calculation**\n\n| Rubric Criteria | Points | Rationale |\n| :--- | :---: | :--- |\n| **Base Score** | 50 | Starting baseline. |\n| **63-day RS Alpha > +0.02** | +20 | Alpha of 0.3381 confirms structural decoupling. |\n| **Stage-2 Alignment** | +15 | Confirmed Minervini Stage-2; trading above key SMAs. |\n| **ROE >= 14% (Financials)** | +15 | ROE of 44.39% with strong earnings trajectory. |\n| **Benchmark below 200-SMA** | -20 | Nifty 50 weakness necessitates a risk-adjusted sizing cap. |\n| **FINAL CONVICTION SCORE** | **80** | **Strong Buy Signal** |\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish edge is **dominant**. While the Bear desk correctly identifies \"Regulatory Risk\" as the primary existential threat, the current data suggests that the market is pricing in the \"toll-booth\" utility value rather than a regulatory collapse. \n\nThe Bear desk\u2019s concerns regarding \"liquidity-driven distribution\" are mitigated by the 2.82x volume ratio, which, in the context of a high-RS leader, points more toward institutional accumulation than exit. The \"Regulatory Arbitrage\" risk is a long-term structural concern, but it does not negate the current hyper-growth phase (130% earnings growth). We will address the Bear\u2019s concerns through **position sizing discipline** rather than a veto.\n\n---\n\n#### **3. Decisive Catalyst or Vulnerability**\n*   **Decisive Catalyst:** **Operating Leverage.** The compression of the Forward PE to 45.6x despite massive revenue growth confirms that MCX is successfully scaling its technology stack. As long as retail participation in commodity options remains elevated, the \"toll-booth\" revenue will continue to outpace fixed costs.\n*   **Primary Vulnerability:** **Regulatory Intervention.** The \"landlord\" risk (SEBI) remains the only factor capable of breaking the thesis. We will monitor the *Transaction Charges per Crore of Turnover* as our primary \"canary in the coal mine.\"\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n\n**Verdict: PROCEED (with Risk-Adjusted Sizing)**\n\n*   **Position Sizing:** Given the Nifty 50\u2019s position below the 200-SMA, we are invoking the **6% NAV cap** (per Rule #137) to protect against systemic beta-driven drawdowns.\n*   **Execution:** Accumulate on the current post-earnings dip. \n*   **Risk Management:** \n    *   **Hard Stop:** A breach of the 50-SMA (\u20b93259.75) is a mandatory exit. We do not \"average down\" on infrastructure plays that lose their technical trend.\n    *   **Monitoring:** The Research Desk will provide a bi-weekly update on transaction charge metrics to ensure the \"toll-booth\" margin remains intact.\n\n**Summary:** MCX is a high-conviction, non-correlated asset. We are capturing the momentum while respecting the macro-environment through disciplined sizing.",
-      "risk_summary": "While the Nifty 50 is trading below its 200-SMA, the 2.5:1 R:R ratio and strong RS Alpha satisfy the anti-sclerosis mandate. Per the CRO instruction, we are capping allocation at 6% of NAV to mitigate systemic beta risk. The hard stop at 3138.95 is strictly enforced to protect capital.",
-      "pm_rationale": "MCX demonstrates strong structural decoupling with a 63d RS Alpha of 0.3381 and confirmed Stage-2 breakout, justifying a high-conviction entry. Per Rule #137, we are capping allocation at 6% of NAV due to the Nifty 50 trading below its 200-SMA, effectively balancing growth capture with systemic risk mitigation. The setup provides a robust 2.5:1 risk-to-reward ratio, ensuring capital preservation while leveraging the company's significant operating leverage.",
-      "status": "CLOSED"
-    },
-    {
-      "id": 310,
-      "ticker": "LAURUSLABS.NS",
-      "sector": "Healthcare",
-      "opened_at": "2026-11-27T19:10:37.608052+05:30",
-      "entry_price": 2347.0,
-      "stop_loss": 2126.98,
-      "target_price": 2897.05,
-      "indicators_json": "{\"latest_close\": 2346.999267578125, \"sma_20\": 2088.464422607422, \"sma_50\": 1991.936591796875, \"sma_150\": 1601.640351969401, \"sma_200\": 1454.9962942504883, \"rsi_14\": 71.77, \"atr_14\": 73.34, \"volume_ratio\": 1.49, \"stage2_uptrend\": true, \"rs_alpha_63d\": 0.3501, \"rule_bent\": false, \"rule_bent_reason\": \"\", \"_sector\": \"Healthcare\", \"_fundamentals\": {\"ticker\": \"LAURUSLABS.NS\", \"sector\": \"Healthcare\", \"industry\": \"Drug Manufacturers - Specialty & Generic\", \"market_cap_cr\": 135315.78, \"roe\": 0.2397, \"debt_to_equity\": 42.47, \"revenue_growth\": 0.334, \"earnings_growth\": 1.26, \"pe_ratio\": 101.07, \"forward_pe\": 70.18, \"operating_cash_flow\": 13353299968.0, \"net_income\": 13398800384.0, \"promoter_holding_pct\": 32.03}, \"_catalyst_note\": \"\"}",
-      "technical_report": "**Technical Audit: Laurus Labs (LAURUSLABS.NS)**\n\n*   **Regime-Adjusted Trend Structure:** The stock is in a confirmed **Minervini Stage-2 Uptrend**, with a perfect alignment of price (\u20b92347) > SMA_50 (\u20b91992) > SMA_150 (\u20b91602) > SMA_200 (\u20b91455). Despite the Nifty 50 trading below its 200-SMA (indicating a broader market risk-off environment), Laurus Labs maintains a robust structural lead, trading significantly above its own rising moving averages. It is currently trading ~17.8% above its 50-SMA, well within the 25-30% threshold for structural momentum leaders.\n*   **Volume, Alpha, and Momentum:** The stock exhibits strong institutional participation with a **20-Day Volume Ratio of 1.49x**, comfortably exceeding the 1.15x breakout hurdle. The **63-day RS Alpha of 0.3501** confirms significant outperformance against the Nifty 50. The **Wilder RSI (14) at 71.77** indicates strong momentum; while it has breached the \"sweet spot\" (50\u201368) into overbought territory, the high volume ratio suggests this is currently driven by aggressive accumulation rather than exhaustion.\n*   **Volatility and Risk Boundary:** The **ATR (14) of \u20b973.34** suggests a daily volatility profile of ~3.1%. Given the current price, the immediate support zone is anchored near the SMA_20 (\u20b92088). There are no circuit limit restrictions currently in place. Risk management should account for the RSI extension; a pullback toward the SMA_20 would be considered a constructive consolidation within the existing Stage-2 trend.",
-      "fundamental_report": "### **Fundamental Analysis Report: Laurus Labs (LAURUSLABS.NS)**\n**Date:** May 22, 2024  \n**Analyst:** Lead Fundamental Analyst, Wealth Management Office  \n**Sector:** Healthcare / Specialty & Generic Pharmaceuticals\n\n---\n\n#### **1. Cash Conversion Quality (Audit Requirement)**\n*   **Metric:** Operating Cash Flow (OCF) / Net Income (PAT)\n*   **Calculation:** \u20b913,353,299,968 / \u20b913,398,800,384 = **0.996**\n*   **Audit Result:** **PASS.** The ratio is significantly above the 0.8 threshold. This indicates high-quality earnings, suggesting that the reported net income is backed by actual cash generation rather than aggressive accounting accruals.\n\n#### **2. Forward Earnings Trajectory & Operating Leverage**\n*   **Metric:** Trailing PE (101.07) vs. Forward PE (70.18)\n*   **ROE:** 23.97%\n*   **Analysis:** The Forward PE is substantially lower than the Trailing PE, signaling strong market expectations for earnings expansion. With an ROE of 23.97% (well above the 14% benchmark), the firm demonstrates **positive operating leverage**. The company is efficiently deploying capital to generate returns while scaling its operations.\n\n#### **3. Solvency & Promoter Skin-in-the-Game**\n*   **Debt-to-Equity:** 42.47% (Threshold: 150%) \u2014 **PASS.** The company maintains a conservative leverage profile, well within the safety zone for the pharmaceutical sector.\n*   **Promoter Holding:** 32.03% (Threshold: 25%) \u2014 **PASS.** Promoter commitment remains above the minimum threshold, indicating alignment with long-term shareholder interests.\n\n#### **4. Growth & Valuation Context**\n*   **Revenue Growth (33.4%) & Earnings Growth (126.0%):** The massive delta between revenue and earnings growth suggests significant margin expansion and operational efficiency. \n*   **Valuation Note:** While the PE ratio (101.07) is high, it is currently being justified by the triple-digit earnings growth rate. The valuation is priced for perfection; any deceleration in earnings growth will likely lead to significant multiple compression.\n\n---\n\n### **Final Analyst Verdict**\n\n**Status: CONVICTION BUY (Subject to Valuation Discipline)**\n\n*   **Strengths:** Exceptional cash conversion quality (0.99), robust ROE (23.97%), and strong forward earnings visibility. The firm is currently in a high-growth phase with healthy solvency metrics.\n*   **Risk Factors:** The primary risk is the high valuation multiple. As a Wealth Management Office, we must monitor the \"Earnings Growth\" metric closely; if the 126% growth rate reverts to mean, the current PE of 101x will become unsustainable.\n*   **Guardrail Compliance:** No past trade failures recorded. All audit requirements (CFO/PAT, Solvency, Promoter Holding) are satisfied.\n\n**Recommendation:** Maintain exposure but implement a trailing stop-loss strategy to protect against potential volatility resulting from the high valuation premium. Monitor quarterly results for any signs of margin contraction or inventory buildup that could impair the current OCF/PAT ratio.",
-      "news_macro_report": "### **Macro & News Catalyst Audit: LAURUSLABS.NS**\n\n#### **1. Nuanced Regime Classification: EARLY_RECOVERY_PIVOT**\n*   **Rationale:** The Nifty 50 (23,440.8) is currently positioned between its 50-day SMA (23,242.0) and 200-day SMA (24,027.65). With a 63-day trend of -5.4% and a VIX of 15.5, the market is in a consolidation/stabilization phase. \n*   **Operational Stance:** We are in an **EARLY_RECOVERY_PIVOT**. The index is struggling to reclaim the 200-day SMA, suggesting a lack of broad-market conviction. However, Laurus Labs has shown significant momentum (118% rally mentioned in recent headlines), indicating strong **Relative Strength (RS) Alpha decoupling**. \n*   **Deployment Strategy:** Selective accumulation is permitted at **50-60% position size**. Prioritize entry points on pullbacks rather than chasing momentum breakouts, given the index's proximity to the 200-day overhead resistance.\n\n#### **2. Earnings Blackout Check**\n*   **Status:** **CLEAR.** \n*   **Context:** Based on the provided news flow, there are no immediate alerts regarding an imminent quarterly earnings release within the next 5 trading days. The current news cycle is dominated by analyst re-ratings and fair-value adjustments rather than earnings-related volatility.\n\n#### **3. Domestic & Sectoral Tailwinds**\n*   **Pharma Export Resilience:** Despite the headline risk regarding \"Fresh US Tariff Pressure\" (dated 2026-09-18), Laurus Labs remains a beneficiary of the broader **PLI (Production Linked Incentive) scheme** for the pharmaceutical sector. This provides a structural cost-advantage buffer against potential tariff headwinds.\n*   **Analyst Sentiment:** The recent \"Fair Value Bumps\" (Oct 15 and Oct 1) suggest that institutional analysts are upwardly revising their long-term outlooks, likely factoring in the company\u2019s pivot toward CDMO (Contract Development and Manufacturing Organization) and non-ARV (Anti-Retroviral) segments.\n*   **Risk Factor:** The 118% rally cited in the Oct 22 report suggests the stock is currently \"priced for perfection.\" Investors should be wary of mean reversion if the broader Nifty fails to clear the 200-day SMA (24,027.65), as high-beta pharma stocks often face profit-taking during index-wide liquidity contractions.\n\n---\n**Analyst Note:** *While the stock exhibits strong idiosyncratic strength, the macro environment remains fragile. Maintain strict stop-losses aligned with the 50-day SMA of the Nifty to protect against a potential breakdown in the broader index.*",
-      "debate_summary": "### **Executive Synthesis: LAURUSLABS.NS**\n\nAs Research Manager, I have synthesized the dialectical debate between the momentum-driven Bull Case and the valuation-conscious Red-Team. Below is the formal assessment for the Investment Committee.\n\n---\n\n#### **1. Final Conviction Score Calculation**\n*   **Base Score:** 50\n*   **RS Alpha (+20 pts):** 63-day RS Alpha of 0.3501 is significantly > 0.02. **[Score: 70]**\n*   **Stage-2 Alignment (+15 pts):** Price > SMA_50 > SMA_150 > SMA_200 confirmed. **[Score: 85]**\n*   **Fundamental Quality (+15 pts):** CFO/PAT of 0.996 and 126% earnings growth confirm high-quality cash-backed expansion. **[Score: 100]**\n*   **Volume Penalty (0 pts):** 20-day Volume Ratio of 1.49x exceeds the 1.15x threshold; no penalty applied. **[Score: 100]**\n*   **Benchmark Penalty (-20 pts):** Nifty 50 is currently struggling below its 200-SMA. **[Score: 80]**\n\n**Final Conviction Score: 80/100**\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish edge is **dominant**. The Red-Team\u2019s concerns regarding valuation (101x PE) and \"lumpy\" CDMO growth are valid, but they represent *macro-valuation* fears rather than *micro-structural* failures. \n\nThe stock is currently exhibiting \"Institutional Decoupling\"\u2014a rare phenomenon where a stock ignores index-wide weakness. The Red-Team\u2019s recommendation to downsize is accepted as a prudent risk-management overlay, but their \"Rental\" thesis underestimates the structural shift in Laurus\u2019s business mix. We are not buying a cyclical commodity; we are buying a high-margin CDMO transition.\n\n---\n\n#### **3. Decisive Catalyst & Vulnerability**\n*   **Decisive Catalyst:** **Operating Leverage.** The delta between 33% revenue growth and 126% earnings growth is the primary driver. As long as the CFO/PAT ratio remains near 1.0, the market will likely continue to reward this \"cash-rich\" growth with a premium multiple.\n*   **Primary Vulnerability:** **Regulatory/Policy Event.** The thesis is highly sensitive to USFDA outcomes. A \"Form 483\" or a sudden shift in PLI disbursement criteria would trigger an immediate, violent multiple compression.\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n\n**Verdict: PROCEED (with Regime-Adaptive Sizing)**\n\n*   **Position Sizing:** We override the initial 50-60% mandate. Per the Red-Team\u2019s stress test and our internal regime-adaptive rules for a sub-200 SMA benchmark, we will initiate at **6% of NAV**.\n*   **Constructive Consolidation Zone:** We will utilize the **SMA_50 (\u20b91992)** as the \"Red-Line\" exit trigger. A daily close below this level invalidates the Stage-2 breakout and mandates an immediate liquidation.\n*   **Tactical Execution:** Treat this as a \"Core-Satellite\" holding. We will hold the 6% position as long as the 63-day RS Alpha remains positive. If the stock exhibits a \"blow-off top\" (RSI > 85), we will trim 2% to lock in gains, but we will not exit the entire position while the trend remains intact.\n\n**Final Directive:** Proceed with a 6% NAV allocation. Monitor the next quarterly filing specifically for inventory buildup; if inventory days rise, the \"cash-backed\" thesis is compromised, and we will exit regardless of price action.",
-      "risk_summary": "Given the Nifty 50 is trading below its 200-SMA, a reduced allocation of 6% of NAV is mandated to mitigate systemic risk. The trade satisfies the 2.5:1 R:R requirement with a hard stop at \u20b92126.98 and a target of \u20b92897.05. The risk-per-share of \u20b9220.02 is well-defined, and the position size is calibrated to protect capital while allowing for the identified growth potential.",
-      "pm_rationale": "Laurus Labs exhibits strong institutional decoupling with a 63-day RS Alpha of 0.3501, justifying a high-conviction entry despite broader market weakness. The 6% allocation adheres to our regime-adaptive mandate for Nifty sub-200 SMA conditions while maintaining capital preservation. The setup provides a robust 2.5:1 risk-to-reward ratio, supported by high-quality earnings growth and strong volume confirmation.",
-      "status": "CLOSED"
     }
   ],
   "ml_model": {
@@ -3987,12 +4114,22 @@
   },
   "cloud_runs": [
     {
-      "id": 52738464880,
-      "event": "schedule",
+      "id": 52895513986,
+      "event": "workflow_dispatch",
       "status": "in_progress",
       "conclusion": null,
+      "created_at": "2026-12-31T03:40:04Z",
+      "updated_at": "2026-12-31T03:40:19Z",
+      "head_sha": "eb9e0ac",
+      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52895513986"
+    },
+    {
+      "id": 52738464880,
+      "event": "schedule",
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-30T11:15:23Z",
-      "updated_at": "2026-12-30T11:15:31Z",
+      "updated_at": "2026-12-30T11:21:58Z",
       "head_sha": "71f2ee5",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52738464880"
     },
@@ -4055,137 +4192,10 @@
       "updated_at": "2026-12-30T04:44:17Z",
       "head_sha": "df380e6",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52680683622"
-    },
-    {
-      "id": 52672789903,
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-30T03:40:05Z",
-      "updated_at": "2026-12-30T03:45:42Z",
-      "head_sha": "8f31837",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52672789903"
     }
   ],
   "source_label": "local",
   "static_peers": {
-    "INDHOTEL.NS": {
-      "ticker": "INDHOTEL.NS",
-      "available": true,
-      "fine_industry": "Hospitality & Leisure",
-      "market_cap_tier": "MID150",
-      "conglomerate_house": "TATA",
-      "supply_chain_peers": [
-        {
-          "ticker": "ITCHOTELS.NS",
-          "weight": 0.0833,
-          "fine_industry": "Hospitality & Leisure",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "BYKE.NS",
-          "weight": 0.0821,
-          "fine_industry": "Hospitality & Leisure",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "KRISHNAGVK.NS",
-          "weight": 0.0723,
-          "fine_industry": "Hospitality & Leisure",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "THELEELA.NS",
-          "weight": 0.072,
-          "fine_industry": "Hospitality & Leisure",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "KAMATHOTEL.NS",
-          "weight": 0.0679,
-          "fine_industry": "Hospitality & Leisure",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "VENTIVE.NS",
-          "weight": 0.0673,
-          "fine_industry": "Hospitality & Leisure",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "BENARAS.NS",
-          "weight": 0.0642,
-          "fine_industry": "Hospitality & Leisure",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "HLVLTD.NS",
-          "weight": 0.0631,
-          "fine_industry": "Hospitality & Leisure",
-          "conglomerate_house": "INDEPENDENT"
-        }
-      ],
-      "thematic_peers": [
-        {
-          "ticker": "BHARTIARTL.NS",
-          "weight": 0.088,
-          "fine_industry": "Fixed & Integrated Telecom",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "INDIGO.NS",
-          "weight": 0.088,
-          "fine_industry": "Airlines",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "FORTIS.NS",
-          "weight": 0.0702,
-          "fine_industry": "Health Care Providers",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "APOLLOHOSP.NS",
-          "weight": 0.0675,
-          "fine_industry": "Health Care Providers",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "MAXHEALTH.NS",
-          "weight": 0.0675,
-          "fine_industry": "Health Care Providers",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "INDUSTOWER.NS",
-          "weight": 0.0661,
-          "fine_industry": "Fixed & Integrated Telecom",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "NAUKRI.NS",
-          "weight": 0.0661,
-          "fine_industry": "Internet Media & Services",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "TATAPOWER.NS",
-          "weight": 0.0653,
-          "fine_industry": "Power Producers & Renewables",
-          "conglomerate_house": "TATA"
-        }
-      ],
-      "same_house_peers": [
-        "ASAL.NS",
-        "NELCO.NS",
-        "RALLIS.NS",
-        "TATACAP.NS",
-        "TATACHEM.NS",
-        "TATACOMM.NS",
-        "TATACONSUM.NS",
-        "TATAELXSI.NS"
-      ]
-    },
     "NYKAA.NS": {
       "ticker": "NYKAA.NS",
       "available": true,
@@ -4509,6 +4519,231 @@
         }
       ],
       "same_house_peers": []
+    },
+    "GROWW.NS": {
+      "ticker": "GROWW.NS",
+      "available": true,
+      "fine_industry": "Capital Markets",
+      "market_cap_tier": "MID150",
+      "conglomerate_house": "INDEPENDENT",
+      "supply_chain_peers": [
+        {
+          "ticker": "MERCANTILE.NS",
+          "weight": 0.0765,
+          "fine_industry": "Capital Markets",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "PRISMX.NS",
+          "weight": 0.0724,
+          "fine_industry": "Capital Markets",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "5PAISA.NS",
+          "weight": 0.0711,
+          "fine_industry": "Capital Markets",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "ARYAMAN.NS",
+          "weight": 0.0678,
+          "fine_industry": "Capital Markets",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "BIRLAMONEY.NS",
+          "weight": 0.0675,
+          "fine_industry": "Capital Markets",
+          "conglomerate_house": "BIRLA"
+        },
+        {
+          "ticker": "ANGELONE.NS",
+          "weight": 0.0666,
+          "fine_industry": "Capital Markets",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "IIFLCAPS.NS",
+          "weight": 0.0664,
+          "fine_industry": "Capital Markets",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "ANANDRATHI.NS",
+          "weight": 0.0657,
+          "fine_industry": "Capital Markets",
+          "conglomerate_house": "INDEPENDENT"
+        }
+      ],
+      "thematic_peers": [
+        {
+          "ticker": "ABCAPITAL.NS",
+          "weight": 0.0667,
+          "fine_industry": "Capital Markets",
+          "conglomerate_house": "BIRLA"
+        },
+        {
+          "ticker": "IRCTC.NS",
+          "weight": 0.0667,
+          "fine_industry": "Hospitality & Leisure",
+          "conglomerate_house": "PSU_SOVEREIGN"
+        },
+        {
+          "ticker": "IREDA.NS",
+          "weight": 0.0667,
+          "fine_industry": "Consumer Lending",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "ITCHOTELS.NS",
+          "weight": 0.0667,
+          "fine_industry": "Hospitality & Leisure",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "JUBLFOOD.NS",
+          "weight": 0.0667,
+          "fine_industry": "Hospitality & Leisure",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "KALYANKJIL.NS",
+          "weight": 0.0667,
+          "fine_industry": "Apparel & Luxury Goods",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "LTF.NS",
+          "weight": 0.0667,
+          "fine_industry": "Consumer Lending",
+          "conglomerate_house": "LT_GROUP"
+        },
+        {
+          "ticker": "MEESHO.NS",
+          "weight": 0.0667,
+          "fine_industry": "General & Online Retail",
+          "conglomerate_house": "INDEPENDENT"
+        }
+      ],
+      "same_house_peers": []
+    },
+    "INDHOTEL.NS": {
+      "ticker": "INDHOTEL.NS",
+      "available": true,
+      "fine_industry": "Hospitality & Leisure",
+      "market_cap_tier": "MID150",
+      "conglomerate_house": "TATA",
+      "supply_chain_peers": [
+        {
+          "ticker": "ITCHOTELS.NS",
+          "weight": 0.0833,
+          "fine_industry": "Hospitality & Leisure",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "BYKE.NS",
+          "weight": 0.0821,
+          "fine_industry": "Hospitality & Leisure",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "KRISHNAGVK.NS",
+          "weight": 0.0723,
+          "fine_industry": "Hospitality & Leisure",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "THELEELA.NS",
+          "weight": 0.072,
+          "fine_industry": "Hospitality & Leisure",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "KAMATHOTEL.NS",
+          "weight": 0.0679,
+          "fine_industry": "Hospitality & Leisure",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "VENTIVE.NS",
+          "weight": 0.0673,
+          "fine_industry": "Hospitality & Leisure",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "BENARAS.NS",
+          "weight": 0.0642,
+          "fine_industry": "Hospitality & Leisure",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "HLVLTD.NS",
+          "weight": 0.0631,
+          "fine_industry": "Hospitality & Leisure",
+          "conglomerate_house": "INDEPENDENT"
+        }
+      ],
+      "thematic_peers": [
+        {
+          "ticker": "BHARTIARTL.NS",
+          "weight": 0.088,
+          "fine_industry": "Fixed & Integrated Telecom",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "INDIGO.NS",
+          "weight": 0.088,
+          "fine_industry": "Airlines",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "FORTIS.NS",
+          "weight": 0.0702,
+          "fine_industry": "Health Care Providers",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "APOLLOHOSP.NS",
+          "weight": 0.0675,
+          "fine_industry": "Health Care Providers",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "MAXHEALTH.NS",
+          "weight": 0.0675,
+          "fine_industry": "Health Care Providers",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "INDUSTOWER.NS",
+          "weight": 0.0661,
+          "fine_industry": "Fixed & Integrated Telecom",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "NAUKRI.NS",
+          "weight": 0.0661,
+          "fine_industry": "Internet Media & Services",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "TATAPOWER.NS",
+          "weight": 0.0653,
+          "fine_industry": "Power Producers & Renewables",
+          "conglomerate_house": "TATA"
+        }
+      ],
+      "same_house_peers": [
+        "ASAL.NS",
+        "NELCO.NS",
+        "RALLIS.NS",
+        "TATACAP.NS",
+        "TATACHEM.NS",
+        "TATACOMM.NS",
+        "TATACONSUM.NS",
+        "TATAELXSI.NS"
+      ]
     },
     "HAL.NS": {
       "ticker": "HAL.NS",
