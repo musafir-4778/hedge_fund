@@ -1,24 +1,24 @@
 {
-  "generated_at_ist": "2026-12-31T12:16:09.854351+05:30",
+  "generated_at_ist": "2026-12-31T13:14:43.572751+05:30",
   "source_meta": {
     "active_source": "local",
     "local_latest_date": "2026-12-30",
     "cloud_latest_date": "2026-12-30",
     "cloud_ahead": false,
-    "origin_commit": "ce2da2b"
+    "origin_commit": "c40ce90"
   },
   "summary": {
     "initial_capital": 10000.0,
-    "live_nav": 9654.14,
+    "live_nav": 9671.84,
     "cash": 2458.32,
     "liquid_fund_balance": 3914.82,
-    "invested_value": 3281.0,
+    "invested_value": 3298.7,
     "cost_value": 3273.2,
-    "day_pnl": -21.6,
-    "day_return_pct": -0.22,
-    "unrealized_pnl": 7.8,
-    "total_return_inr": -345.86,
-    "total_return_pct": -3.46,
+    "day_pnl": -3.9,
+    "day_return_pct": -0.04,
+    "unrealized_pnl": 25.5,
+    "total_return_inr": -328.16,
+    "total_return_pct": -3.28,
     "alpha_pct": 1.55,
     "excess_return_pct": 2.34,
     "beta": 0.77,
@@ -27,23 +27,23 @@
     "open_positions_count": 3,
     "total_trades_count": 23,
     "active_rules_count": 19,
-    "vetoes_count": 99,
-    "quotes_fetched_at": "2026-12-31T12:16:09.843290+05:30"
+    "vetoes_count": 100,
+    "quotes_fetched_at": "2026-12-31T13:14:43.560455+05:30"
   },
   "benchmarks": {
     "nifty50": {
-      "price": 25079.0,
-      "change_pct": 0.0,
+      "price": 25230.65,
+      "change_pct": 0.61,
       "last_date": "2026-12-31"
     },
     "nifty500": {
-      "price": 23400.3,
-      "change_pct": -0.18,
+      "price": 23529.85,
+      "change_pct": 0.37,
       "last_date": "2026-12-31"
     },
     "india_vix": {
-      "price": 13.55,
-      "change_pct": 1.21
+      "price": 13.39,
+      "change_pct": 0.02
     },
     "deterministic_regime": "CHOPPY_RANGE",
     "hmm": {
@@ -63,18 +63,18 @@
       "opened_at": "2026-12-29T17:12:39.219123+05:30",
       "max_hold_until": "2027-01-03T11:42:39.219111",
       "snapshot_id": 385,
-      "last_price": 379.7,
+      "last_price": 381.95,
       "prev_close": 383.8,
       "last_quote_date": "2026-12-31",
-      "market_value": 1139.1,
+      "market_value": 1145.85,
       "cost_value": 1122.0,
-      "day_pnl": -12.3,
-      "day_pct": -1.07,
-      "total_pnl": 17.1,
-      "total_pct": 1.52,
-      "dist_to_stop_pct": 3.77,
-      "dist_to_target_pct": 17.15,
-      "range_progress_pct": 18.0,
+      "day_pnl": -5.55,
+      "day_pct": -0.48,
+      "total_pnl": 23.85,
+      "total_pct": 2.13,
+      "dist_to_stop_pct": 4.33,
+      "dist_to_target_pct": 16.46,
+      "range_progress_pct": 20.8,
       "days_held": 2,
       "fine_industry": "General & Online Retail",
       "conglomerate_house": "INDEPENDENT",
@@ -107,18 +107,18 @@
       "opened_at": "2026-12-31T09:15:48.971275+05:30",
       "max_hold_until": "2027-01-05T03:45:48.971264",
       "snapshot_id": 388,
-      "last_price": 245.37,
+      "last_price": 246.6,
       "prev_close": 249.29,
       "last_quote_date": "2026-12-31",
-      "market_value": 1226.85,
+      "market_value": 1233.0,
       "cost_value": 1246.45,
-      "day_pnl": -19.6,
-      "day_pct": -1.57,
-      "total_pnl": -19.6,
-      "total_pct": -1.57,
-      "dist_to_stop_pct": 7.63,
-      "dist_to_target_pct": 24.67,
-      "range_progress_pct": 23.6,
+      "day_pnl": -13.45,
+      "day_pct": -1.08,
+      "total_pnl": -13.45,
+      "total_pct": -1.08,
+      "dist_to_stop_pct": 8.09,
+      "dist_to_target_pct": 24.05,
+      "range_progress_pct": 25.2,
       "days_held": 0,
       "fine_industry": "Capital Markets",
       "conglomerate_house": "INDEPENDENT",
@@ -151,18 +151,18 @@
       "opened_at": "2026-12-31T09:17:18.190548+05:30",
       "max_hold_until": "2027-01-05T03:47:18.190535",
       "snapshot_id": 389,
-      "last_price": 915.05,
+      "last_price": 919.85,
       "prev_close": 904.75,
       "last_quote_date": "2026-12-31",
-      "market_value": 915.05,
+      "market_value": 919.85,
       "cost_value": 904.75,
-      "day_pnl": 10.3,
-      "day_pct": 1.14,
-      "total_pnl": 10.3,
-      "total_pct": 1.14,
-      "dist_to_stop_pct": 8.84,
-      "dist_to_target_pct": 18.15,
-      "range_progress_pct": 32.7,
+      "day_pnl": 15.1,
+      "day_pct": 1.67,
+      "total_pnl": 15.1,
+      "total_pct": 1.67,
+      "dist_to_stop_pct": 9.31,
+      "dist_to_target_pct": 17.54,
+      "range_progress_pct": 34.7,
       "days_held": 0,
       "fine_industry": "Hospitality & Leisure",
       "conglomerate_house": "TATA",
@@ -189,18 +189,18 @@
   "allocations": [
     {
       "label": "Consumer Cyclical",
-      "value": 2054.15,
-      "pct": 21.3
+      "value": 2065.7,
+      "pct": 21.4
     },
     {
       "label": "Financial Services",
-      "value": 1226.85,
+      "value": 1233.0,
       "pct": 12.7
     },
     {
       "label": "Cash & Liquid Fund",
       "value": 6373.14,
-      "pct": 66.0
+      "pct": 65.9
     }
   ],
   "nav_history": [
@@ -798,6 +798,32 @@
     }
   ],
   "vetoes": [
+    {
+      "id": 101,
+      "veto_date": "2026-12-31",
+      "ticker": "MAXHEALTH.NS",
+      "sector": "Healthcare",
+      "market_regime": "BULL_STAGE2",
+      "price_at_veto": 1104.7,
+      "stop_at_veto": 1014.61,
+      "rs_alpha_at_veto": 0.0138,
+      "vetoing_stage": "RISK_COMMITTEE",
+      "rationale": "Trade rejected by Risk Committee due to sub-par fundamental quality and lack of institutional conviction. Capital remains in 6.75% Liquid Fund to preserve NAV until a higher-edge setup emerges.",
+      "audited": 0
+    },
+    {
+      "id": 100,
+      "veto_date": "2026-12-31",
+      "ticker": "ANGELONE.NS",
+      "sector": "Financial Services",
+      "market_regime": "BULL_STAGE2",
+      "price_at_veto": 389.7,
+      "stop_at_veto": 346.29,
+      "rs_alpha_at_veto": 0.3207,
+      "vetoing_stage": "RISK_COMMITTEE",
+      "rationale": "The setup is rejected due to the Risk Committee VETO and failure to meet the 0.8x volume floor for a high-conviction breakout. Capital remains in the Liquid Fund to avoid low-conviction liquidity traps.",
+      "audited": 0
+    },
     {
       "id": 99,
       "veto_date": "2026-12-31",
@@ -2071,19 +2097,6 @@
       "vetoing_stage": "BULL_BEAR_DEBATE",
       "rationale": "Automated evaluation for NH.NS: Regime BULL_STAGE2, Stage-2=False, Held=False.",
       "audited": 0
-    },
-    {
-      "id": 1,
-      "veto_date": "2026-12-18",
-      "ticker": "EIHOTEL.NS",
-      "sector": "Consumer Cyclical",
-      "market_regime": "BULL_STAGE2",
-      "price_at_veto": 363.5,
-      "stop_at_veto": 323.84,
-      "rs_alpha_at_veto": 0.1027,
-      "vetoing_stage": "BULL_BEAR_DEBATE",
-      "rationale": "Automated evaluation for EIHOTEL.NS: Regime BULL_STAGE2, Stage-2=False, Held=False.",
-      "audited": 0
     }
   ],
   "post_mortems": [
@@ -2109,7 +2122,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 10,
+      "times_injected": 14,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -2135,7 +2148,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 15,
+      "times_injected": 19,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -2239,7 +2252,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
-      "times_injected": 135,
+      "times_injected": 139,
       "post_injection_wins": 0,
       "post_injection_losses": 2
     },
@@ -2265,7 +2278,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 143,
+      "times_injected": 145,
       "post_injection_wins": 0,
       "post_injection_losses": 2
     },
@@ -2291,7 +2304,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 141,
+      "times_injected": 143,
       "post_injection_wins": 0,
       "post_injection_losses": 2
     },
@@ -3045,7 +3058,7 @@
       "applicable_regime": "CHOPPY_RANGE",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 63,
+      "times_injected": 65,
       "post_injection_wins": 0,
       "post_injection_losses": 1
     }
@@ -4155,12 +4168,22 @@
   },
   "cloud_runs": [
     {
-      "id": 52917468963,
+      "id": 52925137787,
       "event": "workflow_dispatch",
       "status": "in_progress",
       "conclusion": null,
+      "created_at": "2026-12-31T07:40:04Z",
+      "updated_at": "2026-12-31T07:40:13Z",
+      "head_sha": "c40ce90",
+      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52925137787"
+    },
+    {
+      "id": 52917468963,
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-31T06:40:04Z",
-      "updated_at": "2026-12-31T06:40:14Z",
+      "updated_at": "2026-12-31T06:46:16Z",
       "head_sha": "ce2da2b",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52917468963"
     },
@@ -4223,16 +4246,6 @@
       "updated_at": "2026-12-30T08:44:51Z",
       "head_sha": "87d1031",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52713744891"
-    },
-    {
-      "id": 52704872752,
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-30T07:40:04Z",
-      "updated_at": "2026-12-30T07:44:45Z",
-      "head_sha": "1c66c21",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52704872752"
     }
   ],
   "source_label": "local",
