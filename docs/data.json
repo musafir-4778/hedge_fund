@@ -1,49 +1,49 @@
 {
-  "generated_at_ist": "2026-12-31T10:15:56.440506+05:30",
+  "generated_at_ist": "2026-12-31T11:16:17.321777+05:30",
   "source_meta": {
     "active_source": "local",
     "local_latest_date": "2026-12-30",
     "cloud_latest_date": "2026-12-30",
     "cloud_ahead": false,
-    "origin_commit": "9b0c118"
+    "origin_commit": "c840fd2"
   },
   "summary": {
     "initial_capital": 10000.0,
-    "live_nav": 9663.02,
-    "cash": 1397.15,
+    "live_nav": 9657.54,
+    "cash": 2458.32,
     "liquid_fund_balance": 3914.82,
-    "invested_value": 4351.05,
-    "cost_value": 4348.3,
-    "day_pnl": -19.35,
-    "day_return_pct": -0.2,
-    "unrealized_pnl": 2.75,
-    "total_return_inr": -336.98,
-    "total_return_pct": -3.37,
+    "invested_value": 3284.4,
+    "cost_value": 3273.2,
+    "day_pnl": -18.2,
+    "day_return_pct": -0.19,
+    "unrealized_pnl": 11.2,
+    "total_return_inr": -342.46,
+    "total_return_pct": -3.42,
     "alpha_pct": 1.55,
     "excess_return_pct": 2.34,
     "beta": 0.77,
     "sharpe_ratio": -2.75,
     "max_drawdown_pct": -1.38,
-    "open_positions_count": 4,
-    "total_trades_count": 22,
-    "active_rules_count": 18,
+    "open_positions_count": 3,
+    "total_trades_count": 23,
+    "active_rules_count": 19,
     "vetoes_count": 99,
-    "quotes_fetched_at": "2026-12-31T10:15:56.424854+05:30"
+    "quotes_fetched_at": "2026-12-31T11:16:17.309578+05:30"
   },
   "benchmarks": {
     "nifty50": {
-      "price": 25128.7,
-      "change_pct": 0.2,
+      "price": 25117.55,
+      "change_pct": 0.16,
       "last_date": "2026-12-31"
     },
     "nifty500": {
-      "price": 23461.4,
-      "change_pct": 0.08,
+      "price": 23428.8,
+      "change_pct": -0.06,
       "last_date": "2026-12-31"
     },
     "india_vix": {
-      "price": 13.56,
-      "change_pct": 1.31
+      "price": 13.57,
+      "change_pct": 1.34
     },
     "deterministic_regime": "CHOPPY_RANGE",
     "hmm": {
@@ -63,18 +63,18 @@
       "opened_at": "2026-12-29T17:12:39.219123+05:30",
       "max_hold_until": "2027-01-03T11:42:39.219111",
       "snapshot_id": 385,
-      "last_price": 379.05,
+      "last_price": 379.25,
       "prev_close": 383.8,
       "last_quote_date": "2026-12-31",
-      "market_value": 1137.15,
+      "market_value": 1137.75,
       "cost_value": 1122.0,
-      "day_pnl": -14.25,
-      "day_pct": -1.24,
-      "total_pnl": 15.15,
-      "total_pct": 1.35,
-      "dist_to_stop_pct": 3.6,
-      "dist_to_target_pct": 17.35,
-      "range_progress_pct": 17.2,
+      "day_pnl": -13.65,
+      "day_pct": -1.19,
+      "total_pnl": 15.75,
+      "total_pct": 1.4,
+      "dist_to_stop_pct": 3.65,
+      "dist_to_target_pct": 17.28,
+      "range_progress_pct": 17.4,
       "days_held": 2,
       "fine_industry": "General & Online Retail",
       "conglomerate_house": "INDEPENDENT",
@@ -98,50 +98,6 @@
       }
     },
     {
-      "ticker": "ANTHEM.NS",
-      "sector": "Healthcare",
-      "qty": 1,
-      "avg_price": 1075.1,
-      "stop_loss": 980.9,
-      "target_price": 1310.6,
-      "opened_at": "2026-12-30T16:51:44.378831+05:30",
-      "max_hold_until": "2027-01-04T11:21:44.378818",
-      "snapshot_id": 387,
-      "last_price": 1066.9,
-      "prev_close": 1067.8,
-      "last_quote_date": "2026-12-31",
-      "market_value": 1066.9,
-      "cost_value": 1075.1,
-      "day_pnl": -0.9,
-      "day_pct": -0.08,
-      "total_pnl": -8.2,
-      "total_pct": -0.76,
-      "dist_to_stop_pct": 8.06,
-      "dist_to_target_pct": 22.84,
-      "range_progress_pct": 26.1,
-      "days_held": 1,
-      "fine_industry": "Biotechnology",
-      "conglomerate_house": "INDEPENDENT",
-      "has_thesis": true,
-      "thesis": {
-        "id": 387,
-        "ticker": "ANTHEM.NS",
-        "sector": "Healthcare",
-        "opened_at": "2026-12-30T16:51:44.377993+05:30",
-        "entry_price": 1075.1,
-        "stop_loss": 980.9,
-        "target_price": 1310.6,
-        "indicators_json": "{\"ticker\": \"ANTHEM.NS\", \"latest_close\": 1075.1, \"sma_20\": 1043.94, \"sma_50\": 957.57, \"sma_150\": 873.48, \"sma_200\": 834.54, \"rsi_14\": 63.32, \"rsi_2\": 91.18, \"atr_14\": 31.4, \"volume_ratio_20d\": 1.69, \"volume_is_prev_completed\": false, \"avg_daily_turnover_inr\": 1192888698.79, \"high_52w\": 1109.0, \"low_52w\": 577.64, \"dist_52w_high\": 0.9694, \"dist_52w_high_pct\": -3.06, \"return_5d\": 0.0324, \"rs_alpha_21d\": 0.0681, \"rs_alpha_63d\": 0.1623, \"circuit_limit_warning\": false, \"stage2_uptrend\": true, \"hard_stop_price\": 980.9, \"min_valid_target\": 1310.6, \"risk_per_share\": 94.2, \"stop_multiplier\": 3.0, \"risk_based_max_shares\": 1, \"cap_based_max_shares\": 1, \"recommended_max_qty\": 1, \"risk_reward_ratio\": 2.5, \"horizon_mode\": \"SWING_5D\", \"ml_win_prob\": 0.4776, \"ml_rank_percentile\": 0.8021, \"timemachine_prob_target\": 0.0005, \"timemachine_gap_prob\": 0.0015, \"injected_rule_ids\": [307, 306, 240, 308]}",
-        "technical_report": "**Technical Audit: ANTHEM.NS**\n\n*   **Regime-Adjusted Trend Structure:** The stock is in a confirmed **Minervini Stage-2 Uptrend**, with price (\u20b91075.1) trading cleanly above the SMA_50 (\u20b9957.57), SMA_150 (\u20b9873.48), and SMA_200 (\u20b9834.54). With the Nifty 50 trading above its own 50-SMA and 200-SMA, the broader market environment supports this trend. The stock is currently trading only 3.06% below its 52-week high, well within the structural momentum leader threshold, confirming a robust bullish alignment.\n*   **Volume, Alpha, and Momentum:** The stock exhibits strong institutional participation with a **20-day Volume Ratio of 1.69x**, significantly exceeding the 1.15x breakout hurdle. The **63-day RS Alpha of 0.1623** confirms substantial outperformance against the Nifty 50. The **Wilder RSI (14) at 63.32** sits firmly within the \"momentum sweet spot\" (50\u201368), indicating sustained buying pressure without immediate overbought exhaustion.\n*   **Volatility and Risk Boundary:** The **ATR (14) of \u20b931.4** suggests a daily volatility range of ~2.9%. Given the current price, the immediate support floor is anchored at the SMA_20 (\u20b91043.94). The stock is not currently flagged for circuit limit restrictions. With a 47.8% ML win probability (top 20% of Nifty 500), the risk-reward profile remains constructive for trend-following strategies, provided the price maintains its position above the SMA_20.",
-        "fundamental_report": "### **Fundamental Analysis Report: Anthem Biosciences (ANTHEM.NS)**\n**Date:** October 26, 2024  \n**Analyst:** Lead Fundamental Analyst, Wealth Management Office  \n**Subject:** Investment Thesis & Risk Audit\n\n---\n\n#### **1. Financial Health & Quality Audit**\n*   **Cash Conversion Quality:** \n    *   **Metric:** OCF (\u20b97.54B) / Net Income (\u20b96.14B) = **1.23x**\n    *   **Verdict:** **PASS.** The ratio is significantly above the 0.8 threshold, indicating high-quality earnings backed by actual cash generation rather than aggressive accruals.\n*   **Operating Leverage & Growth:**\n    *   **Forward Trajectory:** Forward PE (67.23) < Trailing PE (99.36) indicates a **-32.3% compression**, signaling strong expected earnings expansion.\n    *   **ROE:** 20.35% (Exceeds the 14% benchmark).\n    *   **Verdict:** **POSITIVE.** The combination of high ROE and forward earnings expansion confirms robust operating leverage.\n*   **Solvency & Skin-in-the-Game:**\n    *   **Debt-to-Equity:** 1.25% (Well below the 150% red-flag threshold).\n    *   **Promoter Holding:** 80.05% (Well above the 25% minimum).\n    *   **Verdict:** **EXCELLENT.** Exceptional balance sheet health and high alignment of interest between promoters and shareholders.\n\n---\n\n#### **2. Valuation & Momentum Context**\n*   **Valuation:** The stock is trading at a premium (PE 99.36). While the PEG ratio of 4.6 suggests it is expensive relative to current growth, the forward earnings trajectory (21.6% growth) is the primary driver for the current valuation.\n*   **Growth Profile:** Earnings growth (21.6%) significantly outpaces revenue growth (8.0%), suggesting successful margin expansion or cost optimization strategies.\n\n---\n\n#### **3. Risk Guardrails & Tactical Allocation (Firm Mandates)**\n*As per the firm\u2019s \"Lessons Learned\" protocol, the following risk-adjusted constraints apply to any tactical entry:*\n\n| Scenario | Constraint | Action Required |\n| :--- | :--- | :--- |\n| **Low Volatility Breakout** | If VolRatio < 1.0x | Cap allocation at 5%; 3.5x ATR stop-loss (unless RS63 > +20%). |\n| **Liquidity Whipsaw** | If VolRatio < 0.8x | Cap allocation at 4-5%; 2.5x ATR stop-loss (unless RS63 > 0.50). |\n| **Market Choppiness** | Index < 200-SMA | Reduce position to 3% NAV (unless RS63 > 0.50). |\n| **Trend Reversal** | 3-day negative RS | Rotate capital if 20-day MA slope turns negative. |\n\n---\n\n#### **4. Analyst Summary & Recommendation**\n**Investment Stance: BULLISH (Quality-Focused)**\n\nAnthem Biosciences demonstrates high-quality fundamental characteristics, specifically regarding cash flow conversion and promoter commitment. The firm is currently in a high-valuation phase, which necessitates strict adherence to the firm\u2019s **Tactical Allocation Guardrails**. \n\n**Key Takeaways:**\n1.  **Quality:** The 1.23x CFO/PAT ratio provides high confidence in the sustainability of reported earnings.\n2.  **Leverage:** The company is effectively debt-free, providing a significant buffer against interest rate volatility.\n3.  **Execution:** The forward PE compression of -32.3% is the primary justification for the current premium valuation. \n\n**Recommendation:** Initiate positions only when technical entry criteria (Volume/RS) align with the firm\u2019s guardrails. Given the high PE, avoid \"chasing\" the stock; prioritize entries on pullbacks that respect the 20-day moving average. **Do not exceed the 5% tactical allocation cap** until the stock demonstrates sustained idiosyncratic decoupling from the broader index.",
-        "news_macro_report": "### **Macro-Catalyst Audit: ANTHEM.NS**\n**Date:** December 30, 2026\n**Analyst:** Wealth Management Macro Desk\n\n---\n\n#### **1. Nuanced Regime Classification**\n*   **Status:** **CONFIRMED_BULL_STAGE2**\n*   **Rationale:** Nifty 50 (25,078.65) is trading comfortably above both the 50-day SMA (24,894.37) and 200-day SMA (24,026.97). With a 63-day trend of +10.1% and a benign VIX of 13.39, the market environment supports a \"Full Risk-On\" posture. \n*   **Strategy:** Maintain 80\u201396% equity exposure, focusing on high-growth, high-margin entities like Anthem Biosciences that demonstrate strong operational efficiency.\n\n---\n\n#### **2. Global Macro Telemetry & Spillover Audit**\n*   **US 10Y Yield (5.06%) & Fed Policy:** The \"higher for longer\" interest rate environment is creating a headwind for global equity valuations. Rising yields (up 1.06% in 5 days) are pressuring tech and growth stocks. Anthem, as a growth-oriented bioscience firm, may face valuation compression if discount rates remain elevated.\n*   **USD/INR (93.68):** The rupee is under pressure (+1.00% in 5 days). For a company like Anthem, which likely derives significant revenue from global pharmaceutical exports, a weaker INR acts as a **natural tailwind**, boosting reported rupee-denominated earnings.\n*   **Brent Crude ($85.23):** The 5.98% decline in Brent over the last 5 days is a **positive macro signal** for India\u2019s current account and domestic manufacturing costs. Lower energy inputs improve margins for chemical-intensive bioscience processes.\n*   **Global Risk Tone:** The Nasdaq\u2019s recent weakness and \"AI-worries\" suggest a rotation out of high-multiple growth stocks. Investors are becoming selective; Anthem\u2019s ability to maintain a 32.44% PAT margin is critical to decoupling from broader tech-sector volatility.\n\n---\n\n#### **3. Company-Specific Analysis: ANTHEM.NS**\n*   **Operational Health:** Anthem is demonstrating exceptional financial discipline. The Q1 FY27 EBITDA margin of 39.6% and Q2 FY27 PAT margin of 32.44% indicate strong pricing power and operational efficiency, shielding the company from inflationary pressures.\n*   **Technical/Supply-Demand Catalyst:** \n    *   **Block Deal/Lock-in:** The stock recently experienced a 9% correction following a 3.4% stake sale (Rs 1,934-crore block deal). This is a classic \"liquidity event\" rather than a fundamental breakdown. \n    *   **Lock-in Expiry:** With lock-in expiries approaching in January, expect continued volatility. However, the underlying growth (revenue > 20%) makes this a potential accumulation zone for long-term portfolios.\n*   **Domestic Tailwinds:** India\u2019s inclusion in global growth forecasts (OECD) and the focus on the pharmaceutical/bioscience sector as a global manufacturing hub provide a strong secular tailwind for Anthem.\n\n---\n\n#### **Analyst Verdict & Action Plan**\n*   **Sentiment:** **Cautiously Bullish.**\n*   **Risk Flag:** The stock is currently digesting a large block deal. While the fundamentals (30%+ margins) are robust, the technicals are currently influenced by institutional supply.\n*   **Recommendation:** \n    *   **Avoid aggressive entry** until the January lock-in expiry volatility stabilizes. \n    *   **Accumulate on dips** toward the 50-day SMA if the broader Nifty 50 maintains its current bull regime. \n    *   **Monitor:** Watch for any further USD/INR depreciation, which would serve as a significant earnings catalyst for Anthem\u2019s export-heavy business model. \n*   **Earnings Blackout:** None reported; next cycle is clear.",
-        "debate_summary": "### **Executive Synthesis: ANTHEM.NS**\n\n#### **1. Final Conviction Score Calculation**\n*   **Base Score:** 50\n*   **+20 pts:** 63-day RS Alpha is 0.1623 (> +0.02).\n*   **+15 pts:** Stock is in Stage-2 (trading above SMA 50/150/200).\n*   **+15 pts:** PAT margin (32.44%) and earnings growth (21.6%) confirm high-quality trajectory.\n*   **+10 pts:** 63-day RS Alpha (0.1623) > 0.15 (Elite institutional accumulation).\n*   **+10 pts:** 20-day Volume Ratio (1.69x) >= 1.2x.\n*   **-10 pts:** ML Win Probability (47.8%) is < 60.0% (Neutral, but not in the penalty zone of < 45%).\n*   **Final Score: 110**\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish edge significantly outweighs the red-team concerns. While the Red-Team correctly identifies the \"PEG of 4.6\" as a valuation risk, the **63-day RS Alpha of 0.1623** acts as a powerful idiosyncratic filter, confirming that institutional capital is ignoring the valuation \"gravity\" in favor of the company's margin-expansion story. \n\nThe Red-Team\u2019s concern regarding the \"liquidity event\" (block deal) is mitigated by the stock\u2019s immediate recovery and the current 1.69x Volume Ratio, which confirms that the supply was absorbed by strong hands. The \"Margin-Compression\" trap is a valid fundamental risk, but it is a *future* event; the *current* technical structure is in a high-velocity accumulation phase.\n\n**Guardrail Compliance:**\n*   The stock is in **BULL_STAGE2**. \n*   The 20d Volume Ratio (1.69x) is well above the 1.0x threshold, meaning the \"low-conviction\" guardrail (which would cap allocation at 5%) is technically bypassed by the high volume. \n*   However, given the Red-Team's valid point on PEG-related volatility, we will adopt a **prudent sizing approach** rather than a maximum-conviction approach.\n\n---\n\n#### **3. Decisive Catalyst & Vulnerability**\n*   **Decisive Catalyst:** The **\"Margin-Expansion\" Engine.** The decoupling of earnings growth (21.6%) from revenue growth (8.0%) is the primary driver. As long as the 32.44% PAT margin holds, the stock will continue to attract institutional capital regardless of broader index volatility.\n*   **Primary Vulnerability:** **PEG-Driven Mean Reversion.** The 4.6 PEG ratio leaves zero margin for error. Any quarterly print showing a contraction in PAT margins will trigger a violent re-rating toward the 200-SMA (\u20b9834.54).\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n**Verdict: PROCEED (Tactical Accumulation)**\n\n*   **Allocation:** **4% NAV** (Conservative adjustment from the 5% cap to account for the Red-Team's PEG-risk warning).\n*   **Stop-Loss:** **\u20b91043.94 (SMA_20)**. This is a hard technical floor. If breached, the momentum structure is broken, and we exit immediately.\n*   **Rotation Rule:** Per our guardrails, if the stock exhibits negative relative strength against the Nifty 50 for three consecutive sessions, we will rotate capital into a higher-momentum asset, regardless of the fundamental thesis.\n*   **Monitoring:** The Research Desk will monitor the next quarterly filing specifically for \"R&D capitalization shifts\" or \"input cost inflation\" that could threaten the 32.44% PAT margin.\n\n**Risk Committee Note:** We are buying the \"liquidity-driven anomaly\" of the block deal. The high RS Alpha confirms this is a leader, not a laggard. We proceed with a disciplined, size-constrained entry.",
-        "risk_summary": "Agg: The asset exhibits elite momentum characteristics with a 63-day RS Alpha of 0.1623 and a 20-day volume ratio of 1.69x, confirming strong institutional accumulation. The proximity to 52-week highs (0.9694) aligns perfectly with the SWING_5D mandate for high-conviction breakouts. | Cons: The trade satisfies the 2.5:1 R:R requirement with a hard stop at 980.9 and a target of 1310.6. While the ML win probability is moderate at 47.8%, the technical setup and volume confirmation mitigate the risk. The CRO mandate is satisfied as the setup is not overextended and maintains strong relative strength.",
-        "pm_rationale": "ANTHEM.NS shows elite institutional accumulation with 1.69x volume and strong RS Alpha, justifying a Tier 2 entry. We maintain a disciplined stop at 980.9 to mitigate PEG-related mean reversion risks while targeting a 2.5:1 reward ratio.",
-        "status": "OPEN"
-      }
-    },
-    {
       "ticker": "GROWW.NS",
       "sector": "Financial Services",
       "qty": 5,
@@ -151,18 +107,18 @@
       "opened_at": "2026-12-31T09:15:48.971275+05:30",
       "max_hold_until": "2027-01-05T03:45:48.971264",
       "snapshot_id": 388,
-      "last_price": 245.91,
+      "last_price": 246.43,
       "prev_close": 249.29,
       "last_quote_date": "2026-12-31",
-      "market_value": 1229.55,
+      "market_value": 1232.15,
       "cost_value": 1246.45,
-      "day_pnl": -16.9,
-      "day_pct": -1.36,
-      "total_pnl": -16.9,
-      "total_pct": -1.36,
-      "dist_to_stop_pct": 7.84,
-      "dist_to_target_pct": 24.4,
-      "range_progress_pct": 24.3,
+      "day_pnl": -14.3,
+      "day_pct": -1.15,
+      "total_pnl": -14.3,
+      "total_pct": -1.15,
+      "dist_to_stop_pct": 8.03,
+      "dist_to_target_pct": 24.14,
+      "range_progress_pct": 25.0,
       "days_held": 0,
       "fine_industry": "Capital Markets",
       "conglomerate_house": "INDEPENDENT",
@@ -195,18 +151,18 @@
       "opened_at": "2026-12-31T09:17:18.190548+05:30",
       "max_hold_until": "2027-01-05T03:47:18.190535",
       "snapshot_id": 389,
-      "last_price": 917.45,
+      "last_price": 914.5,
       "prev_close": 904.75,
       "last_quote_date": "2026-12-31",
-      "market_value": 917.45,
+      "market_value": 914.5,
       "cost_value": 904.75,
-      "day_pnl": 12.7,
-      "day_pct": 1.4,
-      "total_pnl": 12.7,
-      "total_pct": 1.4,
-      "dist_to_stop_pct": 9.08,
-      "dist_to_target_pct": 17.84,
-      "range_progress_pct": 33.7,
+      "day_pnl": 9.75,
+      "day_pct": 1.08,
+      "total_pnl": 9.75,
+      "total_pct": 1.08,
+      "dist_to_stop_pct": 8.78,
+      "dist_to_target_pct": 18.22,
+      "range_progress_pct": 32.5,
       "days_held": 0,
       "fine_industry": "Hospitality & Leisure",
       "conglomerate_house": "TATA",
@@ -233,23 +189,18 @@
   "allocations": [
     {
       "label": "Consumer Cyclical",
-      "value": 2054.6,
+      "value": 2052.25,
       "pct": 21.3
     },
     {
       "label": "Financial Services",
-      "value": 1229.55,
-      "pct": 12.7
-    },
-    {
-      "label": "Healthcare",
-      "value": 1066.9,
-      "pct": 11.0
+      "value": 1232.15,
+      "pct": 12.8
     },
     {
       "label": "Cash & Liquid Fund",
-      "value": 5311.97,
-      "pct": 55.0
+      "value": 6373.14,
+      "pct": 66.0
     }
   ],
   "nav_history": [
@@ -398,6 +349,18 @@
     }
   ],
   "trades": [
+    {
+      "id": 219,
+      "timestamp": "2026-12-31T11:11:51.920323+05:30",
+      "ticker": "ANTHEM.NS",
+      "action": "SELL",
+      "qty": 1,
+      "execution_price": 1062.8,
+      "stt_and_charges": 1.63,
+      "realized_pnl": -13.93,
+      "exit_reason": "PM_SIGNAL",
+      "rationale": "Risk Committee VETO triggered due to lack of institutional volume and high valuation risk. Exiting position to rotate capital into liquid funds until technical confirmation improves. [Tax: \u20b90.00 STCG | Net PnL: \u20b9-13.93]"
+    },
     {
       "id": 218,
       "timestamp": "2026-12-31T10:11:52.127610+05:30",
@@ -664,15 +627,31 @@
     }
   ],
   "tax_summary": {
-    "trade_count": 9,
-    "gross_realized_pnl": -313.43,
+    "trade_count": 10,
+    "gross_realized_pnl": -327.36,
     "stcg_tax_paid": 1.95,
     "ltcg_tax_paid": 0,
     "total_tax_paid": 1.95,
-    "stcl_carryforward": 23.45,
+    "stcl_carryforward": 13.93,
     "current_fy": "FY2026-27"
   },
   "tax_ledger": [
+    {
+      "id": 132,
+      "timestamp": "2026-12-31T11:11:51.804237+05:30",
+      "ticker": "ANTHEM.NS",
+      "financial_year": "FY2026-27",
+      "holding_days": 0,
+      "term_type": "STCG",
+      "cost_basis": 1075.1,
+      "net_proceeds": 1061.1699999999998,
+      "gross_pnl": -13.93,
+      "exemption_applied": 0.0,
+      "taxable_pnl": 0.0,
+      "tax_rate": 0.0,
+      "tax_deducted": 0.0,
+      "net_pnl_after_tax": -13.93
+    },
     {
       "id": 131,
       "timestamp": "2026-12-31T10:11:52.124042+05:30",
@@ -2109,6 +2088,32 @@
   ],
   "post_mortems": [
     {
+      "id": 313,
+      "snapshot_id": 387,
+      "ticker": "ANTHEM.NS",
+      "sector": "Healthcare",
+      "closed_at": "2026-12-31T11:11:56.701418+05:30",
+      "outcome": "LOSS",
+      "pnl_pct": -0.0114,
+      "holding_days": 1,
+      "primary_driver": "STOP_LOSS_TOO_TIGHT",
+      "accurate_agent": "TECHNICAL",
+      "failed_agent": "RISK_COMMITTEE",
+      "root_cause": "The trade failed because the stop-loss was placed too close to the entry price, causing a premature exit due to standard intraday volatility despite the stock maintaining its structural trend. The high valuation (PEG 4.6) created a sensitivity to minor price fluctuations that the tight stop-loss could not accommodate.",
+      "actionable_rule": "In BULL_STAGE2, when entering high-valuation growth stocks with a PEG ratio above 4.0, use a 2.5x ATR volatility buffer for the initial stop-loss rather than anchoring to a specific moving average to prevent premature liquidation during normal consolidation.",
+      "market_regime": "BULL_STAGE2",
+      "rule_type": "DEFENSIVE_GUARDRAIL",
+      "success_score": 1.0,
+      "false_veto_count": 0,
+      "is_active": 1,
+      "applicable_regime": "BULL_STAGE2",
+      "rule_polarity": "DEFENSIVE_GUARDRAIL",
+      "veto_count": 0,
+      "times_injected": 4,
+      "post_injection_wins": 0,
+      "post_injection_losses": 0
+    },
+    {
       "id": 312,
       "snapshot_id": 386,
       "ticker": "UNOMINDA.NS",
@@ -2130,7 +2135,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 4,
+      "times_injected": 9,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -2156,7 +2161,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 11,
+      "times_injected": 12,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -2234,9 +2239,9 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
-      "times_injected": 124,
+      "times_injected": 129,
       "post_injection_wins": 0,
-      "post_injection_losses": 1
+      "post_injection_losses": 2
     },
     {
       "id": 307,
@@ -2260,9 +2265,9 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 140,
+      "times_injected": 142,
       "post_injection_wins": 0,
-      "post_injection_losses": 1
+      "post_injection_losses": 2
     },
     {
       "id": 306,
@@ -2286,9 +2291,9 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 138,
+      "times_injected": 140,
       "post_injection_wins": 0,
-      "post_injection_losses": 1
+      "post_injection_losses": 2
     },
     {
       "id": 305,
@@ -3040,16 +3045,16 @@
       "applicable_regime": "CHOPPY_RANGE",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 57,
+      "times_injected": 60,
       "post_injection_wins": 0,
-      "post_injection_losses": 0
+      "post_injection_losses": 1
     }
   ],
   "agent_scorecard": {
     "TECHNICAL": {
-      "accurate": 4,
-      "failed": 10,
-      "accuracy_pct": 28.6
+      "accurate": 5,
+      "failed": 9,
+      "accuracy_pct": 35.7
     },
     "FUNDAMENTAL": {
       "accurate": 1,
@@ -3067,9 +3072,9 @@
       "accuracy_pct": 100.0
     },
     "RISK_COMMITTEE": {
-      "accurate": 8,
-      "failed": 11,
-      "accuracy_pct": 42.1
+      "accurate": 7,
+      "failed": 12,
+      "accuracy_pct": 36.8
     }
   },
   "thesis_snapshots": [
@@ -3122,7 +3127,7 @@
       "debate_summary": "### **Executive Synthesis: ANTHEM.NS**\n\n#### **1. Final Conviction Score Calculation**\n*   **Base Score:** 50\n*   **+20 pts:** 63-day RS Alpha is 0.1623 (> +0.02).\n*   **+15 pts:** Stock is in Stage-2 (trading above SMA 50/150/200).\n*   **+15 pts:** PAT margin (32.44%) and earnings growth (21.6%) confirm high-quality trajectory.\n*   **+10 pts:** 63-day RS Alpha (0.1623) > 0.15 (Elite institutional accumulation).\n*   **+10 pts:** 20-day Volume Ratio (1.69x) >= 1.2x.\n*   **-10 pts:** ML Win Probability (47.8%) is < 60.0% (Neutral, but not in the penalty zone of < 45%).\n*   **Final Score: 110**\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish edge significantly outweighs the red-team concerns. While the Red-Team correctly identifies the \"PEG of 4.6\" as a valuation risk, the **63-day RS Alpha of 0.1623** acts as a powerful idiosyncratic filter, confirming that institutional capital is ignoring the valuation \"gravity\" in favor of the company's margin-expansion story. \n\nThe Red-Team\u2019s concern regarding the \"liquidity event\" (block deal) is mitigated by the stock\u2019s immediate recovery and the current 1.69x Volume Ratio, which confirms that the supply was absorbed by strong hands. The \"Margin-Compression\" trap is a valid fundamental risk, but it is a *future* event; the *current* technical structure is in a high-velocity accumulation phase.\n\n**Guardrail Compliance:**\n*   The stock is in **BULL_STAGE2**. \n*   The 20d Volume Ratio (1.69x) is well above the 1.0x threshold, meaning the \"low-conviction\" guardrail (which would cap allocation at 5%) is technically bypassed by the high volume. \n*   However, given the Red-Team's valid point on PEG-related volatility, we will adopt a **prudent sizing approach** rather than a maximum-conviction approach.\n\n---\n\n#### **3. Decisive Catalyst & Vulnerability**\n*   **Decisive Catalyst:** The **\"Margin-Expansion\" Engine.** The decoupling of earnings growth (21.6%) from revenue growth (8.0%) is the primary driver. As long as the 32.44% PAT margin holds, the stock will continue to attract institutional capital regardless of broader index volatility.\n*   **Primary Vulnerability:** **PEG-Driven Mean Reversion.** The 4.6 PEG ratio leaves zero margin for error. Any quarterly print showing a contraction in PAT margins will trigger a violent re-rating toward the 200-SMA (\u20b9834.54).\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n**Verdict: PROCEED (Tactical Accumulation)**\n\n*   **Allocation:** **4% NAV** (Conservative adjustment from the 5% cap to account for the Red-Team's PEG-risk warning).\n*   **Stop-Loss:** **\u20b91043.94 (SMA_20)**. This is a hard technical floor. If breached, the momentum structure is broken, and we exit immediately.\n*   **Rotation Rule:** Per our guardrails, if the stock exhibits negative relative strength against the Nifty 50 for three consecutive sessions, we will rotate capital into a higher-momentum asset, regardless of the fundamental thesis.\n*   **Monitoring:** The Research Desk will monitor the next quarterly filing specifically for \"R&D capitalization shifts\" or \"input cost inflation\" that could threaten the 32.44% PAT margin.\n\n**Risk Committee Note:** We are buying the \"liquidity-driven anomaly\" of the block deal. The high RS Alpha confirms this is a leader, not a laggard. We proceed with a disciplined, size-constrained entry.",
       "risk_summary": "Agg: The asset exhibits elite momentum characteristics with a 63-day RS Alpha of 0.1623 and a 20-day volume ratio of 1.69x, confirming strong institutional accumulation. The proximity to 52-week highs (0.9694) aligns perfectly with the SWING_5D mandate for high-conviction breakouts. | Cons: The trade satisfies the 2.5:1 R:R requirement with a hard stop at 980.9 and a target of 1310.6. While the ML win probability is moderate at 47.8%, the technical setup and volume confirmation mitigate the risk. The CRO mandate is satisfied as the setup is not overextended and maintains strong relative strength.",
       "pm_rationale": "ANTHEM.NS shows elite institutional accumulation with 1.69x volume and strong RS Alpha, justifying a Tier 2 entry. We maintain a disciplined stop at 980.9 to mitigate PEG-related mean reversion risks while targeting a 2.5:1 reward ratio.",
-      "status": "OPEN"
+      "status": "CLOSED"
     },
     {
       "id": 386,
@@ -4150,12 +4155,22 @@
   },
   "cloud_runs": [
     {
-      "id": 52902916482,
+      "id": 52910134522,
       "event": "workflow_dispatch",
       "status": "in_progress",
       "conclusion": null,
+      "created_at": "2026-12-31T05:40:05Z",
+      "updated_at": "2026-12-31T05:40:15Z",
+      "head_sha": "c840fd2",
+      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52910134522"
+    },
+    {
+      "id": 52902916482,
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-31T04:40:04Z",
-      "updated_at": "2026-12-31T04:40:09Z",
+      "updated_at": "2026-12-31T04:46:01Z",
       "head_sha": "9b0c118",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52902916482"
     },
@@ -4218,16 +4233,6 @@
       "updated_at": "2026-12-30T06:45:55Z",
       "head_sha": "82f5dbd",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52696476791"
-    },
-    {
-      "id": 52688487835,
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-30T05:40:04Z",
-      "updated_at": "2026-12-30T05:45:20Z",
-      "head_sha": "d229e27",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52688487835"
     }
   ],
   "source_label": "local",
@@ -4336,114 +4341,6 @@
           "weight": 0.0667,
           "fine_industry": "Consumer Lending",
           "conglomerate_house": "MAHINDRA"
-        }
-      ],
-      "same_house_peers": []
-    },
-    "ANTHEM.NS": {
-      "ticker": "ANTHEM.NS",
-      "available": true,
-      "fine_industry": "Biotechnology",
-      "market_cap_tier": "MID150",
-      "conglomerate_house": "INDEPENDENT",
-      "supply_chain_peers": [
-        {
-          "ticker": "ONESOURCE.NS",
-          "weight": 0.0895,
-          "fine_industry": "Biotechnology",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "3BBLACKBIO.NS",
-          "weight": 0.0847,
-          "fine_industry": "Biotechnology",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "BLUEJET.NS",
-          "weight": 0.0811,
-          "fine_industry": "Biotechnology",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "SAILIFE.NS",
-          "weight": 0.0733,
-          "fine_industry": "Life Science Tools",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "DCAL.NS",
-          "weight": 0.0709,
-          "fine_industry": "Biotechnology",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "CONCORDBIO.NS",
-          "weight": 0.0682,
-          "fine_industry": "Biotechnology",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "FERMENTA.NS",
-          "weight": 0.0658,
-          "fine_industry": "Biotechnology",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "VIMTALABS.NS",
-          "weight": 0.0657,
-          "fine_industry": "Biotechnology",
-          "conglomerate_house": "INDEPENDENT"
-        }
-      ],
-      "thematic_peers": [
-        {
-          "ticker": "AIAENG.NS",
-          "weight": 0.0667,
-          "fine_industry": "Machinery",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "ASTRAL.NS",
-          "weight": 0.0667,
-          "fine_industry": "Building Products",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "BALKRISIND.NS",
-          "weight": 0.0667,
-          "fine_industry": "Auto Parts",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "BLUESTARCO.NS",
-          "weight": 0.0667,
-          "fine_industry": "Machinery",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "COROMANDEL.NS",
-          "weight": 0.0667,
-          "fine_industry": "Chemicals",
-          "conglomerate_house": "MURUGAPPA"
-        },
-        {
-          "ticker": "ESCORTS.NS",
-          "weight": 0.0667,
-          "fine_industry": "Machinery",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "HAVELLS.NS",
-          "weight": 0.0667,
-          "fine_industry": "Electrical Equipment",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "KEI.NS",
-          "weight": 0.0667,
-          "fine_industry": "Electrical Equipment",
-          "conglomerate_house": "INDEPENDENT"
         }
       ],
       "same_house_peers": []
