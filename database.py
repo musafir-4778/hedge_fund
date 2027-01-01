@@ -209,6 +209,26 @@ def init_db():
         );
         """)
 
+        # 12. Daily NSE Sector Rotation History (9 Sector Indices + Streak + Catalyst)
+        cursor.execute("""
+        CREATE TABLE IF NOT EXISTS daily_sector_history (
+            date TEXT NOT NULL,
+            sector_symbol TEXT NOT NULL,
+            sector_name TEXT NOT NULL,
+            close_price REAL NOT NULL,
+            ret_1d REAL NOT NULL,
+            ret_5d REAL NOT NULL,
+            ret_21d REAL NOT NULL,
+            ret_63d REAL NOT NULL,
+            alpha_vs_nifty_5d REAL NOT NULL,
+            alpha_vs_nifty_21d REAL NOT NULL,
+            rank_21d INTEGER NOT NULL,
+            leading_streak_days INTEGER NOT NULL DEFAULT 0,
+            catalyst_summary TEXT DEFAULT '',
+            PRIMARY KEY (date, sector_symbol)
+        );
+        """)
+
         # Auto-migration of portfolio_account for liquid fund & tax tracking
         cursor.execute("PRAGMA table_info(portfolio_account);")
         columns = [c[1] for c in cursor.fetchall()]
@@ -1404,4 +1424,223 @@ def set_scheduler_meta(key: str, value: str) -> None:
             (key, str(value)),
         )
         conn.commit()
+
+
+# ---------------------------------------------------------
+# Daily NSE Sector Rotation History Helpers
+# ---------------------------------------------------------
+
+SECTOR_SYMBOL_NAMES: Dict[str, str] = {
+    "^NSEBANK": "Financials / Bank",
+    "^CNXIT": "IT",
+    "^CNXAUTO": "Auto",
+    "^CNXPHARMA": "Pharma & Health",
+    "^CNXFMCG": "FMCG & Consumer",
+    "^CNXMETAL": "Metals & Chem",
+    "^CNXENERGY": "Energy & Power",
+    "^CNXINFRA": "Infra & CapGoods",
+    "^CNXREALTY": "Realty & Telecom",
+}
+
+
+def map_sector_name_to_symbol(sector_name: Optional[str]) -> str:
+    """Maps yfinance/NSE sector strings to the matching NSE sector index symbol."""
+    s = str(sector_name or "").strip().lower()
+    if any(k in s for k in ("bank", "financ", "nbfc", "lending", "insur")):
+        return "^NSEBANK"
+    if any(k in s for k in ("tech", "information", "software", "it ")):
+        return "^CNXIT"
+    if s == "it":
+        return "^CNXIT"
+    if any(k in s for k in ("auto", "vehicle", "mobility")):
+        return "^CNXAUTO"
+    if any(k in s for k in ("pharma", "health", "hospital", "biotech")):
+        return "^CNXPHARMA"
+    if any(k in s for k in ("fmcg", "consumer", "retail", "hotel", "durable", "media", "textile")):
+        return "^CNXFMCG"
+    if any(k in s for k in ("metal", "mining", "basic material", "chemical", "steel")):
+        return "^CNXMETAL"
+    if any(k in s for k in ("energy", "oil", "gas", "power", "utilit")):
+        return "^CNXENERGY"
+    if any(k in s for k in ("real estate", "realty", "telecom", "communication")):
+        return "^CNXREALTY"
+    return "^CNXINFRA"
+
+
+def upsert_daily_sector_history(records: List[Dict[str, Any]]) -> int:
+    """Idempotently inserts/replaces daily NSE sector rotation snapshots keyed by (date, sector_symbol)."""
+    if not records:
+        return 0
+    with get_db_connection() as conn:
+        for r in records:
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO daily_sector_history (
+                    date, sector_symbol, sector_name, close_price,
+                    ret_1d, ret_5d, ret_21d, ret_63d,
+                    alpha_vs_nifty_5d, alpha_vs_nifty_21d,
+                    rank_21d, leading_streak_days, catalyst_summary
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                """,
+                (
+                    str(r["date"])[:10],
+                    str(r["sector_symbol"]),
+                    str(r.get("sector_name") or SECTOR_SYMBOL_NAMES.get(r["sector_symbol"], r["sector_symbol"])),
+                    round(float(r.get("close_price") or 0.0), 2),
+                    round(float(r.get("ret_1d") or 0.0), 2),
+                    round(float(r.get("ret_5d") or 0.0), 2),
+                    round(float(r.get("ret_21d") or 0.0), 2),
+                    round(float(r.get("ret_63d") or 0.0), 2),
+                    round(float(r.get("alpha_vs_nifty_5d") or 0.0), 2),
+                    round(float(r.get("alpha_vs_nifty_21d") or 0.0), 2),
+                    int(r.get("rank_21d") or 5),
+                    int(r.get("leading_streak_days") or 0),
+                    str(r.get("catalyst_summary") or "")[:300],
+                ),
+            )
+        conn.commit()
+    return len(records)
+
+
+def get_previous_sector_streaks(before_date: str) -> Dict[str, int]:
+    """Reads leading_streak_days from the most recent date strictly before before_date."""
+    with get_db_connection() as conn:
+        row = conn.execute(
+            "SELECT MAX(date) AS d FROM daily_sector_history WHERE date < ?;",
+            (str(before_date)[:10],),
+        ).fetchone()
+        prev_d = row["d"] if row and row["d"] else None
+        if not prev_d:
+            return {}
+        rows = conn.execute(
+            "SELECT sector_symbol, leading_streak_days FROM daily_sector_history WHERE date = ?;",
+            (prev_d,),
+        ).fetchall()
+        return {str(r["sector_symbol"]): int(r["leading_streak_days"] or 0) for r in rows}
+
+
+def get_latest_sector_leaderboard(limit_top: int = 3, limit_bottom: int = 3) -> Dict[str, Any]:
+    """Returns the latest recorded date's ranked NSE sector indices (top N leading, bottom N lagging)."""
+    with get_db_connection() as conn:
+        row = conn.execute("SELECT MAX(date) AS d FROM daily_sector_history;").fetchone()
+        latest_date = row["d"] if row and row["d"] else None
+        if not latest_date:
+            return {"as_of_date": None, "top": [], "bottom": [], "all_sectors": []}
+        rows = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT * FROM daily_sector_history WHERE date = ? ORDER BY rank_21d ASC, sector_symbol ASC;",
+                (latest_date,),
+            ).fetchall()
+        ]
+    return {
+        "as_of_date": latest_date,
+        "top": rows[:limit_top],
+        "bottom": rows[-limit_bottom:] if len(rows) >= limit_bottom else rows,
+        "all_sectors": rows,
+    }
+
+
+def get_sector_window_comparison(
+    entry_date: str,
+    exit_date: str,
+    target_sector_symbol: str,
+) -> Dict[str, Any]:
+    """Computes sector returns and top/bottom 3 sectors over [entry_date, exit_date].
+
+    Reads from daily_sector_history first; falls back to live yfinance if the window
+    precedes stored sector snapshots.
+    """
+    e_str = str(entry_date)[:10]
+    x_str = str(exit_date)[:10]
+    target_sym = target_sector_symbol if target_sector_symbol in SECTOR_SYMBOL_NAMES else map_sector_name_to_symbol(target_sector_symbol)
+
+    out: Dict[str, Any] = {
+        "entry_date": e_str,
+        "exit_date": x_str,
+        "target_sector_symbol": target_sym,
+        "target_sector_name": SECTOR_SYMBOL_NAMES.get(target_sym, target_sym),
+        "target_sector_ret": None,
+        "nifty_ret": None,
+        "top": [],
+        "bottom": [],
+        "source": "unavailable",
+    }
+
+    # 1. Try SQLite daily_sector_history snapshots covering [entry_date, exit_date]
+    with get_db_connection() as conn:
+        start_rows = {
+            r["sector_symbol"]: dict(r)
+            for r in conn.execute(
+                "SELECT * FROM daily_sector_history WHERE date = (SELECT MIN(date) FROM daily_sector_history WHERE date >= ? AND date <= ?);",
+                (e_str, x_str),
+            ).fetchall()
+        }
+        end_rows = {
+            r["sector_symbol"]: dict(r)
+            for r in conn.execute(
+                "SELECT * FROM daily_sector_history WHERE date = (SELECT MAX(date) FROM daily_sector_history WHERE date >= ? AND date <= ?);",
+                (e_str, x_str),
+            ).fetchall()
+        }
+
+    ranked = []
+    if start_rows and end_rows and len(start_rows) >= 5 and len(end_rows) >= 5:
+        first_d = next(iter(start_rows.values()))["date"]
+        last_d = next(iter(end_rows.values()))["date"]
+        if first_d != last_d:
+            for sym, s_row in start_rows.items():
+                e_row = end_rows.get(sym)
+                if e_row and float(s_row["close_price"]) > 0:
+                    ret_pct = round(((float(e_row["close_price"]) / float(s_row["close_price"])) - 1.0) * 100.0, 2)
+                    ranked.append({
+                        "sector_symbol": sym,
+                        "sector_name": SECTOR_SYMBOL_NAMES.get(sym, sym),
+                        "ret_pct": ret_pct,
+                    })
+            if ranked:
+                out["source"] = "daily_sector_history"
+
+    # 2. Fallback to yfinance when dates precede table history
+    if not ranked:
+        try:
+            from datetime import datetime as _dt, timedelta as _td
+            import yfinance as yf
+            import pandas as pd
+            from data_tools import get_yf_session
+
+            s_dl = (_dt.fromisoformat(e_str) - _td(days=4)).strftime("%Y-%m-%d")
+            e_dl = (_dt.fromisoformat(x_str) + _td(days=2)).strftime("%Y-%m-%d")
+            syms = ["^NSEI"] + list(SECTOR_SYMBOL_NAMES.keys())
+            raw = yf.download(syms, start=s_dl, end=e_dl, interval="1d", group_by="ticker", session=get_yf_session(), progress=False)
+            lvl0 = set(raw.columns.get_level_values(0)) if isinstance(raw.columns, pd.MultiIndex) else set()
+
+            if "^NSEI" in lvl0:
+                nc = raw["^NSEI"]["Close"].dropna()
+                nc = nc[nc.index.strftime("%Y-%m-%d") >= e_str]
+                if len(nc) >= 2:
+                    out["nifty_ret"] = round(((float(nc.iloc[-1]) / float(nc.iloc[0])) - 1.0) * 100.0, 2)
+
+            for sym, name in SECTOR_SYMBOL_NAMES.items():
+                if sym not in lvl0:
+                    continue
+                sc = raw[sym]["Close"].dropna()
+                sc = sc[sc.index.strftime("%Y-%m-%d") >= e_str]
+                if len(sc) >= 2 and float(sc.iloc[0]) > 0:
+                    ret_pct = round(((float(sc.iloc[-1]) / float(sc.iloc[0])) - 1.0) * 100.0, 2)
+                    ranked.append({"sector_symbol": sym, "sector_name": name, "ret_pct": ret_pct})
+            if ranked:
+                out["source"] = "yfinance"
+        except Exception as e:
+            logger.debug(f"[Sector Window] Fallback fetch failed ({e}).")
+
+    if ranked:
+        ranked.sort(key=lambda x: x["ret_pct"], reverse=True)
+        out["top"] = ranked[:3]
+        out["bottom"] = ranked[-3:] if len(ranked) >= 3 else ranked
+        tgt = next((x for x in ranked if x["sector_symbol"] == target_sym), None)
+        if tgt:
+            out["target_sector_ret"] = tgt["ret_pct"]
+
+    return out
 

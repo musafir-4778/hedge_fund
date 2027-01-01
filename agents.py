@@ -195,10 +195,16 @@ def news_macro_analyst_node(state: InvestmentFirmState) -> Dict[str, Any]:
         f"63-day Benchmark Trend: {bm.get('nifty_trend_63d_pct', 0.0):+.1f}% | "
         f"India VIX: {vix}"
     )
+    from data_tools import format_sector_leaderboard_block
+    sec_lb_block = format_sector_leaderboard_block(
+        (state.get("portfolio_context") or {}).get("sector_leaderboard"),
+        candidate_sector=state.get("sector"),
+    )
 
     prompt = f"""You are the Indian & Global Macro News Catalyst Analyst for an Indian Wealth Management Office.
 Analyze both **WORLD/GLOBAL MACRO NEWS** and **INDIAN COMPANY/MARKET NEWS** for {ticker}:
 - Benchmark Macro Indicators: {bm_str}
+{sec_lb_block}
 - Company News, Global Macro Telemetry & World Headlines:
 \"\"\"
 {news}
@@ -318,11 +324,17 @@ def research_manager_node(state: InvestmentFirmState) -> Dict[str, Any]:
 
     lessons = state.get("episodic_lessons", "")
     ml_signal = _format_ml_signal_line(state)
+    from data_tools import format_sector_leaderboard_block
+    sec_lb_block = format_sector_leaderboard_block(
+        (state.get("portfolio_context") or {}).get("sector_leaderboard"),
+        candidate_sector=state.get("sector"),
+    )
 
     prompt = f"""You are the Research Manager for an Indian Wealth Management Office.
 Synthesize the dialectical debate for {ticker}:
 - Agent Scorecard (Historical Hit Rates): {scorecard}
 - Stage -1 Quant ML Signal: {ml_signal}
+{sec_lb_block}
 - Historical Guardrail Rules (Learned from Past Trade Failures):
 \"\"\"
 {lessons}
@@ -745,8 +757,15 @@ def portfolio_manager_node(state: InvestmentFirmState) -> Dict[str, Any]:
             f"   - Output `action = \"HOLD\"` ONLY when the held stock remains healthy above trend support.\n"
         )
 
+    from data_tools import format_sector_leaderboard_block
+    sec_lb_block = format_sector_leaderboard_block(
+        p_ctx.get("sector_leaderboard"),
+        candidate_sector=sector,
+    )
+
     prompt = f"""You are the Lead Portfolio Manager of an Indian Wealth Management Office.
 Active Trading Horizon: {horizon}{pm_held_block}
+{sec_lb_block}
 You have the final authority to issue an execution order for {ticker}.
 
 Mandatory Rules:

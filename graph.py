@@ -24,6 +24,7 @@ from database import (
     get_regime_balanced_rules,
     get_regime_balanced_rule_records,
     record_rules_injected,
+    get_latest_sector_leaderboard,
     format_agent_scorecard_str,
     get_ist_now,
 )
@@ -138,6 +139,7 @@ def data_and_memory_node(state: InvestmentFirmState) -> Dict[str, Any]:
         "is_active_holding": is_active_holding,
         "held_position": held_pos,
         "sector_weights": sector_weights,
+        "sector_leaderboard": get_latest_sector_leaderboard(limit_top=3, limit_bottom=3),
         "tax_summary": tax_summary,
         "treasury_summary": treasury_str,
         "risk_metrics": risk_metrics,

@@ -175,29 +175,66 @@ def run_post_mortem_audit(
             "persisted": False,
         }
 
-    # Parse entry indicators and Nifty return during holding period for grounded audit
+    # Parse entry indicators, sector decomposition & exit-day macro news for grounded audit
     try:
         entry_ind = json.loads(snapshot.get("indicators_json") or "{}") if isinstance(snapshot.get("indicators_json"), str) else (snapshot.get("indicators_json") or {})
     except Exception:
         entry_ind = {}
 
     nifty_hold_ret_str = "N/A"
+    sector_decomp_str = "Sector rotation decomposition unavailable."
+    exit_macro_news_str = "No fresh exit-day macro headlines fetched."
     cur_regime = "BULL_STAGE2"
+    pos_sector = position.get("sector", "General")
     if not ticker.startswith(("MOCK_", "TEST_")):
         try:
+            from database import get_sector_window_comparison, map_sector_name_to_symbol
+            from data_tools import fetch_global_macro_context_and_news, fetch_recent_stock_news
+
             cur_regime, _, _ = get_market_regime()
             s_dt = parse_datetime(opened_at).strftime("%Y-%m-%d")
-            e_dt = ((parse_datetime(closed_at) if closed_at else datetime.now()) + timedelta(days=1)).strftime("%Y-%m-%d")
+            x_dt_obj = parse_datetime(closed_at) if closed_at else datetime.now()
+            x_dt = x_dt_obj.strftime("%Y-%m-%d")
+            e_dt = (x_dt_obj + timedelta(days=1)).strftime("%Y-%m-%d")
+            bm_ret_val = None
             bm_df = _flatten_ohlcv_df(yf.download(BENCHMARK_TICKER, start=s_dt, end=e_dt, interval="1d", session=get_yf_session(), progress=False))
             if bm_df is not None and len(bm_df) >= 2:
-                bm_ret = ((float(bm_df["Close"].dropna().iloc[-1]) / float(bm_df["Close"].dropna().iloc[0])) - 1.0) * 100.0
-                nifty_hold_ret_str = f"{bm_ret:+.2f}% (Alpha vs Nifty: {pnl_pct - bm_ret:+.2f}%)"
-        except Exception:
-            pass
+                bm_ret_val = ((float(bm_df["Close"].dropna().iloc[-1]) / float(bm_df["Close"].dropna().iloc[0])) - 1.0) * 100.0
+                nifty_hold_ret_str = f"{bm_ret_val:+.2f}% (Alpha vs Nifty: {pnl_pct - bm_ret_val:+.2f}%)"
+
+            sec_sym = map_sector_name_to_symbol(pos_sector)
+            sec_cmp = get_sector_window_comparison(s_dt, x_dt, sec_sym)
+            sec_ret = sec_cmp.get("target_sector_ret")
+            if bm_ret_val is None and sec_cmp.get("nifty_ret") is not None:
+                bm_ret_val = float(sec_cmp["nifty_ret"])
+                nifty_hold_ret_str = f"{bm_ret_val:+.2f}% (Alpha vs Nifty: {pnl_pct - bm_ret_val:+.2f}%)"
+            top_txt = ", ".join([f"{t['sector_name']} ({t['ret_pct']:+.2f}%)" for t in sec_cmp.get("top", [])]) or "N/A"
+            bot_txt = ", ".join([f"{b['sector_name']} ({b['ret_pct']:+.2f}%)" for b in sec_cmp.get("bottom", [])]) or "N/A"
+            if sec_ret is not None and bm_ret_val is not None:
+                sector_decomp_str = (
+                    f"- Stock Return (Hold Window): {pnl_pct:+.2f}%\n"
+                    f"- Own Sector ({sec_cmp['target_sector_name']}) Return: {sec_ret:+.2f}%\n"
+                    f"- Nifty 50 (^NSEI) Return: {bm_ret_val:+.2f}%\n"
+                    f"- Idiosyncratic Stock Alpha (vs Sector): {pnl_pct - sec_ret:+.2f}%\n"
+                    f"- Sector Rotation Alpha (vs Nifty): {sec_ret - bm_ret_val:+.2f}%\n"
+                    f"- Top 3 Leading Sectors (Hold Window): {top_txt}\n"
+                    f"- Bottom 3 Lagging Sectors (Hold Window): {bot_txt}"
+                )
+            else:
+                sector_decomp_str = (
+                    f"- Top 3 Leading Sectors (Hold Window): {top_txt}\n"
+                    f"- Bottom 3 Lagging Sectors (Hold Window): {bot_txt}"
+                )
+
+            fresh_stock_news = fetch_recent_stock_news(ticker)
+            fresh_macro = fetch_global_macro_context_and_news(as_of_date=x_dt, lookback_days=3)
+            exit_macro_news_str = f"{fresh_stock_news}\n\n{fresh_macro}"[:1400]
+        except Exception as e:
+            logger.debug(f"[Post-Mortem] Sector/macro enrichment skipped ({e}).")
 
     # Deep Think LLM Audit
     prompt = f"""You are the Chief Post-Mortem Auditor of an Indian Wealth Management Office.
-A trade in {ticker} ({position.get('sector', 'General')}) has just been CLOSED. Conduct an objective root-cause post-mortem.
+A trade in {ticker} ({pos_sector}) has just been CLOSED. Conduct an objective root-cause post-mortem.
 
 Trade Data:
 - Entry Price: ₹{avg_price} | Exit Price: ₹{exit_price} ({exit_reason})
@@ -206,12 +243,24 @@ Trade Data:
 - Holding Days: {holding_days} | Excursion: MFE=+{mfe_pct}% | MAE={mae_pct}%
 - Entry Technicals: VolRatio={entry_ind.get('volume_ratio', entry_ind.get('volume_ratio_20d', 'N/A'))}x, RSI14={entry_ind.get('rsi_14', 'N/A')}, RS21={entry_ind.get('rs_alpha_21d', 'N/A')}, RS63={entry_ind.get('rs_alpha_63d', 'N/A')}, Stage2={entry_ind.get('stage2_uptrend', 'N/A')}
 
+Stock vs. Own Sector vs. Nifty 50 Decomposition:
+{sector_decomp_str}
+Classify the loss/gain driver accurately:
+- Idiosyncratic Stock Failure: stock_ret << sector_ret while sector held up.
+- Sector Rotation Outflow: stock_ret ≈ sector_ret << nifty_ret.
+- Broad Market Liquidation: sector_ret ≈ nifty_ret < 0.
+
 Original Entry Thesis:
 - Technical Report: {snapshot.get('technical_report')}
 - Fundamental Report: {snapshot.get('fundamental_report')}
-- News/Macro Report: {snapshot.get('news_macro_report')}
+- News/Macro Report (at entry): {snapshot.get('news_macro_report')}
 - Debate Synthesis: {snapshot.get('debate_summary')}
 - PM Rationale: {snapshot.get('pm_rationale')}
+
+Fresh Exit-Day Stock & Global Macro Catalysts (USD/INR, Brent, Nasdaq, Headlines):
+\"\"\"
+{exit_macro_news_str}
+\"\"\"
 
 Instructions:
 1. Attribute the primary driver of this outcome.
@@ -709,17 +758,37 @@ def run_daily_portfolio_post_mortem(
             [f"- {s}: 1D {d:+.2f}% (₹{rs:+.2f}) | Since Entry {cum:+.2f}%" for s, d, rs, cum in holding_moves]
         ) or "No open holdings."
         trades_str = ", ".join([f"{t['action']} {t['ticker']} @ ₹{t['execution_price']}" for t in today_trades]) or "None"
+        try:
+            from database import get_latest_sector_leaderboard
+            lb_eod = get_latest_sector_leaderboard(limit_top=3, limit_bottom=3)
+            all_sec = lb_eod.get("all_sectors") or []
+            if all_sec:
+                sec_lines = [
+                    f"  #{r['rank_21d']} {r['sector_name']}: 1D {r['ret_1d']:+.2f}% | 5D {r['ret_5d']:+.2f}% | 21D {r['ret_21d']:+.2f}% (Alpha {r['alpha_vs_nifty_21d']:+.2f}%) | Streak {r['leading_streak_days']}d"
+                    for r in all_sec
+                ]
+                cat_line = all_sec[0].get("catalyst_summary") or "N/A"
+                sector_lb_str = "\n".join(sec_lines) + f"\n  Macro/News Catalyst: {cat_line}"
+            else:
+                sector_lb_str = "No sector snapshots logged yet."
+        except Exception:
+            sector_lb_str = "Sector leaderboard unavailable."
+
         prompt = f"""You are the Chief Post-Mortem Auditor conducting an end-of-day learning review for {target_date}.
 Portfolio 1D Return: {port_1d_pct:+.2f}% vs Nifty 50: {nifty_1d_pct:+.2f}% (Daily Alpha: {alpha_1d_pct:+.2f}%)
 Market Regime: {regime_str} | Today's Executions: {trades_str} | Positive-RS Vetoes Logged Today: {today_vetoes}
 Holdings Breakdown:
 {summary_lines}
 
-Formulate ONE concrete, generalizable institutional rule comparing today's winners vs laggards relative to Nifty 50.
+NSE Sector Rotation Leaderboard (1D / 5D / 21D & Leading Streaks):
+{sector_lb_str}
+
 MANDATES:
-1. Never name specific company tickers inside actionable_rule.
-2. Focus on actionable entry/exit triggers (e.g., rotating out of <50-SMA negative-RS holdings, volume >=1.3x thresholds, or RSI(2) entry discipline).
-3. Tag applicable_regime as '{app_regime}' and rule_polarity as '{"OPPORTUNITY_LEEWAY" if alpha_1d_pct >= 0 else "DEFENSIVE_GUARDRAIL"}'."""
+1. In root_cause_analysis, explicitly state WHICH sector led today, WHY (macro/news catalyst), and whether the portfolio is aligned with the leading sectors.
+2. Formulate ONE concrete, generalizable institutional rule comparing today's winning sectors/leaders vs laggards relative to Nifty 50.
+3. Never name specific company tickers inside actionable_rule.
+4. Focus on actionable entry/exit/rotation triggers (e.g., favoring persistent leading-streak sectors, rotating out of lagging <50-SMA holdings, volume/RSI discipline).
+5. Tag applicable_regime as '{app_regime}' and rule_polarity as '{"OPPORTUNITY_LEEWAY" if alpha_1d_pct >= 0 else "DEFENSIVE_GUARDRAIL"}'."""
         try:
             llm = get_deep_think_llm(temperature=0.1).with_structured_output(TradePostMortem)
             audit: TradePostMortem = paced_llm_invoke(llm, prompt, is_deep_think=True, schema=TradePostMortem)

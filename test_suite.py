@@ -1470,6 +1470,67 @@ class TestWealthAgentOffice(unittest.TestCase):
         self.assertIn("ZYDUSLIFE.NS", hv_today)
         self.assertNotIn("NYKAA.NS", hv_today)
 
+    def test_34_sector_history_streaks_window_and_2027_holidays(self):
+        """Validates daily_sector_history upsert idempotency, leading streaks, window comparison & 2027 NSE holidays."""
+        from config import is_nse_trading_day
+        from data_tools import SECTOR_INDEX_METADATA, format_sector_leaderboard_block, record_daily_sector_snapshot
+        from database import (
+            get_db_connection,
+            get_latest_sector_leaderboard,
+            get_sector_window_comparison,
+        )
+
+        # 1. Official 2027 & 2026 NSE holidays
+        self.assertFalse(is_nse_trading_day("2027-01-26"))  # Republic Day (Tue)
+        self.assertFalse(is_nse_trading_day("2027-03-22"))  # Holi (Mon)
+        self.assertFalse(is_nse_trading_day("2027-10-29"))  # Diwali Laxmi Pujan (Fri)
+        self.assertFalse(is_nse_trading_day("2026-12-25"))  # 2026 preserved
+        self.assertTrue(is_nse_trading_day("2027-01-01"))   # Regular Fri session
+
+        # 2. Build 2-day synthetic sector frames (Auto, Pharma, IT lead both days)
+        syms = list(SECTOR_INDEX_METADATA.keys())
+        idx = pd.date_range("2026-09-01", periods=70, freq="B")
+        day1_data = {"^NSEI": pd.Series(np.linspace(24000, 24500, 70), index=idx)}
+        day2_data = {"^NSEI": pd.Series(np.linspace(24000, 24600, 70), index=idx)}
+        slopes = {
+            "^CNXAUTO": 0.14, "^CNXPHARMA": 0.11, "^CNXIT": 0.09,
+            "^NSEBANK": 0.05, "^CNXENERGY": 0.03, "^CNXINFRA": 0.02,
+            "^CNXFMCG": -0.01, "^CNXMETAL": -0.03, "^CNXREALTY": -0.05,
+        }
+        for s in syms:
+            sl = slopes[s]
+            s1 = pd.Series(1000.0 * (1.0 + np.linspace(0.0, sl, 70)), index=idx)
+            s2 = pd.concat([s1.iloc[1:], pd.Series([float(s1.iloc[-1]) * (1.02 if sl > 0 else 0.99)], index=[idx[-1] + pd.Timedelta(days=1)])])
+            day1_data[s] = s1
+            day2_data[s] = s2
+
+        r1 = record_daily_sector_snapshot("2026-12-30", historical_data=day1_data, catalyst_summary="Test day 1")
+        r1_dup = record_daily_sector_snapshot("2026-12-30", historical_data=day1_data, catalyst_summary="Test day 1 dup")
+        self.assertEqual(len(r1), 9)
+        self.assertEqual(len(r1_dup), 9)
+        with get_db_connection() as conn:
+            cnt = conn.execute("SELECT COUNT(*) FROM daily_sector_history WHERE date = '2026-12-30';").fetchone()[0]
+        self.assertEqual(cnt, 9)  # Strict upsert idempotency
+
+        r2 = record_daily_sector_snapshot("2026-12-31", historical_data=day2_data, catalyst_summary="Auto & Pharma lead")
+        auto_rec = next(x for x in r2 if x["sector_symbol"] == "^CNXAUTO")
+        realty_rec = next(x for x in r2 if x["sector_symbol"] == "^CNXREALTY")
+        self.assertEqual(auto_rec["rank_21d"], 1)
+        self.assertEqual(auto_rec["leading_streak_days"], 2)
+        self.assertEqual(realty_rec["leading_streak_days"], 0)
+
+        lb = get_latest_sector_leaderboard(3, 3)
+        self.assertEqual(lb["as_of_date"], "2026-12-31")
+        self.assertEqual(lb["top"][0]["sector_symbol"], "^CNXAUTO")
+        block = format_sector_leaderboard_block(lb, candidate_sector="Automobile")
+        self.assertIn("LIVE NSE SECTOR ROTATION LEADERBOARD (as of 2026-12-31):", block)
+        self.assertIn("Candidate Sector: Auto (Rank #1/9)", block)
+
+        win = get_sector_window_comparison("2026-12-30", "2026-12-31", "^CNXAUTO")
+        self.assertEqual(win["source"], "daily_sector_history")
+        self.assertAlmostEqual(win["target_sector_ret"], 2.0, places=1)
+        self.assertEqual(win["top"][0]["sector_symbol"], "^CNXAUTO")
+
 
 if __name__ == "__main__":
     unittest.main()

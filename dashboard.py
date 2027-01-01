@@ -433,6 +433,17 @@ def build_dashboard_payload(
     vetoes = _safe_query_all(conn, "SELECT * FROM veto_log ORDER BY id DESC LIMIT 100;")
     tax_rows = _safe_query_all(conn, "SELECT * FROM tax_ledger ORDER BY id DESC LIMIT 100;")
     snapshots = _safe_query_all(conn, "SELECT * FROM thesis_snapshots ORDER BY id DESC LIMIT 60;")
+    sector_latest_rows = _safe_query_all(conn, "SELECT MAX(date) AS d FROM daily_sector_history;")
+    sector_as_of = sector_latest_rows[0]["d"] if sector_latest_rows and sector_latest_rows[0].get("d") else None
+    sector_history = (
+        _safe_query_all(
+            conn,
+            "SELECT * FROM daily_sector_history WHERE date = ? ORDER BY rank_21d ASC, sector_symbol ASC;",
+            (sector_as_of,),
+        )
+        if sector_as_of
+        else []
+    )
 
     # Agent Accuracy Scorecard across last 30 post-mortems (mirrors database.get_agent_scorecard)
     agents = ["TECHNICAL", "FUNDAMENTAL", "NEWS_MACRO", "BULL_BEAR_DEBATE", "RISK_COMMITTEE"]
@@ -680,6 +691,7 @@ def build_dashboard_payload(
         "post_mortems": post_mortems,
         "agent_scorecard": scorecard,
         "thesis_snapshots": snapshots,
+        "sector_trends": {"as_of_date": sector_as_of, "rows": sector_history},
         "ml_model": _read_manifest(),
         "cloud_runs": _fetch_cloud_runs(force_refresh=force_refresh) if include_cloud_runs else [],
         "source_label": active_label,

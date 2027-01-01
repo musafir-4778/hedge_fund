@@ -674,6 +674,35 @@ function renderIntelligencePage() {
     ).join("");
   }
 
+  if ($("sector-trends-tbody")) {
+    const st = STATE.sector_trends || {};
+    const rows = st.rows || [];
+    if ($("sector-trends-note")) {
+      $("sector-trends-note").textContent = st.as_of_date
+        ? `As of ${st.as_of_date} · Green = streak >= 5d · Red = lagging (rank >= 7)`
+        : "No daily_sector_history rows logged yet — populated after EOD close.";
+    }
+    $("sector-trends-tbody").innerHTML = rows.length
+      ? rows.map((r) => {
+        const streak = Number(r.leading_streak_days || 0);
+        const rank = Number(r.rank_21d || 0);
+        const rowCls = streak >= 5 ? "tag-green" : (rank >= 7 ? "tag-red" : "");
+        return `
+          <tr>
+            <td class="mono"><span class="${rowCls ? `tag ${rowCls}` : ""}">#${rank}</span></td>
+            <td><strong>${esc(r.sector_name)}</strong> <span class="muted mono" style="font-size:11px">${esc(r.sector_symbol)}</span></td>
+            <td class="num mono ${clsSign(r.ret_1d)}">${fmtPct(r.ret_1d)}</td>
+            <td class="num mono ${clsSign(r.ret_5d)}">${fmtPct(r.ret_5d)}</td>
+            <td class="num mono ${clsSign(r.ret_21d)}">${fmtPct(r.ret_21d)}</td>
+            <td class="num mono ${clsSign(r.alpha_vs_nifty_21d)}">${fmtPct(r.alpha_vs_nifty_21d)}</td>
+            <td class="num mono">${streak >= 5 ? `<span class="tag tag-green">${streak}d</span>` : `${streak}d`}</td>
+            <td class="muted" style="max-width:260px;font-size:12px">${esc(r.catalyst_summary || "--")}</td>
+          </tr>
+        `;
+      }).join("")
+      : `<tr><td colspan="8" class="muted">No sector history logged yet.</td></tr>`;
+  }
+
   if ($("cloud-runs-tbody")) {
     const runs = STATE.cloud_runs || [];
     $("cloud-runs-tbody").innerHTML = runs.length

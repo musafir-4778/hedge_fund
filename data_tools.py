@@ -152,6 +152,207 @@ def get_market_regime() -> Tuple[str, float, float]:
 
 _NIFTY50_CACHE: Optional[set] = None
 
+SECTOR_INDEX_METADATA: Dict[str, str] = {
+    "^NSEBANK": "Financials / Bank",
+    "^CNXIT": "IT",
+    "^CNXAUTO": "Auto",
+    "^CNXPHARMA": "Pharma & Health",
+    "^CNXFMCG": "FMCG & Consumer",
+    "^CNXMETAL": "Metals & Chem",
+    "^CNXENERGY": "Energy & Power",
+    "^CNXINFRA": "Infra & CapGoods",
+    "^CNXREALTY": "Realty & Telecom",
+}
+
+
+def _fetch_sector_macro_catalyst_summary() -> str:
+    """Builds a compact macro + RSS catalyst headline string explaining daily sector moves."""
+    parts: List[str] = []
+    # Quick global macro snapshot (USD/INR, Brent Crude, Nasdaq)
+    try:
+        import json as _json
+        import urllib.parse as _up
+        import urllib.request as _ur
+        for sym, lbl in (("USDINR=X", "USD/INR"), ("BZ=F", "Brent"), ("^IXIC", "Nasdaq")):
+            try:
+                url = f"https://query1.finance.yahoo.com/v8/finance/chart/{_up.quote(sym)}?range=5d&interval=1d"
+                req = _ur.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                with _ur.urlopen(req, timeout=5) as resp:
+                    res = _json.loads(resp.read().decode())["chart"]["result"][0]
+                cl = [c for c in res["indicators"]["quote"][0].get("close", []) if c is not None]
+                if len(cl) >= 2 and cl[-2] > 0:
+                    chg = ((float(cl[-1]) / float(cl[-2])) - 1.0) * 100.0
+                    parts.append(f"{lbl} {chg:+.1f}%")
+            except Exception:
+                continue
+    except Exception:
+        pass
+
+    # Top Indian market headline from RSS
+    headlines: List[str] = []
+    for feed_url in (
+        "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms",
+        "https://www.moneycontrol.com/rss/marketreports.xml",
+        "https://www.livemint.com/rss/markets",
+    ):
+        try:
+            feed = feedparser.parse(feed_url)
+            for entry in feed.entries[:2]:
+                title = getattr(entry, "title", "").strip()
+                if title and len(title) > 10:
+                    headlines.append(title[:90])
+                    if len(headlines) >= 2:
+                        break
+        except Exception:
+            continue
+        if len(headlines) >= 2:
+            break
+
+    macro_str = ", ".join(parts)
+    hl_str = " | ".join(headlines)
+    if macro_str and hl_str:
+        return f"{macro_str} — {hl_str}"[:260]
+    return (macro_str or hl_str)[:260]
+
+
+def _pct_ret(series: pd.Series, offset: int) -> float:
+    """Computes percentage return over `offset` bars (e.g. 1, 5, 21, 63)."""
+    s = series.dropna()
+    if len(s) <= offset or float(s.iloc[-(offset + 1)]) <= 0:
+        return 0.0
+    return round(((float(s.iloc[-1]) / float(s.iloc[-(offset + 1)])) - 1.0) * 100.0, 2)
+
+
+def record_daily_sector_snapshot(
+    trade_date: Optional[str] = None,
+    historical_data: Optional[Dict[str, pd.Series]] = None,
+    catalyst_summary: Optional[str] = None,
+) -> List[Dict[str, Any]]:
+    """Computes and upserts daily returns, alpha vs Nifty 50, rank_21d & leading streak for all 9 NSE sectors."""
+    from database import get_ist_now, get_previous_sector_streaks, upsert_daily_sector_history
+
+    target_date = (trade_date or get_ist_now()[:10])[:10]
+    syms = [BENCHMARK_TICKER] + list(SECTOR_INDEX_METADATA.keys())
+    close_map: Dict[str, pd.Series] = {}
+
+    if historical_data:
+        for s in syms:
+            if s in historical_data:
+                obj = historical_data[s]
+                if isinstance(obj, pd.DataFrame) and "Close" in obj.columns:
+                    close_map[s] = obj["Close"].dropna()
+                elif isinstance(obj, pd.Series):
+                    close_map[s] = obj.dropna()
+    else:
+        try:
+            raw = yf.download(
+                syms, period="6mo", interval="1d", group_by="ticker",
+                session=get_yf_session(), progress=False, threads=True,
+            )
+            lvl0 = set(raw.columns.get_level_values(0)) if isinstance(raw.columns, pd.MultiIndex) else set()
+            for s in syms:
+                if s in lvl0 and not raw[s]["Close"].dropna().empty:
+                    close_map[s] = raw[s]["Close"].dropna()
+        except Exception as e:
+            logger.warning(f"[Sector History] yfinance bulk fetch failed ({e}).")
+
+        # Per-symbol Yahoo chart JSON fallback for any missing sector index
+        missing = [s for s in syms if s not in close_map]
+        if missing:
+            import json as _json
+            import urllib.parse as _up
+            import urllib.request as _ur
+            for s in missing:
+                try:
+                    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{_up.quote(s)}?range=6mo&interval=1d"
+                    req = _ur.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                    with _ur.urlopen(req, timeout=8) as resp:
+                        res = _json.loads(resp.read().decode())["chart"]["result"][0]
+                    cl = [float(c) for c in res["indicators"]["quote"][0].get("close", []) if c is not None]
+                    if cl:
+                        close_map[s] = pd.Series(cl)
+                except Exception as e:
+                    logger.debug(f"[Sector History] Yahoo chart fallback failed for {s}: {e}")
+
+    nifty_s = close_map.get(BENCHMARK_TICKER)
+    nifty_5d = _pct_ret(nifty_s, 5) if nifty_s is not None else 0.0
+    nifty_21d = _pct_ret(nifty_s, 21) if nifty_s is not None else 0.0
+
+    cat_txt = catalyst_summary if catalyst_summary is not None else (
+        "" if historical_data else _fetch_sector_macro_catalyst_summary()
+    )
+
+    records: List[Dict[str, Any]] = []
+    for sym, name in SECTOR_INDEX_METADATA.items():
+        sc = close_map.get(sym)
+        if sc is None or sc.empty:
+            continue
+        r1 = _pct_ret(sc, 1)
+        r5 = _pct_ret(sc, 5)
+        r21 = _pct_ret(sc, 21)
+        r63 = _pct_ret(sc, 63)
+        records.append({
+            "date": target_date,
+            "sector_symbol": sym,
+            "sector_name": name,
+            "close_price": round(float(sc.iloc[-1]), 2),
+            "ret_1d": r1,
+            "ret_5d": r5,
+            "ret_21d": r21,
+            "ret_63d": r63,
+            "alpha_vs_nifty_5d": round(r5 - nifty_5d, 2),
+            "alpha_vs_nifty_21d": round(r21 - nifty_21d, 2),
+            "catalyst_summary": cat_txt,
+        })
+
+    if not records:
+        logger.warning(f"[Sector History] No sector closes available for {target_date}; skipping upsert.")
+        return []
+
+    records.sort(key=lambda x: x["ret_21d"], reverse=True)
+    prev_streaks = get_previous_sector_streaks(before_date=target_date)
+    for idx, rec in enumerate(records, start=1):
+        rec["rank_21d"] = idx
+        prev_st = prev_streaks.get(rec["sector_symbol"], 0)
+        rec["leading_streak_days"] = (prev_st + 1) if idx <= 3 else 0
+
+    upsert_daily_sector_history(records)
+    top_names = ", ".join([f"{r['sector_name']} ({r['ret_21d']:+.1f}%)" for r in records[:3]])
+    logger.info(f"[Sector History] Logged {len(records)} NSE sectors for {target_date}. Leaders: {top_names}")
+    return records
+
+
+def format_sector_leaderboard_block(
+    leaderboard: Optional[Dict[str, Any]],
+    candidate_sector: Optional[str] = None,
+) -> str:
+    """Formats the compact Live NSE Sector Rotation Leaderboard block for committee prompts."""
+    if not leaderboard or not leaderboard.get("top"):
+        return "LIVE NSE SECTOR ROTATION LEADERBOARD: Unavailable (no daily_sector_history logged yet)."
+
+    from database import map_sector_name_to_symbol
+    as_of = leaderboard.get("as_of_date") or "latest"
+    lines = [f"LIVE NSE SECTOR ROTATION LEADERBOARD (as of {as_of}):", "- Top 3 Leading (21D Alpha vs Nifty):"]
+    for i, r in enumerate(leaderboard.get("top", [])[:3], start=1):
+        lines.append(
+            f"  {i}) {r['sector_name']} ({r['ret_21d']:+.1f}% | Alpha {r['alpha_vs_nifty_21d']:+.1f}% | Streak: {r.get('leading_streak_days', 0)}d)"
+        )
+    lines.append("- Bottom 3 Lagging (21D Alpha vs Nifty):")
+    bot = leaderboard.get("bottom", [])[:3]
+    total_n = len(leaderboard.get("all_sectors") or []) or 9
+    for idx_off, r in enumerate(bot):
+        rk = r.get("rank_21d") or (total_n - len(bot) + idx_off + 1)
+        lines.append(f"  {rk}) {r['sector_name']} ({r['ret_21d']:+.1f}% | Alpha {r['alpha_vs_nifty_21d']:+.1f}%)")
+
+    if candidate_sector:
+        tgt_sym = map_sector_name_to_symbol(candidate_sector)
+        hit = next((x for x in (leaderboard.get("all_sectors") or []) if x["sector_symbol"] == tgt_sym), None)
+        if hit:
+            lines.append(f"Candidate Sector: {hit['sector_name']} (Rank #{hit['rank_21d']}/{total_n})")
+        else:
+            lines.append(f"Candidate Sector: {candidate_sector} (Rank unavailable)")
+    return "\n".join(lines)
+
 
 def load_nifty50_ticker_set() -> set:
     """Loads Nifty 50 .NS symbols once from data/nse_indices/ind_nifty50list.csv."""

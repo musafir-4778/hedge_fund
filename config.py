@@ -92,8 +92,8 @@ BENCHMARK_TICKER = "^NSEI"           # Nifty 50 Index
 BROAD_BENCHMARK_TICKER = "^CRSLDX"   # Nifty 500 Index
 VIX_TICKER = "^INDIAVIX"             # India VIX volatility gauge
 
-# Official NSE Equity Segment Holidays (2026) & Special Sessions
-NSE_HOLIDAYS = {
+# Official NSE Equity Segment Holidays (2026 & 2027 — NSE Circular CMTR/78111) & Special Sessions
+NSE_HOLIDAYS_2026 = {
     "2026-01-26": "Republic Day",
     "2026-03-03": "Holi",
     "2026-03-26": "Shri Ram Navami",
@@ -110,6 +110,19 @@ NSE_HOLIDAYS = {
     "2026-11-24": "Prakash Gurpurb Sri Guru Nanak Dev",
     "2026-12-25": "Christmas",
 }
+NSE_HOLIDAYS_2027 = {
+    "2027-01-26": "Republic Day",
+    "2027-03-10": "Id-Ul-Fitr (Ramadan Eid)",
+    "2027-03-22": "Holi",
+    "2027-03-26": "Good Friday",
+    "2027-04-14": "Dr. Baba Saheb Ambedkar Jayanti",
+    "2027-04-15": "Shri Ram Navami",
+    "2027-04-19": "Shri Mahavir Jayanti",
+    "2027-05-17": "Bakri Id",
+    "2027-06-16": "Muharram",
+    "2027-10-29": "Diwali Laxmi Pujan (Muhurat Trading evening only)",
+}
+NSE_HOLIDAYS = NSE_HOLIDAYS_2026 | NSE_HOLIDAYS_2027
 NSE_SPECIAL_SESSIONS = {
     "2026-11-08": "Diwali Laxmi Pujan (Muhurat Trading)",
 }

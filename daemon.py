@@ -222,6 +222,11 @@ def job_daily_close():
             logger.warning(f"[Treasury] EOD sweep/interest step failed: {e}")
         record_daily_nav()
         try:
+            from data_tools import record_daily_sector_snapshot
+            record_daily_sector_snapshot()
+        except Exception as e:
+            logger.warning(f"[EOD Sector History] Sector rotation snapshot failed: {e}")
+        try:
             from reflection_engine import run_daily_portfolio_post_mortem, audit_vetoed_opportunities
             from database import prune_stale_or_invalid_rules
             run_daily_portfolio_post_mortem()
