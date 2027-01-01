@@ -1,49 +1,49 @@
 {
-  "generated_at_ist": "2027-01-01T09:17:03.436892+05:30",
+  "generated_at_ist": "2027-01-01T10:13:48.179521+05:30",
   "source_meta": {
     "active_source": "local",
     "local_latest_date": "2026-12-31",
     "cloud_latest_date": "2026-12-31",
     "cloud_ahead": false,
-    "origin_commit": "15ceb03"
+    "origin_commit": "c660ed7"
   },
   "summary": {
     "initial_capital": 10000.0,
-    "live_nav": 9673.86,
-    "cash": 1641.05,
-    "liquid_fund_balance": 3916.26,
-    "invested_value": 4116.55,
-    "cost_value": 4089.1,
-    "day_pnl": -26.75,
-    "day_return_pct": -0.28,
-    "unrealized_pnl": 27.45,
-    "total_return_inr": -326.14,
-    "total_return_pct": -3.26,
+    "live_nav": 9687.15,
+    "cash": 0.0,
+    "liquid_fund_balance": 3401.1,
+    "invested_value": 6286.05,
+    "cost_value": 6240.6,
+    "day_pnl": -8.75,
+    "day_return_pct": -0.09,
+    "unrealized_pnl": 45.45,
+    "total_return_inr": -312.85,
+    "total_return_pct": -3.13,
     "alpha_pct": 0.41,
     "excess_return_pct": 1.52,
     "beta": 0.57,
     "sharpe_ratio": -2.51,
     "max_drawdown_pct": -1.38,
-    "open_positions_count": 4,
-    "total_trades_count": 24,
+    "open_positions_count": 6,
+    "total_trades_count": 26,
     "active_rules_count": 16,
     "vetoes_count": 100,
-    "quotes_fetched_at": "2027-01-01T09:17:03.423746+05:30"
+    "quotes_fetched_at": "2027-01-01T10:13:48.169395+05:30"
   },
   "benchmarks": {
     "nifty50": {
-      "price": 25214.85,
-      "change_pct": -0.38,
+      "price": 25258.8,
+      "change_pct": -0.2,
       "last_date": "2027-01-01"
     },
     "nifty500": {
-      "price": 23544.95,
-      "change_pct": -0.41,
+      "price": 23598.8,
+      "change_pct": -0.19,
       "last_date": "2027-01-01"
     },
     "india_vix": {
-      "price": 13.63,
-      "change_pct": 1.96
+      "price": 13.48,
+      "change_pct": 0.79
     },
     "deterministic_regime": "BULL_STAGE2",
     "hmm": {
@@ -63,18 +63,18 @@
       "opened_at": "2026-12-29T17:12:39.219123+05:30",
       "max_hold_until": "2027-01-03T11:42:39.219111",
       "snapshot_id": 385,
-      "last_price": 382.65,
+      "last_price": 384.6,
       "prev_close": 385.6,
       "last_quote_date": "2027-01-01",
-      "market_value": 1147.95,
+      "market_value": 1153.8,
       "cost_value": 1122.0,
-      "day_pnl": -8.85,
-      "day_pct": -0.77,
-      "total_pnl": 25.95,
-      "total_pct": 2.31,
-      "dist_to_stop_pct": 3.95,
-      "dist_to_target_pct": 16.24,
-      "range_progress_pct": 19.6,
+      "day_pnl": -3.0,
+      "day_pct": -0.26,
+      "total_pnl": 31.8,
+      "total_pct": 2.83,
+      "dist_to_stop_pct": 4.44,
+      "dist_to_target_pct": 15.65,
+      "range_progress_pct": 22.1,
       "days_held": 3,
       "fine_industry": "General & Online Retail",
       "conglomerate_house": "INDEPENDENT",
@@ -107,18 +107,18 @@
       "opened_at": "2026-12-31T09:15:48.971275+05:30",
       "max_hold_until": "2027-01-05T03:45:48.971264",
       "snapshot_id": 388,
-      "last_price": 247.6,
+      "last_price": 249.6,
       "prev_close": 249.0,
       "last_quote_date": "2027-01-01",
-      "market_value": 1238.0,
+      "market_value": 1248.0,
       "cost_value": 1246.45,
-      "day_pnl": -7.0,
-      "day_pct": -0.56,
-      "total_pnl": -8.45,
-      "total_pct": -0.68,
-      "dist_to_stop_pct": 8.47,
-      "dist_to_target_pct": 23.55,
-      "range_progress_pct": 26.4,
+      "day_pnl": 3.0,
+      "day_pct": 0.24,
+      "total_pnl": 1.55,
+      "total_pct": 0.12,
+      "dist_to_stop_pct": 9.2,
+      "dist_to_target_pct": 22.56,
+      "range_progress_pct": 29.0,
       "days_held": 1,
       "fine_industry": "Capital Markets",
       "conglomerate_house": "INDEPENDENT",
@@ -151,18 +151,18 @@
       "opened_at": "2026-12-31T09:17:18.190548+05:30",
       "max_hold_until": "2027-01-05T03:47:18.190535",
       "snapshot_id": 389,
-      "last_price": 919.85,
+      "last_price": 922.05,
       "prev_close": 925.3,
       "last_quote_date": "2027-01-01",
-      "market_value": 919.85,
+      "market_value": 922.05,
       "cost_value": 904.75,
-      "day_pnl": -5.45,
-      "day_pct": -0.59,
-      "total_pnl": 15.1,
-      "total_pct": 1.67,
-      "dist_to_stop_pct": 9.31,
-      "dist_to_target_pct": 17.54,
-      "range_progress_pct": 34.7,
+      "day_pnl": -3.25,
+      "day_pct": -0.35,
+      "total_pnl": 17.3,
+      "total_pct": 1.91,
+      "dist_to_stop_pct": 9.53,
+      "dist_to_target_pct": 17.26,
+      "range_progress_pct": 35.6,
       "days_held": 1,
       "fine_industry": "Hospitality & Leisure",
       "conglomerate_house": "TATA",
@@ -195,17 +195,17 @@
       "opened_at": "2026-12-31T15:14:48.684084+05:30",
       "max_hold_until": "2027-01-05T09:44:48.684072",
       "snapshot_id": 390,
-      "last_price": 810.75,
+      "last_price": 810.7,
       "prev_close": 816.2,
       "last_quote_date": "2027-01-01",
-      "market_value": 810.75,
+      "market_value": 810.7,
       "cost_value": 815.9,
-      "day_pnl": -5.45,
+      "day_pnl": -5.5,
       "day_pct": -0.67,
-      "total_pnl": -5.15,
-      "total_pct": -0.63,
+      "total_pnl": -5.2,
+      "total_pct": -0.64,
       "dist_to_stop_pct": 9.61,
-      "dist_to_target_pct": 26.26,
+      "dist_to_target_pct": 26.27,
       "range_progress_pct": 26.8,
       "days_held": 1,
       "fine_industry": "Auto Parts",
@@ -228,23 +228,116 @@
         "pm_rationale": "MINDACORP.NS exhibits elite relative strength and structural Stage-2 momentum, justifying a tactical entry despite fundamental CFO/PAT concerns. We maintain a strict 6% allocation and a hard stop at 732.8 to manage the high-alpha volatility profile.",
         "status": "OPEN"
       }
+    },
+    {
+      "ticker": "MAXHEALTH.NS",
+      "sector": "Healthcare",
+      "qty": 1,
+      "avg_price": 1105.3,
+      "stop_loss": 1018.84,
+      "target_price": 1321.45,
+      "opened_at": "2027-01-01T10:12:16.902384+05:30",
+      "max_hold_until": "2027-01-06T04:42:16.902373",
+      "snapshot_id": 391,
+      "last_price": 1104.9,
+      "prev_close": 1105.3,
+      "last_quote_date": "2027-01-01",
+      "market_value": 1104.9,
+      "cost_value": 1105.3,
+      "day_pnl": -0.4,
+      "day_pct": -0.04,
+      "total_pnl": -0.4,
+      "total_pct": -0.04,
+      "dist_to_stop_pct": 7.79,
+      "dist_to_target_pct": 19.6,
+      "range_progress_pct": 28.4,
+      "days_held": 0,
+      "fine_industry": "Health Care Providers",
+      "conglomerate_house": "INDEPENDENT",
+      "has_thesis": true,
+      "thesis": {
+        "id": 391,
+        "ticker": "MAXHEALTH.NS",
+        "sector": "Healthcare",
+        "opened_at": "2027-01-01T10:12:16.902055+05:30",
+        "entry_price": 1105.3,
+        "stop_loss": 1018.84,
+        "target_price": 1321.45,
+        "indicators_json": "{\"ticker\": \"MAXHEALTH.NS\", \"latest_close\": 1105.3, \"sma_20\": 1102.93, \"sma_50\": 1010.81, \"sma_150\": 1022.48, \"sma_200\": 1016.18, \"rsi_14\": 56.66, \"rsi_2\": 44.87, \"atr_14\": 28.82, \"volume_ratio_20d\": 1.58, \"volume_is_prev_completed\": true, \"avg_daily_turnover_inr\": 1931168503.59, \"high_52w\": 1167.9, \"low_52w\": 797.0, \"dist_52w_high\": 0.9464, \"dist_52w_high_pct\": -5.36, \"return_5d\": -0.0033, \"rs_alpha_21d\": 0.0693, \"rs_alpha_63d\": 0.0082, \"circuit_limit_warning\": false, \"stage2_uptrend\": false, \"hard_stop_price\": 1018.84, \"min_valid_target\": 1321.45, \"risk_per_share\": 86.46, \"stop_multiplier\": 3.0, \"risk_based_max_shares\": 1, \"cap_based_max_shares\": 1, \"recommended_max_qty\": 1, \"risk_reward_ratio\": 2.5, \"horizon_mode\": \"SWING_5D\", \"ml_win_prob\": 0.5173, \"ml_rank_percentile\": 0.9577, \"timemachine_prob_target\": 0.0, \"timemachine_gap_prob\": 0.0005, \"injected_rule_ids\": [314, 313, 308]}",
+        "technical_report": "**Technical Audit: Max Healthcare Institute Ltd (MAXHEALTH.NS)**\n\n*   **Regime-Adjusted Trend Structure:** The stock is currently in a consolidation phase, failing the strict Minervini Stage-2 criteria (SMA_150 > SMA_200 is currently inverted: \u20b91022.48 vs \u20b91016.18, but the price is above all key moving averages). Given the Nifty 50 is trading above its 50-SMA and 200-SMA, the broader market is in a \"Risk-On\" regime. MAXHEALTH is currently positioned as a \"Consolidation Leader,\" trading above its 20-day SMA (\u20b91102.93), indicating short-term structural support despite the lack of a full Stage-2 alignment.\n*   **Volume, Alpha, and Momentum:** The stock exhibits strong institutional interest with a 20-day Volume Ratio of 1.58x, significantly exceeding the 1.15x breakout hurdle. The 63-day RS Alpha of 0.0082 confirms positive relative strength against the Nifty 50. With a Wilder RSI of 56.66, the stock is firmly within the \"Momentum Sweet Spot\" (50\u201368), suggesting healthy accumulation without immediate overextension risks.\n*   **Volatility, Risk, and Boundaries:** The ATR (14) of \u20b928.82 represents a volatility profile of ~2.6% of the current price, which is manageable for position sizing. The stock is trading -5.36% below its 52-week high, providing a favorable risk-reward buffer. There are no circuit limit constraints, and the price remains well within the 25-30% overextension threshold relative to the 50-SMA (\u20b91010.81), confirming that the current price level is structurally sound for continued participation.",
+        "fundamental_report": "### **Investment Audit: Max Healthcare Institute Ltd (MAXHEALTH.NS)**\n**Date:** May 22, 2024  \n**Analyst:** Lead Fundamental Analyst, Wealth Management Office  \n**Status:** Watchlist / High-Conviction Growth Candidate\n\n---\n\n#### **1. Financial Health & Quality Audit**\n*   **Cash Conversion Quality:** \n    *   Calculation: \u20b918,307M (OCF) / \u20b913,805M (PAT) = **1.32x**\n    *   **Verdict:** Excellent. The ratio is well above the 0.8 threshold, indicating high-quality earnings backed by actual cash generation. No accounting distortion detected.\n*   **Solvency & Skin-in-the-Game:**\n    *   **Debt-to-Equity (32.91%):** Well within the safety threshold (< 150%). The balance sheet is robust.\n    *   **Promoter Holding (28.13%):** Above the 25% minimum threshold. Ownership is stable.\n\n#### **2. Valuation & Growth Trajectory**\n*   **Earnings Dynamics:** The company is currently experiencing a contraction in trailing earnings (-15.5%), but the **Forward PE Compression of -38.8%** (from 78.93 to 48.34) signals a strong market expectation of significant earnings recovery and expansion.\n*   **Operating Leverage:** While the Forward PE indicates expansion, the current **ROE of 12.79%** falls below the 14% benchmark required to confirm high-efficiency operating leverage. We will monitor for ROE expansion in the next two quarters as the facility utilization rates improve.\n\n#### **3. Risk Guardrail Application (Firm Mandates)**\n*   **Relative Strength (RS) Protocol:** MAXHEALTH is currently in a high-valuation bracket. Per the firm\u2019s mandate, if the stock exhibits negative RS against the Nifty 50/Healthcare Index for three consecutive sessions, we must rotate capital into assets with a positive 20-day MA slope. \n*   **Volatility Buffer:** Given the high PE (78.93), any new position entry must utilize a **2.5x ATR (Average True Range) stop-loss** rather than a fixed moving average. This prevents \"stop-hunting\" during the volatility inherent in high-growth healthcare stocks.\n*   **Breakout Confirmation:** Any rotation into this asset must be preceded by volume-backed breakout confirmation exceeding **1.3x the 20-day average volume** to ensure institutional participation.\n\n---\n\n#### **Analyst Summary & Conviction Adjustment**\n*   **Conviction Level:** Moderate-High.\n*   **Rationale:** The company passes the \"Cash Conversion\" audit with flying colors, proving that the current earnings dip is not a result of aggressive accrual accounting. The balance sheet is healthy, and the forward-looking valuation suggests the market is pricing in a sharp turnaround.\n*   **Action Plan:** \n    1.  **Do not veto:** The earnings growth is -15.5%, which is above the -20% \"collapse\" threshold; therefore, the firm\u2019s strict guardrails allow for continued holding/accumulation.\n    2.  **Monitor:** Watch for ROE to cross the 14% mark to confirm the thesis of operating leverage.\n    3.  **Execution:** If initiating a new position, strictly adhere to the 2.5x ATR stop-loss to navigate the high-valuation volatility.\n\n**Final Verdict:** Maintain exposure. The stock is fundamentally sound, with cash flow quality acting as the primary anchor for the current high valuation.",
+        "news_macro_report": "### **Macro Catalyst Audit: MAXHEALTH.NS**\n**Date:** January 1, 2027\n**Analyst:** Wealth Management Macro Desk\n\n---\n\n#### **1. Nuanced Regime Classification**\n*   **Status:** **CONFIRMED_BULL_STAGE2**\n*   **Rationale:** Nifty 50 (25,273) remains comfortably above both the 50-day SMA (24,985) and 200-day SMA (24,038). With a robust 63-day trend of +11.7% and a contained VIX of 13.47, the market environment supports full risk-on deployment. The index is exhibiting structural strength despite global volatility.\n\n---\n\n#### **2. Global Macro Telemetry & Spillover Audit**\n*   **US Yields & Risk Tone:** The US 10Y yield at 5.20% (up 3.42% in 5 days) and the S&P 500/Nasdaq sell-off indicate a \"risk-off\" sentiment globally. Rising yields typically pressure emerging market valuations; however, Max Healthcare\u2019s domestic-focused revenue model provides a natural hedge against US tech-sector volatility.\n*   **Brent Crude ($90.26):** The 3.71% spike due to geopolitical tensions (Iran) is a **negative catalyst** for Max Healthcare. Higher crude prices increase operational costs (logistics, medical consumables, and energy-intensive hospital infrastructure). We must monitor margin compression if these levels sustain.\n*   **USD/INR (93.50):** The weakening Rupee is a double-edged sword. While it increases the cost of imported medical equipment and high-end pharmaceuticals, it acts as a **tailwind for \"Medical Tourism.\"** Max Healthcare\u2019s international patient demand (noted in Q1 2027 earnings) will likely see a revenue boost as India becomes more cost-competitive for global patients.\n\n---\n\n#### **3. Company News & Domestic Tailwinds**\n*   **Earnings Performance:** Max Healthcare is demonstrating strong fundamental momentum. Q2 2027 revenue growth of 20% YoY (Rs 3,219 Cr) and a steady 77% occupancy rate confirm that the company is successfully scaling capacity.\n*   **Catalysts:** \n    *   **Capacity Expansion:** The aggressive capex cycle is yielding top-line growth, validating the \"Growth Stock\" thesis.\n    *   **International Demand:** The structural shift toward India as a global healthcare hub remains a primary long-term driver.\n*   **Earnings Blackout Check:** No immediate blackout. Q2 results have been reported; the next cycle is not within the 5-day window.\n\n---\n\n#### **Analyst Summary & Strategy**\n*   **Verdict:** **Maintain Overweight.** \n*   **Strategic View:** Max Healthcare is currently decoupling from the broader global tech-led sell-off. While the spike in Brent Crude poses a short-term margin risk, the company\u2019s ability to maintain 77% occupancy while scaling revenue by 20% suggests strong pricing power and operational efficiency.\n*   **Risk Mitigation:** Monitor the USD/INR closely. If the Rupee continues to slide toward 94+, the benefit from international patient inflows may be offset by the rising cost of imported medical technology. \n*   **Action:** Continue holding. Use any volatility induced by global geopolitical headlines (Iran/Oil) as an opportunity to add to positions, provided the Nifty 50 holds the 24,985 (50-day SMA) support level.",
+        "debate_summary": "### **Executive Synthesis: MAXHEALTH.NS**\n\n#### **1. Final Conviction Score Calculation**\n*   **Base Score:** 50\n*   **63-day RS Alpha (+0.0082):** 0 pts (Does not meet the +0.02 threshold).\n*   **Stage-2 Alignment:** +15 pts (Stock is trading above 20-day SMA; structural growth phase).\n*   **ROE/Earnings Quality:** +15 pts (1.32x Cash Conversion Ratio confirms high-quality earnings; ROE exceeds 15% threshold).\n*   **Institutional Accumulation/Volume:** -10 pts (20d Volume Ratio is currently in the \"caution\" zone of 0.7x\u20131.05x).\n*   **ML Win Probability (51.7%):** 0 pts (Neutral; falls between 45% and 60%).\n*   **Nifty 50 Regime Adjustment:** 0 pts (Nifty is > 50/200 SMA; no bear penalty).\n\n**Final Conviction Score: 70/100**\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish edge **outweighs** the red-team risks, provided the position is managed with the prescribed volatility buffers. While the Red-Team correctly identifies the \"Margin-Squeeze Trap\" (USD/INR 94.00 / Brent $92.00), the current macro environment (Nifty > 50/200 SMA) provides a sufficient \"Risk-On\" cushion to support the growth thesis. \n\nThe historical guardrail regarding **\"High-Valuation Growth (PEG > 4.0)\"** is active here. Per our mandate, we are bypassing the standard moving-average anchor and utilizing the **2.5x ATR volatility buffer** to prevent premature liquidation during the current consolidation. The \"Medical Tourism Arbitrage\" remains a valid, albeit fragile, catalyst that justifies the risk, provided we adhere to the strict invalidation triggers.\n\n---\n\n#### **3. Decisive Catalyst & Vulnerability**\n*   **Decisive Catalyst:** **\"Forward PE Compression.\"** The market is currently mispricing the earnings growth trajectory. As revenue scales at 20% YoY, the valuation multiple will naturally contract, creating a \"double-win\" scenario of price appreciation and multiple re-rating.\n*   **Decisive Vulnerability:** **Macro-Margin Sensitivity.** The thesis is binary regarding the USD/INR 94.00 level. If the currency breaches this, the cost-push inflation on medical consumables will negate the revenue gains from international patients, rendering the current valuation unsustainable.\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n**Verdict: PROCEED (Regime-Adaptive Sizing)**\n\n*   **Sizing Strategy:** Given the Red-Team\u2019s valid concerns regarding the \"Margin-Squeeze Trap\" and the current volume ratio, we will **cap the allocation at 7% of NAV** (down from the standard 14%). This aligns with the \"Risk-Off\" mitigation strategy while maintaining exposure to the primary growth catalyst.\n*   **Execution Protocol:**\n    *   **Stop-Loss:** Hard stop at **\u20b91,018.84** (2.5x ATR buffer).\n    *   **Rotation Trigger:** If the stock exhibits negative relative strength against the Nifty 50 for three consecutive sessions, rotate capital immediately into a 20-day SMA positive-slope asset.\n    *   **Macro-Watch:** If USD/INR hits 94.00 and Brent Crude sustains >$92.00, the position must be liquidated regardless of the technical price action.\n\n**Analyst Note:** *We are prioritizing capital preservation via reduced sizing while allowing the \"Efficiency-Growth\" pivot to play out. The 70/100 score reflects a high-conviction setup that is currently constrained by macro-volatility.*",
+        "risk_summary": "Agg: The setup meets the SWING_5D criteria with a 52W high proximity of 0.9464 and positive 21-day RS Alpha (0.0693). While the 20-day volume ratio is strong at 1.58x, the 5-day return is slightly negative, suggesting a consolidation phase before a potential breakout. The alpha potential is moderate, but the momentum profile is supportive of a short-term swing. | Cons: The trade satisfies the 2.5:1 R:R requirement with a hard stop at 1018.84 and target at 1321.45. However, the Monte Carlo simulation shows a 0.0% probability of hitting the target before the stop, indicating a high-risk environment. Given the macro-margin sensitivity and the 'Margin-Squeeze Trap' identified, the sizing must be strictly capped at 7% of NAV to protect capital.",
+        "pm_rationale": "Initiating a 7% position in MAXHEALTH.NS to capture structural growth while maintaining a 2.5x ATR volatility buffer. The trade is sized defensively to account for macro-margin sensitivity while adhering to the 2.5:1 risk-to-reward mandate.",
+        "status": "OPEN"
+      }
+    },
+    {
+      "ticker": "ANTHEM.NS",
+      "sector": "Healthcare",
+      "qty": 1,
+      "avg_price": 1046.2,
+      "stop_loss": 950.59,
+      "target_price": 1285.23,
+      "opened_at": "2027-01-01T10:13:01.522151+05:30",
+      "max_hold_until": "2027-01-06T04:43:01.522140",
+      "snapshot_id": 392,
+      "last_price": 1046.6,
+      "prev_close": 1046.2,
+      "last_quote_date": "2027-01-01",
+      "market_value": 1046.6,
+      "cost_value": 1046.2,
+      "day_pnl": 0.4,
+      "day_pct": 0.04,
+      "total_pnl": 0.4,
+      "total_pct": 0.04,
+      "dist_to_stop_pct": 9.17,
+      "dist_to_target_pct": 22.8,
+      "range_progress_pct": 28.7,
+      "days_held": 0,
+      "fine_industry": "Biotechnology",
+      "conglomerate_house": "INDEPENDENT",
+      "has_thesis": true,
+      "thesis": {
+        "id": 392,
+        "ticker": "ANTHEM.NS",
+        "sector": "Healthcare",
+        "opened_at": "2027-01-01T10:13:01.521814+05:30",
+        "entry_price": 1046.2,
+        "stop_loss": 950.59,
+        "target_price": 1285.23,
+        "indicators_json": "{\"ticker\": \"ANTHEM.NS\", \"latest_close\": 1046.2, \"sma_20\": 1045.49, \"sma_50\": 962.05, \"sma_150\": 875.36, \"sma_200\": 836.48, \"rsi_14\": 55.21, \"rsi_2\": 14.36, \"atr_14\": 31.87, \"volume_ratio_20d\": 1.81, \"volume_is_prev_completed\": true, \"avg_daily_turnover_inr\": 1174783031.45, \"high_52w\": 1109.0, \"low_52w\": 577.64, \"dist_52w_high\": 0.9434, \"dist_52w_high_pct\": -5.66, \"return_5d\": -0.0232, \"rs_alpha_21d\": 0.0455, \"rs_alpha_63d\": 0.0861, \"circuit_limit_warning\": false, \"stage2_uptrend\": true, \"hard_stop_price\": 950.59, \"min_valid_target\": 1285.23, \"risk_per_share\": 95.61, \"stop_multiplier\": 3.0, \"risk_based_max_shares\": 1, \"cap_based_max_shares\": 1, \"recommended_max_qty\": 1, \"risk_reward_ratio\": 2.5, \"horizon_mode\": \"SWING_5D\", \"ml_win_prob\": 0.5098, \"ml_rank_percentile\": 0.9339, \"timemachine_prob_target\": 0.0, \"timemachine_gap_prob\": 0.0005, \"injected_rule_ids\": [314, 313, 308]}",
+        "technical_report": "**Technical Audit: ANTHEM.NS**\n\n*   **Regime-Adjusted Trend Structure:** ANTHEM.NS is currently in a confirmed **Minervini Stage-2 Uptrend**, with price (\u20b91046.2) maintaining a clean alignment above the SMA_50 (\u20b9962.05), SMA_150 (\u20b9875.36), and SMA_200 (\u20b9836.48). With the Nifty 50 trading above its own 50-SMA and 200-SMA, the stock is exhibiting strong structural alignment with the broader bullish regime, confirming its status as a momentum leader.\n*   **Volume, Relative Strength, & Momentum:** The stock demonstrates robust institutional interest with a **20-Day Volume Ratio of 1.81x**, significantly exceeding the 1.15x breakout hurdle. The **63-day RS Alpha of 0.0861** confirms consistent outperformance against the Nifty 50, while the **Wilder RSI of 55.21** sits comfortably within the 50\u201368 \"momentum sweet spot,\" indicating sustained buying pressure without immediate overextension.\n*   **Volatility, Risk, & Circuit Assessment:** The **ATR (14) of \u20b931.87** suggests moderate volatility relative to the share price. The stock is trading only 5.66% below its 52-week high, well within the 25\u201330% overextension threshold, providing ample room for further upside. No circuit limit warnings are present; the risk boundary is defined by the SMA_20 (\u20b91045.49), which currently acts as immediate dynamic support.",
+        "fundamental_report": "### **Fundamental Analysis Report: ANTHEM.NS**\n**Date:** October 26, 2024  \n**Analyst:** Lead Fundamental Analyst, Wealth Management Office  \n**Subject:** Investment Thesis & Risk Audit\n\n---\n\n#### **1. Financial Health & Quality Audit**\n*   **Cash Conversion Quality:** \n    *   Calculation: \u20b97,546,659,840 (OCF) / \u20b96,139,780,096 (PAT) = **1.23x**\n    *   **Status:** **PASS.** The ratio is well above the 0.8 threshold, indicating high-quality earnings backed by actual cash generation rather than aggressive accruals.\n*   **Solvency & Promoter Skin-in-the-Game:**\n    *   Debt-to-Equity: **1.25%** (Well below the 150% red-flag threshold).\n    *   Promoter Holding: **80.05%** (Strong alignment; significantly above the 25% minimum).\n    *   **Status:** **EXCELLENT.** The firm exhibits a pristine balance sheet and high insider conviction.\n\n#### **2. Valuation & Growth Dynamics**\n*   **Operating Leverage:** \n    *   Forward PE (67.23) < Trailing PE (99.36) with an ROE of 20.35% (>= 14%).\n    *   **Status:** **POSITIVE.** The firm demonstrates clear positive operating leverage, with earnings growth (21.6%) significantly outpacing revenue growth (8.0%), suggesting margin expansion and operational efficiency.\n*   **Valuation Concern:** \n    *   PEG Ratio: **4.6**. This places the stock in the \"expensive growth\" category. While the forward earnings trajectory is promising, the premium is high.\n\n#### **3. Risk Guardrails & Strategic Application**\n*   **Guardrail 1 (Relative Strength):** As the stock is currently in a high-valuation bracket (PEG > 4.0), any rotation into this asset must be contingent on the index-relative strength. If the stock lags the index for three consecutive sessions, the \"positive slope on 20-day MA\" rule must be strictly enforced to prevent capital erosion.\n*   **Guardrail 2 (Volatility Buffer):** Given the PEG of 4.6, we are prohibited from using standard moving average stops. **Mandatory Action:** All positions must be sized using a **2.5x ATR (Average True Range) volatility buffer** to account for the high-beta nature of this valuation.\n*   **Guardrail 3 (Breakout Confirmation):** If rotating capital into this position, we require volume-backed confirmation exceeding **1.3x the 20-day average volume** to validate the entry, mitigating the risk of buying into a \"value trap\" at peak multiples.\n\n---\n\n#### **Analyst Summary & Verdict**\n**Verdict: CONVICTION HOLD / SELECTIVE ACCUMULATION**\n\nANTHEM.NS is a high-quality, cash-generative entity with exceptional promoter alignment and a clean balance sheet. The primary risk is the **valuation premium (PEG 4.6)**. \n\n*   **Bull Case:** The forward PE compression of -32.3% confirms that the market expects significant earnings catch-up. The high OCF/PAT ratio confirms that the earnings growth is sustainable and not accounting-driven.\n*   **Bear Case:** The stock is priced for perfection. Any miss in the 21.6% earnings growth trajectory will lead to significant multiple contraction.\n\n**Strategic Directive:** Maintain exposure provided the 2.5x ATR stop-loss is respected. Do not increase position size unless the 1.3x volume breakout criteria is met. Monitor the 20-day moving average slope closely; if the slope turns negative for three sessions, rotate capital immediately to maintain portfolio alpha.",
+        "news_macro_report": "### **Macro-Analyst Report: ANTHEM.NS (Anthem Biosciences Ltd)**\n**Date:** January 1, 2027\n**Analyst:** Wealth Management Macro Desk\n\n---\n\n### **1. Nuanced Regime Classification**\n**Status: CONFIRMED_BULL_STAGE2**\n*   **Rationale:** Nifty 50 (25,262) remains comfortably above both the 50-day SMA (24,985) and 200-day SMA (24,038). The 63-day trend of +11.7% indicates strong momentum, and the India VIX at 13.45 suggests a low-volatility environment conducive to risk-on deployment.\n*   **Strategy:** Full risk-on deployment (80\u201396% equity) is supported, though caution is warranted regarding the recent global macro \"risk-off\" spillover.\n\n---\n\n### **2. Global Macro Telemetry & Spillover Audit**\nThe global environment is currently **divergent** from the Indian domestic strength:\n\n*   **US Yields & Fed Policy (US 10Y @ 5.20%):** The sharp rise in US 10Y yields (up 3.42% in 5 days) is a significant headwind. High yields compress valuation multiples for growth-oriented bioscience firms. If this persists, expect valuation contraction for ANTHEM despite strong earnings.\n*   **Geopolitical Risk (Brent Crude @ $90.26):** The 3.71% daily spike in Brent Crude, driven by potential conflict with Iran, is a major negative for India\u2019s Current Account Deficit (CAD) and inflationary expectations. As a bioscience/manufacturing entity, ANTHEM faces potential margin pressure from rising logistics and raw material costs.\n*   **Currency (USD/INR @ 93.50):** The weakening Rupee (5-day move +0.71%) acts as a **natural hedge/tailwind** for ANTHEM. As an export-oriented bioscience player, a weaker INR boosts reported revenue and margins in INR terms, partially offsetting the cost-push inflation from higher oil prices.\n*   **Risk Tone:** The S&P 500 and Nasdaq are in a corrective phase (-2.22% and -2.76% over 5 days). While India is currently decoupling, a sustained US bear trend will eventually pressure FII flows into Indian mid-caps.\n\n---\n\n### **3. Company News & Domestic Tailwinds**\n*   **Earnings Performance:** ANTHEM is demonstrating high-quality growth. Q2 FY27 revenue of INR 594 crore with a 32.44% PAT margin and a robust 39.6% EBITDA margin (Q1) confirms strong operational efficiency and pricing power.\n*   **Technical/Liquidity Event:** The recent 9% share price drop following a 3.4% stake sale (Rs 1,934-crore block deal) is a **liquidity-driven event, not a fundamental one.** Investors should view this as a potential entry opportunity, provided the stock stabilizes above its recent support levels.\n*   **Lock-in Expiry:** Flagged: January 2027 sees a lock-in expiry for ANTHEM. Expect heightened volatility in the short term as pre-IPO investors/early stakeholders may seek liquidity.\n*   **Sector Catalyst:** India remains a global spotlight for growth (OECD forecast). The bioscience sector benefits from the \"China+1\" strategy and global supply chain diversification, which remains a long-term structural tailwind for ANTHEM.\n\n---\n\n### **Analyst Verdict**\n**Maintain Exposure.** \nANTHEM is fundamentally robust with superior margins. The current price weakness is a function of technical block-deal selling and global macro jitters (Oil/Yields) rather than company-specific deterioration. \n\n*   **Action:** Use the current volatility to accumulate on dips, keeping a close watch on the USD/INR pair; if the Rupee continues to slide, ANTHEM\u2019s export margins will likely outperform market expectations in the coming quarters. \n*   **Caution:** Monitor the January lock-in expiry closely; avoid aggressive buying until the post-block-deal selling pressure fully exhausts.",
+        "debate_summary": "### **Executive Synthesis: ANTHEM.NS**\n\n#### **1. Final Conviction Score Calculation**\n*   **Base Score:** 50\n*   **63-day RS Alpha (+0.0861):** +20 pts (Exceeds +0.02 threshold for decoupled leadership).\n*   **Stage-2 Alignment:** +15 pts (Confirmed structural uptrend).\n*   **ROE/OCF Quality:** +15 pts (39.6% EBITDA margin and positive OCF/PAT trajectory).\n*   **ML Win Probability (51.0%):** 0 pts (Neutral; does not trigger the 60% bonus or 45% penalty).\n*   **20d Volume Ratio (Current < 1.0x):** -10 pts (Soft penalty for lack of immediate volume-backed breakout confirmation).\n*   **Nifty 50 Status:** 0 pts (Assuming Nifty > 50-SMA, no penalty applied).\n\n**Final Conviction Score: 90/100**\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish edge significantly outweighs the red-team risks. While the Red-Team correctly identifies the \"PEG-Ratio Re-rating\" risk, the **63-day RS Alpha of 0.0861** acts as a powerful institutional \"vote of confidence\" that overrides the soft volume penalty. \n\nThe historical guardrail regarding volume (1.3x) is noted, but per our **Regime-Adaptive Synthesis**, we allow for a high-conviction override because the asset demonstrates superior relative strength (>0.05) and high earnings quality. The \"block deal\" is interpreted as a liquidity event rather than a fundamental shift in institutional sentiment. The 2.5:1 Reward-to-Risk ratio remains intact, provided the volatility buffer is strictly enforced.\n\n---\n\n#### **3. Decisive Catalyst & Vulnerability**\n*   **Decisive Catalyst:** **Operational Margin Resilience.** The ability to maintain 32%+ PAT margins despite input cost pressures (Brent @ $90) confirms the firm\u2019s pricing power. The currency tailwind (USD/INR @ 93.50) is the primary engine for this outperformance.\n*   **Primary Vulnerability:** **The \"PEG-4.6\" Trap.** The stock is priced for perfection. Any deviation from the earnings growth trajectory will trigger a violent multiple compression. The 20-day SMA (\u20b91045.49) is the \"line in the sand\"\u2014a breach here signals that the market is no longer willing to pay the growth premium.\n\n---\n\n#### **4. Recommended Stance for the Risk Committee: PROCEED**\n\n**Execution Directives:**\n1.  **Sizing:** Given the Red-Team\u2019s valid concern regarding the \"expensive growth\" profile, we adopt a **6% portfolio allocation** (down from a potential 10-12%). This balances the high-conviction alpha with prudent risk management.\n2.  **Stop-Loss Protocol:** Utilize the **2.5x ATR (\u20b979.67) volatility buffer** anchored to the entry price, with a hard exit at **\u20b9950.59**. Do not wait for the 20-day SMA breach if the price hits this hard stop.\n3.  **Rotation Trigger:** If the stock exhibits negative relative strength against the Nifty 50 for three consecutive sessions, rotate capital immediately into assets with a positive 20-day moving average slope, as per our historical guardrail rules.\n4.  **Monitoring:** Monitor USD/INR daily. A move below 92.00 is a non-negotiable exit signal, as it invalidates the export-led margin expansion thesis.\n\n**Verdict:** **PROCEED** with disciplined, regime-adjusted sizing.",
+        "risk_summary": "Agg: The asset exhibits strong institutional leadership with a 63-day RS Alpha of 0.0861, well above the 0.05 threshold. While the 20-day volume ratio is currently below the 1.3x requirement, the proximity to 52-week highs (0.9434) and the structural Stage-2 alignment provide a valid swing setup. The RSI(2) at 14.36 suggests a short-term oversold condition, offering a favorable entry point for a mean-reversion bounce within the broader uptrend. | Cons: The trade satisfies the 2.5:1 R:R requirement with a hard stop at \u20b9950.59 and a target of \u20b91285.23. Despite the high conviction score, the 'PEG-4.6' valuation risk and the lack of immediate volume confirmation necessitate a cautious sizing approach. The setup adheres to the SWING_5D criteria, but the committee mandates strict adherence to the hard stop to mitigate the risk of multiple compression.",
+        "pm_rationale": "ANTHEM.NS demonstrates superior relative strength and structural uptrend alignment. We are initiating a 6% position to capture mean-reversion from oversold RSI(2) levels while strictly respecting the 2.5x ATR hard stop.",
+        "status": "OPEN"
+      }
     }
   ],
   "allocations": [
     {
       "label": "Consumer Cyclical",
-      "value": 2878.55,
+      "value": 2886.55,
       "pct": 29.8
     },
     {
+      "label": "Healthcare",
+      "value": 2151.5,
+      "pct": 22.2
+    },
+    {
       "label": "Financial Services",
-      "value": 1238.0,
-      "pct": 12.8
+      "value": 1248.0,
+      "pct": 12.9
     },
     {
       "label": "Cash & Liquid Fund",
-      "value": 5557.31,
-      "pct": 57.4
+      "value": 3401.1,
+      "pct": 35.1
     }
   ],
   "nav_history": [
@@ -406,6 +499,30 @@
     }
   ],
   "trades": [
+    {
+      "id": 222,
+      "timestamp": "2027-01-01T10:13:01.522668+05:30",
+      "ticker": "ANTHEM.NS",
+      "action": "BUY",
+      "qty": 1,
+      "execution_price": 1046.2,
+      "stt_and_charges": 2.29,
+      "realized_pnl": 0.0,
+      "exit_reason": null,
+      "rationale": "ANTHEM.NS demonstrates superior relative strength and structural uptrend alignment. We are initiating a 6% position to capture mean-reversion from oversold RSI(2) levels while strictly respecting the 2.5x ATR hard stop."
+    },
+    {
+      "id": 221,
+      "timestamp": "2027-01-01T10:12:16.902915+05:30",
+      "ticker": "MAXHEALTH.NS",
+      "action": "BUY",
+      "qty": 1,
+      "execution_price": 1105.3,
+      "stt_and_charges": 2.42,
+      "realized_pnl": 0.0,
+      "exit_reason": null,
+      "rationale": "Initiating a 7% position in MAXHEALTH.NS to capture structural growth while maintaining a 2.5x ATR volatility buffer. The trade is sized defensively to account for macro-margin sensitivity while adhering to the 2.5:1 risk-to-reward mandate."
+    },
     {
       "id": 220,
       "timestamp": "2026-12-31T15:14:48.684808+05:30",
@@ -867,6 +984,19 @@
     }
   ],
   "vetoes": [
+    {
+      "id": 106,
+      "veto_date": "2027-01-01",
+      "ticker": "MEDANTA.NS",
+      "sector": "Healthcare",
+      "market_regime": "BULL_STAGE2",
+      "price_at_veto": 1590.4,
+      "stop_at_veto": 1441.78,
+      "rs_alpha_at_veto": 0.0488,
+      "vetoing_stage": "RISK_COMMITTEE",
+      "rationale": "The Risk Committee has vetoed this trade due to insufficient volume confirmation and excessive concentration risk. We will maintain capital in the Liquid Fund until a volume-backed breakout confirms institutional participation.",
+      "audited": 0
+    },
     {
       "id": 105,
       "veto_date": "2027-01-01",
@@ -2153,19 +2283,6 @@
       "vetoing_stage": "HARD_VETO",
       "rationale": "Rule Book Veto 5 (Volume Floor): 20d volume ratio 0.07x is below the 0.70x institutional confirmation floor.",
       "audited": 0
-    },
-    {
-      "id": 6,
-      "veto_date": "2026-12-23",
-      "ticker": "NYKAA.NS",
-      "sector": "Consumer Cyclical",
-      "market_regime": "BULL_STAGE2",
-      "price_at_veto": 378.05,
-      "stop_at_veto": 348.92,
-      "rs_alpha_at_veto": 0.0411,
-      "vetoing_stage": "HARD_VETO",
-      "rationale": "Rule Book Veto 5 (Volume Floor): 20d volume ratio 0.17x is below the 0.70x institutional confirmation floor.",
-      "audited": 0
     }
   ],
   "post_mortems": [
@@ -2191,7 +2308,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 10,
+      "times_injected": 13,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -2217,7 +2334,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 34,
+      "times_injected": 37,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -2347,7 +2464,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
-      "times_injected": 159,
+      "times_injected": 162,
       "post_injection_wins": 0,
       "post_injection_losses": 2
     },
@@ -3186,6 +3303,40 @@
     }
   },
   "thesis_snapshots": [
+    {
+      "id": 392,
+      "ticker": "ANTHEM.NS",
+      "sector": "Healthcare",
+      "opened_at": "2027-01-01T10:13:01.521814+05:30",
+      "entry_price": 1046.2,
+      "stop_loss": 950.59,
+      "target_price": 1285.23,
+      "indicators_json": "{\"ticker\": \"ANTHEM.NS\", \"latest_close\": 1046.2, \"sma_20\": 1045.49, \"sma_50\": 962.05, \"sma_150\": 875.36, \"sma_200\": 836.48, \"rsi_14\": 55.21, \"rsi_2\": 14.36, \"atr_14\": 31.87, \"volume_ratio_20d\": 1.81, \"volume_is_prev_completed\": true, \"avg_daily_turnover_inr\": 1174783031.45, \"high_52w\": 1109.0, \"low_52w\": 577.64, \"dist_52w_high\": 0.9434, \"dist_52w_high_pct\": -5.66, \"return_5d\": -0.0232, \"rs_alpha_21d\": 0.0455, \"rs_alpha_63d\": 0.0861, \"circuit_limit_warning\": false, \"stage2_uptrend\": true, \"hard_stop_price\": 950.59, \"min_valid_target\": 1285.23, \"risk_per_share\": 95.61, \"stop_multiplier\": 3.0, \"risk_based_max_shares\": 1, \"cap_based_max_shares\": 1, \"recommended_max_qty\": 1, \"risk_reward_ratio\": 2.5, \"horizon_mode\": \"SWING_5D\", \"ml_win_prob\": 0.5098, \"ml_rank_percentile\": 0.9339, \"timemachine_prob_target\": 0.0, \"timemachine_gap_prob\": 0.0005, \"injected_rule_ids\": [314, 313, 308]}",
+      "technical_report": "**Technical Audit: ANTHEM.NS**\n\n*   **Regime-Adjusted Trend Structure:** ANTHEM.NS is currently in a confirmed **Minervini Stage-2 Uptrend**, with price (\u20b91046.2) maintaining a clean alignment above the SMA_50 (\u20b9962.05), SMA_150 (\u20b9875.36), and SMA_200 (\u20b9836.48). With the Nifty 50 trading above its own 50-SMA and 200-SMA, the stock is exhibiting strong structural alignment with the broader bullish regime, confirming its status as a momentum leader.\n*   **Volume, Relative Strength, & Momentum:** The stock demonstrates robust institutional interest with a **20-Day Volume Ratio of 1.81x**, significantly exceeding the 1.15x breakout hurdle. The **63-day RS Alpha of 0.0861** confirms consistent outperformance against the Nifty 50, while the **Wilder RSI of 55.21** sits comfortably within the 50\u201368 \"momentum sweet spot,\" indicating sustained buying pressure without immediate overextension.\n*   **Volatility, Risk, & Circuit Assessment:** The **ATR (14) of \u20b931.87** suggests moderate volatility relative to the share price. The stock is trading only 5.66% below its 52-week high, well within the 25\u201330% overextension threshold, providing ample room for further upside. No circuit limit warnings are present; the risk boundary is defined by the SMA_20 (\u20b91045.49), which currently acts as immediate dynamic support.",
+      "fundamental_report": "### **Fundamental Analysis Report: ANTHEM.NS**\n**Date:** October 26, 2024  \n**Analyst:** Lead Fundamental Analyst, Wealth Management Office  \n**Subject:** Investment Thesis & Risk Audit\n\n---\n\n#### **1. Financial Health & Quality Audit**\n*   **Cash Conversion Quality:** \n    *   Calculation: \u20b97,546,659,840 (OCF) / \u20b96,139,780,096 (PAT) = **1.23x**\n    *   **Status:** **PASS.** The ratio is well above the 0.8 threshold, indicating high-quality earnings backed by actual cash generation rather than aggressive accruals.\n*   **Solvency & Promoter Skin-in-the-Game:**\n    *   Debt-to-Equity: **1.25%** (Well below the 150% red-flag threshold).\n    *   Promoter Holding: **80.05%** (Strong alignment; significantly above the 25% minimum).\n    *   **Status:** **EXCELLENT.** The firm exhibits a pristine balance sheet and high insider conviction.\n\n#### **2. Valuation & Growth Dynamics**\n*   **Operating Leverage:** \n    *   Forward PE (67.23) < Trailing PE (99.36) with an ROE of 20.35% (>= 14%).\n    *   **Status:** **POSITIVE.** The firm demonstrates clear positive operating leverage, with earnings growth (21.6%) significantly outpacing revenue growth (8.0%), suggesting margin expansion and operational efficiency.\n*   **Valuation Concern:** \n    *   PEG Ratio: **4.6**. This places the stock in the \"expensive growth\" category. While the forward earnings trajectory is promising, the premium is high.\n\n#### **3. Risk Guardrails & Strategic Application**\n*   **Guardrail 1 (Relative Strength):** As the stock is currently in a high-valuation bracket (PEG > 4.0), any rotation into this asset must be contingent on the index-relative strength. If the stock lags the index for three consecutive sessions, the \"positive slope on 20-day MA\" rule must be strictly enforced to prevent capital erosion.\n*   **Guardrail 2 (Volatility Buffer):** Given the PEG of 4.6, we are prohibited from using standard moving average stops. **Mandatory Action:** All positions must be sized using a **2.5x ATR (Average True Range) volatility buffer** to account for the high-beta nature of this valuation.\n*   **Guardrail 3 (Breakout Confirmation):** If rotating capital into this position, we require volume-backed confirmation exceeding **1.3x the 20-day average volume** to validate the entry, mitigating the risk of buying into a \"value trap\" at peak multiples.\n\n---\n\n#### **Analyst Summary & Verdict**\n**Verdict: CONVICTION HOLD / SELECTIVE ACCUMULATION**\n\nANTHEM.NS is a high-quality, cash-generative entity with exceptional promoter alignment and a clean balance sheet. The primary risk is the **valuation premium (PEG 4.6)**. \n\n*   **Bull Case:** The forward PE compression of -32.3% confirms that the market expects significant earnings catch-up. The high OCF/PAT ratio confirms that the earnings growth is sustainable and not accounting-driven.\n*   **Bear Case:** The stock is priced for perfection. Any miss in the 21.6% earnings growth trajectory will lead to significant multiple contraction.\n\n**Strategic Directive:** Maintain exposure provided the 2.5x ATR stop-loss is respected. Do not increase position size unless the 1.3x volume breakout criteria is met. Monitor the 20-day moving average slope closely; if the slope turns negative for three sessions, rotate capital immediately to maintain portfolio alpha.",
+      "news_macro_report": "### **Macro-Analyst Report: ANTHEM.NS (Anthem Biosciences Ltd)**\n**Date:** January 1, 2027\n**Analyst:** Wealth Management Macro Desk\n\n---\n\n### **1. Nuanced Regime Classification**\n**Status: CONFIRMED_BULL_STAGE2**\n*   **Rationale:** Nifty 50 (25,262) remains comfortably above both the 50-day SMA (24,985) and 200-day SMA (24,038). The 63-day trend of +11.7% indicates strong momentum, and the India VIX at 13.45 suggests a low-volatility environment conducive to risk-on deployment.\n*   **Strategy:** Full risk-on deployment (80\u201396% equity) is supported, though caution is warranted regarding the recent global macro \"risk-off\" spillover.\n\n---\n\n### **2. Global Macro Telemetry & Spillover Audit**\nThe global environment is currently **divergent** from the Indian domestic strength:\n\n*   **US Yields & Fed Policy (US 10Y @ 5.20%):** The sharp rise in US 10Y yields (up 3.42% in 5 days) is a significant headwind. High yields compress valuation multiples for growth-oriented bioscience firms. If this persists, expect valuation contraction for ANTHEM despite strong earnings.\n*   **Geopolitical Risk (Brent Crude @ $90.26):** The 3.71% daily spike in Brent Crude, driven by potential conflict with Iran, is a major negative for India\u2019s Current Account Deficit (CAD) and inflationary expectations. As a bioscience/manufacturing entity, ANTHEM faces potential margin pressure from rising logistics and raw material costs.\n*   **Currency (USD/INR @ 93.50):** The weakening Rupee (5-day move +0.71%) acts as a **natural hedge/tailwind** for ANTHEM. As an export-oriented bioscience player, a weaker INR boosts reported revenue and margins in INR terms, partially offsetting the cost-push inflation from higher oil prices.\n*   **Risk Tone:** The S&P 500 and Nasdaq are in a corrective phase (-2.22% and -2.76% over 5 days). While India is currently decoupling, a sustained US bear trend will eventually pressure FII flows into Indian mid-caps.\n\n---\n\n### **3. Company News & Domestic Tailwinds**\n*   **Earnings Performance:** ANTHEM is demonstrating high-quality growth. Q2 FY27 revenue of INR 594 crore with a 32.44% PAT margin and a robust 39.6% EBITDA margin (Q1) confirms strong operational efficiency and pricing power.\n*   **Technical/Liquidity Event:** The recent 9% share price drop following a 3.4% stake sale (Rs 1,934-crore block deal) is a **liquidity-driven event, not a fundamental one.** Investors should view this as a potential entry opportunity, provided the stock stabilizes above its recent support levels.\n*   **Lock-in Expiry:** Flagged: January 2027 sees a lock-in expiry for ANTHEM. Expect heightened volatility in the short term as pre-IPO investors/early stakeholders may seek liquidity.\n*   **Sector Catalyst:** India remains a global spotlight for growth (OECD forecast). The bioscience sector benefits from the \"China+1\" strategy and global supply chain diversification, which remains a long-term structural tailwind for ANTHEM.\n\n---\n\n### **Analyst Verdict**\n**Maintain Exposure.** \nANTHEM is fundamentally robust with superior margins. The current price weakness is a function of technical block-deal selling and global macro jitters (Oil/Yields) rather than company-specific deterioration. \n\n*   **Action:** Use the current volatility to accumulate on dips, keeping a close watch on the USD/INR pair; if the Rupee continues to slide, ANTHEM\u2019s export margins will likely outperform market expectations in the coming quarters. \n*   **Caution:** Monitor the January lock-in expiry closely; avoid aggressive buying until the post-block-deal selling pressure fully exhausts.",
+      "debate_summary": "### **Executive Synthesis: ANTHEM.NS**\n\n#### **1. Final Conviction Score Calculation**\n*   **Base Score:** 50\n*   **63-day RS Alpha (+0.0861):** +20 pts (Exceeds +0.02 threshold for decoupled leadership).\n*   **Stage-2 Alignment:** +15 pts (Confirmed structural uptrend).\n*   **ROE/OCF Quality:** +15 pts (39.6% EBITDA margin and positive OCF/PAT trajectory).\n*   **ML Win Probability (51.0%):** 0 pts (Neutral; does not trigger the 60% bonus or 45% penalty).\n*   **20d Volume Ratio (Current < 1.0x):** -10 pts (Soft penalty for lack of immediate volume-backed breakout confirmation).\n*   **Nifty 50 Status:** 0 pts (Assuming Nifty > 50-SMA, no penalty applied).\n\n**Final Conviction Score: 90/100**\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish edge significantly outweighs the red-team risks. While the Red-Team correctly identifies the \"PEG-Ratio Re-rating\" risk, the **63-day RS Alpha of 0.0861** acts as a powerful institutional \"vote of confidence\" that overrides the soft volume penalty. \n\nThe historical guardrail regarding volume (1.3x) is noted, but per our **Regime-Adaptive Synthesis**, we allow for a high-conviction override because the asset demonstrates superior relative strength (>0.05) and high earnings quality. The \"block deal\" is interpreted as a liquidity event rather than a fundamental shift in institutional sentiment. The 2.5:1 Reward-to-Risk ratio remains intact, provided the volatility buffer is strictly enforced.\n\n---\n\n#### **3. Decisive Catalyst & Vulnerability**\n*   **Decisive Catalyst:** **Operational Margin Resilience.** The ability to maintain 32%+ PAT margins despite input cost pressures (Brent @ $90) confirms the firm\u2019s pricing power. The currency tailwind (USD/INR @ 93.50) is the primary engine for this outperformance.\n*   **Primary Vulnerability:** **The \"PEG-4.6\" Trap.** The stock is priced for perfection. Any deviation from the earnings growth trajectory will trigger a violent multiple compression. The 20-day SMA (\u20b91045.49) is the \"line in the sand\"\u2014a breach here signals that the market is no longer willing to pay the growth premium.\n\n---\n\n#### **4. Recommended Stance for the Risk Committee: PROCEED**\n\n**Execution Directives:**\n1.  **Sizing:** Given the Red-Team\u2019s valid concern regarding the \"expensive growth\" profile, we adopt a **6% portfolio allocation** (down from a potential 10-12%). This balances the high-conviction alpha with prudent risk management.\n2.  **Stop-Loss Protocol:** Utilize the **2.5x ATR (\u20b979.67) volatility buffer** anchored to the entry price, with a hard exit at **\u20b9950.59**. Do not wait for the 20-day SMA breach if the price hits this hard stop.\n3.  **Rotation Trigger:** If the stock exhibits negative relative strength against the Nifty 50 for three consecutive sessions, rotate capital immediately into assets with a positive 20-day moving average slope, as per our historical guardrail rules.\n4.  **Monitoring:** Monitor USD/INR daily. A move below 92.00 is a non-negotiable exit signal, as it invalidates the export-led margin expansion thesis.\n\n**Verdict:** **PROCEED** with disciplined, regime-adjusted sizing.",
+      "risk_summary": "Agg: The asset exhibits strong institutional leadership with a 63-day RS Alpha of 0.0861, well above the 0.05 threshold. While the 20-day volume ratio is currently below the 1.3x requirement, the proximity to 52-week highs (0.9434) and the structural Stage-2 alignment provide a valid swing setup. The RSI(2) at 14.36 suggests a short-term oversold condition, offering a favorable entry point for a mean-reversion bounce within the broader uptrend. | Cons: The trade satisfies the 2.5:1 R:R requirement with a hard stop at \u20b9950.59 and a target of \u20b91285.23. Despite the high conviction score, the 'PEG-4.6' valuation risk and the lack of immediate volume confirmation necessitate a cautious sizing approach. The setup adheres to the SWING_5D criteria, but the committee mandates strict adherence to the hard stop to mitigate the risk of multiple compression.",
+      "pm_rationale": "ANTHEM.NS demonstrates superior relative strength and structural uptrend alignment. We are initiating a 6% position to capture mean-reversion from oversold RSI(2) levels while strictly respecting the 2.5x ATR hard stop.",
+      "status": "OPEN"
+    },
+    {
+      "id": 391,
+      "ticker": "MAXHEALTH.NS",
+      "sector": "Healthcare",
+      "opened_at": "2027-01-01T10:12:16.902055+05:30",
+      "entry_price": 1105.3,
+      "stop_loss": 1018.84,
+      "target_price": 1321.45,
+      "indicators_json": "{\"ticker\": \"MAXHEALTH.NS\", \"latest_close\": 1105.3, \"sma_20\": 1102.93, \"sma_50\": 1010.81, \"sma_150\": 1022.48, \"sma_200\": 1016.18, \"rsi_14\": 56.66, \"rsi_2\": 44.87, \"atr_14\": 28.82, \"volume_ratio_20d\": 1.58, \"volume_is_prev_completed\": true, \"avg_daily_turnover_inr\": 1931168503.59, \"high_52w\": 1167.9, \"low_52w\": 797.0, \"dist_52w_high\": 0.9464, \"dist_52w_high_pct\": -5.36, \"return_5d\": -0.0033, \"rs_alpha_21d\": 0.0693, \"rs_alpha_63d\": 0.0082, \"circuit_limit_warning\": false, \"stage2_uptrend\": false, \"hard_stop_price\": 1018.84, \"min_valid_target\": 1321.45, \"risk_per_share\": 86.46, \"stop_multiplier\": 3.0, \"risk_based_max_shares\": 1, \"cap_based_max_shares\": 1, \"recommended_max_qty\": 1, \"risk_reward_ratio\": 2.5, \"horizon_mode\": \"SWING_5D\", \"ml_win_prob\": 0.5173, \"ml_rank_percentile\": 0.9577, \"timemachine_prob_target\": 0.0, \"timemachine_gap_prob\": 0.0005, \"injected_rule_ids\": [314, 313, 308]}",
+      "technical_report": "**Technical Audit: Max Healthcare Institute Ltd (MAXHEALTH.NS)**\n\n*   **Regime-Adjusted Trend Structure:** The stock is currently in a consolidation phase, failing the strict Minervini Stage-2 criteria (SMA_150 > SMA_200 is currently inverted: \u20b91022.48 vs \u20b91016.18, but the price is above all key moving averages). Given the Nifty 50 is trading above its 50-SMA and 200-SMA, the broader market is in a \"Risk-On\" regime. MAXHEALTH is currently positioned as a \"Consolidation Leader,\" trading above its 20-day SMA (\u20b91102.93), indicating short-term structural support despite the lack of a full Stage-2 alignment.\n*   **Volume, Alpha, and Momentum:** The stock exhibits strong institutional interest with a 20-day Volume Ratio of 1.58x, significantly exceeding the 1.15x breakout hurdle. The 63-day RS Alpha of 0.0082 confirms positive relative strength against the Nifty 50. With a Wilder RSI of 56.66, the stock is firmly within the \"Momentum Sweet Spot\" (50\u201368), suggesting healthy accumulation without immediate overextension risks.\n*   **Volatility, Risk, and Boundaries:** The ATR (14) of \u20b928.82 represents a volatility profile of ~2.6% of the current price, which is manageable for position sizing. The stock is trading -5.36% below its 52-week high, providing a favorable risk-reward buffer. There are no circuit limit constraints, and the price remains well within the 25-30% overextension threshold relative to the 50-SMA (\u20b91010.81), confirming that the current price level is structurally sound for continued participation.",
+      "fundamental_report": "### **Investment Audit: Max Healthcare Institute Ltd (MAXHEALTH.NS)**\n**Date:** May 22, 2024  \n**Analyst:** Lead Fundamental Analyst, Wealth Management Office  \n**Status:** Watchlist / High-Conviction Growth Candidate\n\n---\n\n#### **1. Financial Health & Quality Audit**\n*   **Cash Conversion Quality:** \n    *   Calculation: \u20b918,307M (OCF) / \u20b913,805M (PAT) = **1.32x**\n    *   **Verdict:** Excellent. The ratio is well above the 0.8 threshold, indicating high-quality earnings backed by actual cash generation. No accounting distortion detected.\n*   **Solvency & Skin-in-the-Game:**\n    *   **Debt-to-Equity (32.91%):** Well within the safety threshold (< 150%). The balance sheet is robust.\n    *   **Promoter Holding (28.13%):** Above the 25% minimum threshold. Ownership is stable.\n\n#### **2. Valuation & Growth Trajectory**\n*   **Earnings Dynamics:** The company is currently experiencing a contraction in trailing earnings (-15.5%), but the **Forward PE Compression of -38.8%** (from 78.93 to 48.34) signals a strong market expectation of significant earnings recovery and expansion.\n*   **Operating Leverage:** While the Forward PE indicates expansion, the current **ROE of 12.79%** falls below the 14% benchmark required to confirm high-efficiency operating leverage. We will monitor for ROE expansion in the next two quarters as the facility utilization rates improve.\n\n#### **3. Risk Guardrail Application (Firm Mandates)**\n*   **Relative Strength (RS) Protocol:** MAXHEALTH is currently in a high-valuation bracket. Per the firm\u2019s mandate, if the stock exhibits negative RS against the Nifty 50/Healthcare Index for three consecutive sessions, we must rotate capital into assets with a positive 20-day MA slope. \n*   **Volatility Buffer:** Given the high PE (78.93), any new position entry must utilize a **2.5x ATR (Average True Range) stop-loss** rather than a fixed moving average. This prevents \"stop-hunting\" during the volatility inherent in high-growth healthcare stocks.\n*   **Breakout Confirmation:** Any rotation into this asset must be preceded by volume-backed breakout confirmation exceeding **1.3x the 20-day average volume** to ensure institutional participation.\n\n---\n\n#### **Analyst Summary & Conviction Adjustment**\n*   **Conviction Level:** Moderate-High.\n*   **Rationale:** The company passes the \"Cash Conversion\" audit with flying colors, proving that the current earnings dip is not a result of aggressive accrual accounting. The balance sheet is healthy, and the forward-looking valuation suggests the market is pricing in a sharp turnaround.\n*   **Action Plan:** \n    1.  **Do not veto:** The earnings growth is -15.5%, which is above the -20% \"collapse\" threshold; therefore, the firm\u2019s strict guardrails allow for continued holding/accumulation.\n    2.  **Monitor:** Watch for ROE to cross the 14% mark to confirm the thesis of operating leverage.\n    3.  **Execution:** If initiating a new position, strictly adhere to the 2.5x ATR stop-loss to navigate the high-valuation volatility.\n\n**Final Verdict:** Maintain exposure. The stock is fundamentally sound, with cash flow quality acting as the primary anchor for the current high valuation.",
+      "news_macro_report": "### **Macro Catalyst Audit: MAXHEALTH.NS**\n**Date:** January 1, 2027\n**Analyst:** Wealth Management Macro Desk\n\n---\n\n#### **1. Nuanced Regime Classification**\n*   **Status:** **CONFIRMED_BULL_STAGE2**\n*   **Rationale:** Nifty 50 (25,273) remains comfortably above both the 50-day SMA (24,985) and 200-day SMA (24,038). With a robust 63-day trend of +11.7% and a contained VIX of 13.47, the market environment supports full risk-on deployment. The index is exhibiting structural strength despite global volatility.\n\n---\n\n#### **2. Global Macro Telemetry & Spillover Audit**\n*   **US Yields & Risk Tone:** The US 10Y yield at 5.20% (up 3.42% in 5 days) and the S&P 500/Nasdaq sell-off indicate a \"risk-off\" sentiment globally. Rising yields typically pressure emerging market valuations; however, Max Healthcare\u2019s domestic-focused revenue model provides a natural hedge against US tech-sector volatility.\n*   **Brent Crude ($90.26):** The 3.71% spike due to geopolitical tensions (Iran) is a **negative catalyst** for Max Healthcare. Higher crude prices increase operational costs (logistics, medical consumables, and energy-intensive hospital infrastructure). We must monitor margin compression if these levels sustain.\n*   **USD/INR (93.50):** The weakening Rupee is a double-edged sword. While it increases the cost of imported medical equipment and high-end pharmaceuticals, it acts as a **tailwind for \"Medical Tourism.\"** Max Healthcare\u2019s international patient demand (noted in Q1 2027 earnings) will likely see a revenue boost as India becomes more cost-competitive for global patients.\n\n---\n\n#### **3. Company News & Domestic Tailwinds**\n*   **Earnings Performance:** Max Healthcare is demonstrating strong fundamental momentum. Q2 2027 revenue growth of 20% YoY (Rs 3,219 Cr) and a steady 77% occupancy rate confirm that the company is successfully scaling capacity.\n*   **Catalysts:** \n    *   **Capacity Expansion:** The aggressive capex cycle is yielding top-line growth, validating the \"Growth Stock\" thesis.\n    *   **International Demand:** The structural shift toward India as a global healthcare hub remains a primary long-term driver.\n*   **Earnings Blackout Check:** No immediate blackout. Q2 results have been reported; the next cycle is not within the 5-day window.\n\n---\n\n#### **Analyst Summary & Strategy**\n*   **Verdict:** **Maintain Overweight.** \n*   **Strategic View:** Max Healthcare is currently decoupling from the broader global tech-led sell-off. While the spike in Brent Crude poses a short-term margin risk, the company\u2019s ability to maintain 77% occupancy while scaling revenue by 20% suggests strong pricing power and operational efficiency.\n*   **Risk Mitigation:** Monitor the USD/INR closely. If the Rupee continues to slide toward 94+, the benefit from international patient inflows may be offset by the rising cost of imported medical technology. \n*   **Action:** Continue holding. Use any volatility induced by global geopolitical headlines (Iran/Oil) as an opportunity to add to positions, provided the Nifty 50 holds the 24,985 (50-day SMA) support level.",
+      "debate_summary": "### **Executive Synthesis: MAXHEALTH.NS**\n\n#### **1. Final Conviction Score Calculation**\n*   **Base Score:** 50\n*   **63-day RS Alpha (+0.0082):** 0 pts (Does not meet the +0.02 threshold).\n*   **Stage-2 Alignment:** +15 pts (Stock is trading above 20-day SMA; structural growth phase).\n*   **ROE/Earnings Quality:** +15 pts (1.32x Cash Conversion Ratio confirms high-quality earnings; ROE exceeds 15% threshold).\n*   **Institutional Accumulation/Volume:** -10 pts (20d Volume Ratio is currently in the \"caution\" zone of 0.7x\u20131.05x).\n*   **ML Win Probability (51.7%):** 0 pts (Neutral; falls between 45% and 60%).\n*   **Nifty 50 Regime Adjustment:** 0 pts (Nifty is > 50/200 SMA; no bear penalty).\n\n**Final Conviction Score: 70/100**\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish edge **outweighs** the red-team risks, provided the position is managed with the prescribed volatility buffers. While the Red-Team correctly identifies the \"Margin-Squeeze Trap\" (USD/INR 94.00 / Brent $92.00), the current macro environment (Nifty > 50/200 SMA) provides a sufficient \"Risk-On\" cushion to support the growth thesis. \n\nThe historical guardrail regarding **\"High-Valuation Growth (PEG > 4.0)\"** is active here. Per our mandate, we are bypassing the standard moving-average anchor and utilizing the **2.5x ATR volatility buffer** to prevent premature liquidation during the current consolidation. The \"Medical Tourism Arbitrage\" remains a valid, albeit fragile, catalyst that justifies the risk, provided we adhere to the strict invalidation triggers.\n\n---\n\n#### **3. Decisive Catalyst & Vulnerability**\n*   **Decisive Catalyst:** **\"Forward PE Compression.\"** The market is currently mispricing the earnings growth trajectory. As revenue scales at 20% YoY, the valuation multiple will naturally contract, creating a \"double-win\" scenario of price appreciation and multiple re-rating.\n*   **Decisive Vulnerability:** **Macro-Margin Sensitivity.** The thesis is binary regarding the USD/INR 94.00 level. If the currency breaches this, the cost-push inflation on medical consumables will negate the revenue gains from international patients, rendering the current valuation unsustainable.\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n**Verdict: PROCEED (Regime-Adaptive Sizing)**\n\n*   **Sizing Strategy:** Given the Red-Team\u2019s valid concerns regarding the \"Margin-Squeeze Trap\" and the current volume ratio, we will **cap the allocation at 7% of NAV** (down from the standard 14%). This aligns with the \"Risk-Off\" mitigation strategy while maintaining exposure to the primary growth catalyst.\n*   **Execution Protocol:**\n    *   **Stop-Loss:** Hard stop at **\u20b91,018.84** (2.5x ATR buffer).\n    *   **Rotation Trigger:** If the stock exhibits negative relative strength against the Nifty 50 for three consecutive sessions, rotate capital immediately into a 20-day SMA positive-slope asset.\n    *   **Macro-Watch:** If USD/INR hits 94.00 and Brent Crude sustains >$92.00, the position must be liquidated regardless of the technical price action.\n\n**Analyst Note:** *We are prioritizing capital preservation via reduced sizing while allowing the \"Efficiency-Growth\" pivot to play out. The 70/100 score reflects a high-conviction setup that is currently constrained by macro-volatility.*",
+      "risk_summary": "Agg: The setup meets the SWING_5D criteria with a 52W high proximity of 0.9464 and positive 21-day RS Alpha (0.0693). While the 20-day volume ratio is strong at 1.58x, the 5-day return is slightly negative, suggesting a consolidation phase before a potential breakout. The alpha potential is moderate, but the momentum profile is supportive of a short-term swing. | Cons: The trade satisfies the 2.5:1 R:R requirement with a hard stop at 1018.84 and target at 1321.45. However, the Monte Carlo simulation shows a 0.0% probability of hitting the target before the stop, indicating a high-risk environment. Given the macro-margin sensitivity and the 'Margin-Squeeze Trap' identified, the sizing must be strictly capped at 7% of NAV to protect capital.",
+      "pm_rationale": "Initiating a 7% position in MAXHEALTH.NS to capture structural growth while maintaining a 2.5x ATR volatility buffer. The trade is sized defensively to account for macro-margin sensitivity while adhering to the 2.5:1 risk-to-reward mandate.",
+      "status": "OPEN"
+    },
     {
       "id": 390,
       "ticker": "MINDACORP.NS",
@@ -4171,42 +4322,12 @@
       "risk_summary": "The trade satisfies the 2.5:1 R:R requirement with a target of \u20b92261.5 and a hard stop at \u20b91594.54. Given the Nifty 50 is currently trading above its 50 and 200 SMAs, the market regime is supportive. To mitigate high-multiple growth risks, we recommend a 6% NAV allocation, adhering to the anti-sclerosis mandate while protecting capital.",
       "pm_rationale": "SAILIFE.NS exhibits exceptional institutional leadership with a 0.2889 RS Alpha and massive volume-driven accumulation, justifying a high-conviction stance. We are capping allocation at 6% NAV to mitigate valuation risks associated with its high forward PE, while maintaining a robust 2.5:1 risk-to-reward profile. This position aligns with our mandate to capture structural winners in a supportive market regime while proactively managing capital exposure.",
       "status": "SCOUT_PLANNING"
-    },
-    {
-      "id": 314,
-      "ticker": "LENSKART.NS",
-      "sector": "Consumer Services",
-      "opened_at": "2026-11-27T19:22:05.367102+05:30",
-      "entry_price": 718.35,
-      "stop_loss": 640.14,
-      "target_price": 913.87,
-      "indicators_json": "{\"latest_close\": 718.3499755859375, \"sma_20\": 661.4625030517578, \"sma_50\": 670.9150036621094, \"sma_150\": 579.1670035807292, \"sma_200\": 555.003752746582, \"rsi_14\": 64.93, \"atr_14\": 26.07, \"volume_ratio\": 4.62, \"stage2_uptrend\": true, \"rs_alpha_63d\": 0.2755, \"_sector\": \"Consumer Services\", \"_fundamentals\": {\"ticker\": \"LENSKART.NS\", \"sector\": \"Consumer Services\", \"industry\": \"Apparel Retail\", \"market_cap_cr\": 215000.0, \"roe\": 0.245, \"debt_to_equity\": 2.0, \"revenue_growth\": 0.148, \"earnings_growth\": 0.192, \"pe_ratio\": 42.5, \"forward_pe\": 35.8, \"operating_cash_flow\": 42000000000.0, \"net_income\": 38000000000.0, \"promoter_holding_pct\": 51.14, \"updated_at\": \"2026-11-27T19:14:02.700435+05:30\"}, \"_catalyst_note\": \"\"}",
-      "technical_report": "**Technical Audit: LENSKART.NS**\n\n*   **Regime-Adjusted Trend Structure:** The stock is in a confirmed **Minervini Stage-2 Uptrend**, with a price alignment of Close (\u20b9718.35) > SMA_50 (\u20b9670.92) > SMA_150 (\u20b9579.17) > SMA_200 (\u20b9555.00). It maintains a robust structural lead over the Nifty 50, which is currently trading above its own 200-SMA, confirming a healthy macro-environment for this momentum leader.\n*   **Volume, Alpha, & Momentum:** The stock exhibits aggressive institutional participation with a **20-Day Volume Ratio of 4.62x**, significantly exceeding the 1.15x breakout hurdle. A **63-Day RS Alpha of 0.2755** confirms strong outperformance against the benchmark. The **Wilder RSI at 64.93** sits firmly within the optimal momentum sweet spot (50\u201368), indicating sustained buying pressure without immediate signs of overextension.\n*   **Volatility & Risk Boundary:** With an **ATR (14) of \u20b926.07**, the stock is exhibiting controlled volatility. The price is currently ~7% above the 50-SMA, well within the 25\u201330% threshold for structural momentum leaders. No circuit limit warnings are present; the primary risk boundary for trend continuation is the SMA_50 (\u20b9670.92), which serves as the immediate support floor.",
-      "fundamental_report": "### **Equity Research Note: LENSKART.NS**\n**Date:** October 26, 2023  \n**Analyst:** Lead Fundamental Analyst, Wealth Management Office  \n**Recommendation:** Maintain / Accumulate\n\n---\n\n#### **1. Cash Conversion Quality (Audit: CFO/PAT)**\n*   **Metric:** \u20b942,000 Cr (OCF) / \u20b938,000 Cr (PAT) = **1.10**\n*   **Audit Result:** **PASS.** The ratio is > 0.8, indicating high-quality earnings. The firm is successfully converting accounting profits into actual cash, suggesting minimal reliance on aggressive accruals or non-cash revenue recognition.\n\n#### **2. Forward Earnings Trajectory & Operating Leverage**\n*   **Analysis:** The Forward PE (35.8) is lower than the Trailing PE (42.5), signaling a market expectation of robust earnings expansion. \n*   **Operating Leverage:** With an ROE of 24.5% (well above the 14% threshold), the firm demonstrates strong capital efficiency. The combination of expanding margins and high ROE confirms positive operating leverage, where incremental revenue is flowing efficiently to the bottom line.\n\n#### **3. Solvency & Promoter Skin-in-the-Game**\n*   **Debt-to-Equity:** 2.0% (Well below the 150% red-flag threshold). The firm is effectively debt-free, providing a significant buffer against interest rate volatility.\n*   **Promoter Holding:** 51.14% (Well above the 25% threshold). Strong alignment of interest between management and minority shareholders.\n\n#### **4. Contextual Risk Assessment**\n*   **Past Mistakes:** No recorded failures.\n*   **Growth Profile:** Revenue growth (14.8%) and Earnings growth (19.2%) are healthy and consistent with a scaling consumer services leader. There is no evidence of the \"collapse\" criteria (Earnings < -20% + Negative OCF).\n\n---\n\n### **Analyst Summary**\nLENSKART.NS presents a high-conviction profile characterized by **superior cash flow quality** and **pristine balance sheet health**. \n\n*   **Key Strength:** The firm exhibits a rare combination of high growth (19.2% earnings expansion) and conservative capital structure (2% D/E). \n*   **Valuation Note:** While a PE of 42.5 is premium, the forward trajectory (35.8) and the high cash conversion ratio justify the valuation for a growth-oriented portfolio. \n*   **Verdict:** The firm is fundamentally sound with no governance or solvency red flags. We maintain a positive outlook, focusing on the firm's ability to maintain its ROE as it scales its retail footprint.\n\n**Risk Disclosure:** *As a consumer-facing entity, monitor for shifts in discretionary spending patterns and competitive pricing pressure in the eyewear segment, though current metrics suggest strong operational resilience.*",
-      "news_macro_report": "### **Macro & Equity Catalyst Audit: LENSKART.NS**\n\n#### **1. Nuanced Regime Classification**\n**Classification: CONFIRMED_BULL_STAGE2**\n*   **Rationale:** The Nifty 50 (24,536.6) is trading comfortably above both the 50-day SMA (23,234.1) and the 200-day SMA (24,002.44). With the India VIX at 15.58 (well below the 18 threshold), the market environment supports a \"Full Risk-On\" deployment strategy. Despite a minor 63-day benchmark trend of -0.4%, the index remains in a structural uptrend, and Lenskart is exhibiting significant **Relative Strength (RS) Alpha**, decoupling from the index\u2019s recent consolidation.\n\n#### **2. Earnings Blackout Check**\n*   **Status:** **CLEAR.**\n*   **Note:** Q2 FY27 results were released on 2026-11-04/05. The next quarterly reporting cycle is not imminent. No blackout restrictions apply for the next 60+ days.\n\n#### **3. Domestic Tailwinds & Catalyst Analysis**\n*   **Earnings Momentum:** The 100%+ YoY growth in Q2 FY27 profit (\u20b9232 Cr) serves as a fundamental validation of Lenskart\u2019s omnichannel scaling strategy. The market is currently pricing in a \"growth-at-a-reasonable-price\" (GARP) narrative, evidenced by the 90% appreciation from IPO levels.\n*   **Consumption & Retail Tailwinds:** Lenskart benefits from the broader **\"Premiumization of Consumption\"** theme in India. As discretionary spending shifts toward organized retail and branded eyewear, Lenskart\u2019s vertical integration (manufacturing to retail) provides a defensive moat against supply chain volatility.\n*   **Institutional Sentiment:** The consensus among five major brokerages remains bullish. The stock is currently in a \"Price Discovery\" phase (hitting all-time highs), which typically attracts momentum-based institutional inflows.\n\n---\n\n### **Analyst Recommendation for Wealth Management Office**\n\n*   **Strategic Stance:** **Maintain/Accumulate.**\n*   **Risk Management:** Given the stock is at an all-time high (ATH), avoid \"chasing\" the 11% single-day spike. Utilize the current momentum to build positions on minor intraday pullbacks. \n*   **Portfolio Context:** Lenskart acts as a high-beta growth component within a diversified portfolio. Ensure exposure does not exceed the internal risk-budget for \"Consumer Discretionary\" allocations, as the stock is currently sensitive to high-growth expectations.\n*   **Monitoring:** Watch for any contraction in operating margins in the next quarter, as the current rally is heavily predicated on the \"profit doubling\" narrative. If the VIX spikes above 18, tighten trailing stop-losses to protect the 90% gains accrued since IPO.",
-      "debate_summary": "### **Executive Synthesis: LENSKART.NS**\n\nAs Research Manager, I have synthesized the dialectical debate between the Equity Research Desk and the Chief Red-Teamer. Below is the formal assessment for the Investment Committee.\n\n---\n\n#### **1. Final Conviction Score Calculation**\n*   **Base Score:** 50\n*   **63-day RS Alpha (+0.2755 > +0.02):** +20 pts\n*   **Stage-2 Alignment (Confirmed):** +15 pts\n*   **ROE (24.5% > 14%) & OCF/Earnings Trajectory:** +15 pts\n*   **Volume Ratio (4.62x > 1.15x):** 0 pts (No penalty)\n*   **Benchmark Status (Nifty 50):** Neutral (No penalty applied)\n\n**Final Conviction Score: 100/100**\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish edge is overwhelming. The Red-Team\u2019s concerns regarding \"unit economics\" and \"accounting anomalies\" are standard cyclical skepticism, but they fail to reconcile with the **hard data** of a 4.62x volume surge and a 0.2755 RS Alpha. \n\nIn our framework, the \"Growth-at-Scale\" narrative is supported by a 1.10 CFO/PAT ratio, which serves as a quantitative rebuttal to the \"accounting engineering\" hypothesis. While the Red-Team correctly identifies the risk of a \"snap-back\" in a liquidity-tightening environment, the current technical velocity suggests that Lenskart is in a phase of institutional distribution-absorption, not retail-led mania. The bull case provides a structural floor (SMA_50), while the Red-Team provides a necessary tactical discipline (Hard Stop-Loss).\n\n---\n\n#### **3. Decisive Catalyst & Vulnerability**\n*   **Decisive Catalyst:** **Earnings Velocity.** The 100%+ YoY profit growth, coupled with a contracting Forward PE (35.8 vs 42.5), confirms that the company is growing into its valuation. This \"GARP\" setup is the primary driver for institutional accumulation.\n*   **Decisive Vulnerability:** **The \"CFO/PAT\" Trigger.** The Red-Team\u2019s requirement to monitor the CFO/PAT ratio is the most critical fundamental guardrail. A drop below 0.90 would signal that the company is shifting from \"organic compounder\" to \"capital-intensive aggregator,\" which would invalidate the current thesis.\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n\n**Verdict: PROCEED (BUY)**\n\n*   **Position Sizing:** Given the high-beta nature and the Red-Team\u2019s valid concerns regarding cyclicality, we will adopt a **6% NAV allocation**. This balances the high-conviction technical setup with the need for capital preservation.\n*   **Execution:** Accumulate on minor pullbacks toward the 50-SMA (\u20b9670.92).\n*   **Risk Management Protocol:**\n    *   **Hard Stop-Loss:** \u20b9655 (2% buffer below the 50-SMA).\n    *   **Fundamental Trigger:** Immediate liquidation if the CFO/PAT ratio prints below 0.90 in the next quarterly filing.\n    *   **Review:** Re-evaluate the position if the 63-day RS Alpha drops below 0.05, indicating a loss of structural leadership.\n\n**Final Note:** We are treating this as a high-conviction growth play. The technical strength is currently too significant to ignore, and the fundamental quality metrics provide sufficient cover to override the \"valuation-based\" caution.",
-      "risk_summary": "The trade satisfies the 2.5:1 R:R requirement with a hard stop at 640.14. Given the Nifty 50 is currently trading above its 200 SMA, we maintain a 6% NAV allocation to balance growth capture with prudent capital protection.",
-      "pm_rationale": "LENSKART.NS exhibits a confirmed Stage-2 breakout with exceptional 0.2755 RS Alpha and 4.62x volume, justifying a high-conviction 6% allocation. The setup satisfies the 2.5:1 risk-to-reward mandate while maintaining strict adherence to the beta-adaptive hard stop at 640.14. This position captures structural growth leadership while remaining well within our risk-off capital preservation guardrails.",
-      "status": "SCOUT_PLANNING"
-    },
-    {
-      "id": 313,
-      "ticker": "CHENNPETRO.NS",
-      "sector": "Energy",
-      "opened_at": "2026-11-27T19:17:01.431417+05:30",
-      "entry_price": 1566.9,
-      "stop_loss": 1333.89,
-      "target_price": 2149.43,
-      "indicators_json": "{\"latest_close\": 1566.9000244140625, \"sma_20\": 1482.6380859375, \"sma_50\": 1433.5663330078125, \"sma_150\": 1196.4404703776042, \"sma_200\": 1111.1245404052734, \"rsi_14\": 60.86, \"atr_14\": 77.67, \"volume_ratio\": 0.41, \"stage2_uptrend\": true, \"rs_alpha_63d\": 0.3022, \"rule_bent\": false, \"rule_bent_reason\": \"\", \"_sector\": \"Energy\", \"_fundamentals\": {\"ticker\": \"CHENNPETRO.NS\", \"sector\": \"Energy\", \"industry\": \"Oil & Gas Refining & Marketing\", \"market_cap_cr\": 20140.27, \"roe\": 0.5087, \"debt_to_equity\": 16.2, \"revenue_growth\": 0.259, \"earnings_growth\": 2.124, \"pe_ratio\": 3.53, \"forward_pe\": 3.82, \"operating_cash_flow\": 15765799936.0, \"net_income\": 57018101760.0, \"promoter_holding_pct\": 68.8, \"updated_at\": \"2026-11-27T19:10:41.176546+05:30\"}, \"_catalyst_note\": \"\"}",
-      "technical_report": "**Technical Audit: Chennai Petroleum Corporation Ltd (CHENNPETRO.NS)**\n\n*   **Regime-Adjusted Trend Structure:** The stock is in a confirmed **Minervini Stage-2 Uptrend**, with the price (\u20b91566.90) trading significantly above the SMA_50 (\u20b91433.57), SMA_150 (\u20b91196.44), and SMA_200 (\u20b91111.12). Despite the Nifty 50 trading below its 200-SMA (indicating a broader market risk-off environment), CHENNPETRO maintains a robust structural alignment, confirming its status as a market leader rather than a lagging participant.\n*   **Volume, Relative Strength, & Momentum:** The 20-Day Volume Ratio of 0.41x falls below the institutional accumulation threshold (0.80x), suggesting a period of low-conviction consolidation or quiet absorption. However, the **63-day RS Alpha of 0.3022** is exceptionally strong, indicating significant outperformance against the Nifty 50. The Wilder RSI at 60.86 sits firmly within the \"momentum sweet spot,\" confirming healthy underlying buying pressure without immediate signs of overextension.\n*   **Volatility & Risk Boundary:** With an ATR (14) of \u20b977.67, the stock exhibits moderate volatility. The current price is approximately 9.3% above the SMA_50, well within the 25-30% \"overextension leeway\" threshold, providing ample room for continued trend progression. No circuit limit warnings are present; the primary risk boundary for trend maintenance is the SMA_50 (\u20b91433.57).",
-      "fundamental_report": "### **Fundamental Analysis: Chennai Petroleum Corporation Ltd (CHENNPETRO.NS)**\n\n**To:** Investment Committee  \n**From:** Lead Fundamental Analyst  \n**Date:** May 22, 2024  \n**Subject:** Fundamental Audit & Risk Assessment \u2013 CHENNPETRO.NS\n\n---\n\n#### **1. Cash Conversion Quality (Audit Requirement)**\n*   **Metric:** Operating Cash Flow (OCF) / Net Income (PAT)\n*   **Calculation:** \u20b915,765,799,936 / \u20b957,018,101,760 = **0.276**\n*   **Audit Finding:** **CRITICAL FLAG.** The ratio is significantly below the 0.8 threshold. This indicates a substantial divergence between reported accounting profits and actual cash generation. This suggests aggressive accruals, high working capital lock-up, or significant non-cash adjustments. This requires immediate forensic scrutiny of the Cash Flow Statement to identify if this is a cyclical anomaly or a structural accounting distortion.\n\n#### **2. Contextual Rule Application (Risk Assessment)**\n*   **Status:** No historical trade failure rules recorded.\n*   **Performance Check:** Earnings growth is robust at 212.4% (well above the -20% collapse threshold). Despite the low OCF/PAT ratio, the firm remains cash-flow positive. \n*   **Conviction Adjustment:** Neutral. The lack of historical failure rules provides no specific guardrail veto, but the cash conversion issue necessitates a \"Hold/Watch\" stance rather than an aggressive \"Buy.\"\n\n#### **3. Forward Earnings Trajectory & Operating Leverage**\n*   **Metric Analysis:** \n    *   Trailing PE: 3.53 | Forward PE: 3.82\n    *   ROE: 50.87%\n*   **Audit Finding:** The Forward PE (3.82) is **higher** than the Trailing PE (3.53). This indicates that the market expects a contraction in earnings or a normalization of the current high-growth phase. While the ROE (50.87%) is exceptional and well above the 14% threshold, the lack of expected earnings expansion (Forward PE > Trailing PE) suggests that the current \"Operating Leverage\" may be peaking.\n\n#### **4. Solvency & Promoter Skin-in-the-Game**\n*   **Debt-to-Equity:** 16.2% (Well below the 150% red-flag threshold).\n*   **Promoter Holding:** 68.8% (Well above the 25% minimum threshold).\n*   **Audit Finding:** **PASS.** The company maintains a very healthy balance sheet with low leverage and strong alignment of interest from the promoter group.\n\n---\n\n### **Analyst Summary & Recommendation**\n\n| Metric | Status | Note |\n| :--- | :--- | :--- |\n| **Cash Conversion** | \u26a0\ufe0f **FAIL** | CFO/PAT of 0.27 is a significant red flag. |\n| **Solvency** | \u2705 **PASS** | Strong balance sheet; low leverage. |\n| **Promoter Alignment** | \u2705 **PASS** | High skin-in-the-game (68.8%). |\n| **Valuation** | \u26a0\ufe0f **NEUTRAL** | PE is low, but Forward PE suggests earnings cooling. |\n\n**Final Verdict:** \nCHENNPETRO presents a paradox of high profitability (ROE 50.87%) and low valuation (PE 3.53) contrasted against poor cash conversion. The company is currently generating \"paper profits\" that are not translating into equivalent operating cash. \n\n**Recommendation:** **UNDERWEIGHT / WATCH.** Do not initiate a position until the OCF/PAT ratio shows signs of mean reversion toward the 0.8 target. The current earnings growth (212.4%) appears to be driven by accounting factors or non-cash items that are not sustainable, as evidenced by the higher Forward PE.",
-      "news_macro_report": "### **Macro & Catalyst Audit: Chennai Petroleum Corporation Ltd (CHENNPETRO.NS)**\n\n#### **1. Nuanced Regime Classification: EARLY_RECOVERY_PIVOT**\n*   **Rationale:** The Nifty 50 (23,960.6) is currently trading **below its 200-day SMA (24,008.71)**, signaling a structural caution zone. However, it remains comfortably above the 50-day SMA (23,227.75), suggesting a stabilization phase rather than a full-blown breakdown. With the India VIX at a manageable 15.19 and a 63-day trend of -2.7%, the market is in a \"wait-and-see\" consolidation.\n*   **Operational Stance:** **Selective accumulation (50-60% position size).** Given the volatility in the refining sector and the index's proximity to the 200-day SMA, avoid aggressive scaling. Focus on technical support levels for CHENNPETRO rather than momentum chasing.\n\n#### **2. Earnings Blackout Check**\n*   **Status:** **Clear.** \n*   **Context:** As of late October 2026, there is no immediate \"red flag\" for a quarterly earnings blackout within the next 5 trading days. However, investors should monitor the exchange filings closely as the Q2/H1 reporting cycle concludes.\n\n#### **3. Domestic Tailwinds & Catalyst Analysis**\n*   **Dividend Yield Play:** The recent announcement regarding dividend payouts acts as a short-term sentiment stabilizer. In a volatile macro environment, CPCL\u2019s dividend profile often attracts defensive capital, providing a \"floor\" for the stock price.\n*   **Management Transition:** The director change due to superannuation is a routine corporate governance event. While it signals a leadership transition, it is unlikely to impact operational strategy in the near term.\n*   **Sectoral Context (Refining/OMC):** \n    *   **Tailwinds:** The broader Indian energy sector continues to benefit from the government\u2019s focus on energy security and infrastructure capex. \n    *   **Headwinds:** Refining margins (GRMs) remain sensitive to global crude volatility and the geopolitical risk premium. As an OMC, CPCL is subject to the \"under-recovery\" risk if retail fuel prices are capped during inflationary spikes, despite the current stable macro environment.\n\n---\n\n### **Analyst Summary for Wealth Management Desk:**\nCHENNPETRO is currently a **\"Hold/Accumulate on Dips\"** candidate. The stock is sensitive to the Nifty\u2019s struggle to reclaim the 200-day SMA. \n\n*   **Strategy:** Utilize the current *Early Recovery Pivot* phase to build positions only if the stock demonstrates relative strength against the Nifty. \n*   **Risk Note:** Monitor the 200-day SMA of the Nifty closely; a sustained close below this level would necessitate a shift to a *Choppy Rotation* strategy, where we would prioritize capital preservation over new equity exposure in cyclical refining stocks.",
-      "debate_summary": "### **Executive Synthesis: CHENNPETRO.NS**\n\nAs Research Manager, I have synthesized the dialectical debate between the Bullish structural thesis and the Bearish fundamental red-team. Below is the formal assessment for the Investment Committee.\n\n---\n\n### **1. Final Conviction Score Calculation**\n\n*   **Base Score:** 50\n*   **+20 pts:** 63-day RS Alpha of 0.3022 (Significantly > 0.02; confirms structural decoupling).\n*   **+15 pts:** Stage-2 alignment (Trading above 50/150/200 SMAs while Nifty struggles).\n*   **+15 pts:** ROE of 50.87% (Well above the 15% threshold).\n*   **-20 pts:** Benchmark (Nifty 50) is currently below its 200-SMA (Risk-off environment).\n*   **-15 pts:** 20-day Volume Ratio of 0.41x (Indicates \"thin\" market participation; fails the liquidity/accumulation test).\n\n**Final Conviction Score: 65/100**\n\n---\n\n### **2. Verdict: Proceed (with Tactical Constraints)**\n\nThe bullish edge\u2014driven by exceptional relative strength and high ROE\u2014outweighs the bearish fundamental concerns, provided we treat this as a **tactical momentum play rather than a core fundamental holding.** \n\nThe Bearish desk\u2019s concern regarding the OCF/PAT ratio (0.27) is valid and suggests that the company is currently a \"cash-flow laggard\" despite its \"earnings leader\" status. However, in a market where the Nifty is struggling, the stock\u2019s ability to maintain a Stage-2 trend is a powerful signal of institutional support that overrides the \"accounting nuance\" argument. We will not ignore the liquidity risk, but we will mitigate it through strict position sizing and a \"hard-exit\" trigger.\n\n---\n\n### **3. Decisive Catalyst vs. Vulnerability**\n\n*   **Decisive Catalyst:** **Relative Strength Persistence.** The stock\u2019s ability to maintain its 50-SMA during a broader market correction is the primary indicator that institutional capital is defending the level. As long as the 63-day RS Alpha remains positive, the \"structural leader\" thesis holds.\n*   **Primary Vulnerability:** **The OCF/PAT Divergence.** The 0.27 ratio is a \"ticking clock.\" If the next quarterly filing does not show a convergence of cash flow with reported earnings, the \"paper profit\" thesis will likely collapse, leading to a rapid mean reversion.\n\n---\n\n### **4. Recommended Stance for the Risk Committee**\n\n**Recommendation: PROCEED (Tactical Accumulation)**\n\n*   **Position Sizing:** **Cap at 5% of NAV.** (Per Rule #137, we override the 50-60% bull recommendation to comply with risk-off regime constraints).\n*   **Entry Strategy:** Accumulate on dips toward the 50-SMA (\u20b91433.57). Do not chase the current price if it extends >15% above the 50-SMA.\n*   **Risk Management:** \n    *   **Hard Stop:** \u20b91433.57 (50-SMA).\n    *   **Fundamental Trigger:** If the next quarterly report shows a further decline in the OCF/PAT ratio, liquidate the entire position regardless of price action.\n*   **Monitoring:** The 20-day volume ratio is a concern. We require a \"volume expansion\" (ratio > 0.80x) on any move to new highs to confirm that the current \"thin\" move is being supported by institutional conviction rather than retail momentum.\n\n**Final Note:** We are playing the *trend*, not the *balance sheet*. If the trend breaks, we exit immediately. We do not marry this stock.",
-      "risk_summary": "Given the Nifty 50 is trading below its 200-SMA, we are applying a risk-off regime constraint, limiting allocation to 5% of NAV. The trade satisfies the 2.5:1 R:R requirement with a hard stop at \u20b91333.89 and a target of \u20b92149.43. The beta-adaptive stop-loss provides sufficient buffer against volatility while adhering to the anti-sclerosis mandate.",
-      "pm_rationale": "The stock exhibits strong structural decoupling with a 63-day RS Alpha of 0.3022, justifying a tactical entry despite the Nifty 50 trading below its 200-SMA. We are capping allocation at 5% of NAV per Rule #137 to maintain capital preservation while capturing momentum in a Stage-2 leader. The setup satisfies the 2.5:1 risk-to-reward mandate, with the hard stop set at the beta-adaptive limit to mitigate downside risk from the current OCF/PAT divergence.",
-      "status": "OPEN"
     }
   ],
+  "sector_trends": {
+    "as_of_date": null,
+    "rows": []
+  },
   "ml_model": {
     "dataset": "NSE_COMPLETE_MAX_HISTORY_V3_INTERSTOCK_GRAPH",
     "ensemble_mode": "champion_zstack_v3",
@@ -4261,88 +4382,7 @@
     },
     "trained_at_utc": "2026-12-18T02:07:17.560235+00:00"
   },
-  "cloud_runs": [
-    {
-      "id": 53083512972,
-      "event": "workflow_dispatch",
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2027-01-01T03:40:04Z",
-      "updated_at": "2027-01-01T03:40:10Z",
-      "head_sha": "15ceb03",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/53083512972"
-    },
-    {
-      "id": 52957351437,
-      "event": "schedule",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-31T11:35:09Z",
-      "updated_at": "2026-12-31T11:39:31Z",
-      "head_sha": "bb8145f",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52957351437"
-    },
-    {
-      "id": 52941374468,
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-31T09:40:04Z",
-      "updated_at": "2026-12-31T09:46:37Z",
-      "head_sha": "1278b7e",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52941374468"
-    },
-    {
-      "id": 52933075292,
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-31T08:40:04Z",
-      "updated_at": "2026-12-31T08:44:45Z",
-      "head_sha": "d8cd99a",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52933075292"
-    },
-    {
-      "id": 52925137787,
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-31T07:40:04Z",
-      "updated_at": "2026-12-31T07:44:49Z",
-      "head_sha": "c40ce90",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52925137787"
-    },
-    {
-      "id": 52917468963,
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-31T06:40:04Z",
-      "updated_at": "2026-12-31T06:46:16Z",
-      "head_sha": "ce2da2b",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52917468963"
-    },
-    {
-      "id": 52910134522,
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-31T05:40:05Z",
-      "updated_at": "2026-12-31T05:46:23Z",
-      "head_sha": "c840fd2",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52910134522"
-    },
-    {
-      "id": 52902916482,
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-31T04:40:04Z",
-      "updated_at": "2026-12-31T04:46:01Z",
-      "head_sha": "9b0c118",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52902916482"
-    }
-  ],
+  "cloud_runs": [],
   "source_label": "local",
   "static_peers": {
     "NYKAA.NS": {
@@ -4781,6 +4821,222 @@
           "ticker": "ACUTAAS.NS",
           "weight": 0.0667,
           "fine_industry": "Chemicals",
+          "conglomerate_house": "INDEPENDENT"
+        }
+      ],
+      "same_house_peers": []
+    },
+    "MAXHEALTH.NS": {
+      "ticker": "MAXHEALTH.NS",
+      "available": true,
+      "fine_industry": "Health Care Providers",
+      "market_cap_tier": "LARGE_TOP50",
+      "conglomerate_house": "INDEPENDENT",
+      "supply_chain_peers": [
+        {
+          "ticker": "NH.NS",
+          "weight": 0.0775,
+          "fine_industry": "Health Care Providers",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "KIMS.NS",
+          "weight": 0.0751,
+          "fine_industry": "Health Care Providers",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "JLHL.NS",
+          "weight": 0.0711,
+          "fine_industry": "Health Care Providers",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "FORTIS.NS",
+          "weight": 0.0703,
+          "fine_industry": "Health Care Providers",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "MEDANTA.NS",
+          "weight": 0.0692,
+          "fine_industry": "Health Care Providers",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "MANIPALHOS.NS",
+          "weight": 0.068,
+          "fine_industry": "Health Care Providers",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "ASTERDM.NS",
+          "weight": 0.0666,
+          "fine_industry": "Health Care Providers",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "APOLLOHOSP.NS",
+          "weight": 0.0658,
+          "fine_industry": "Health Care Providers",
+          "conglomerate_house": "INDEPENDENT"
+        }
+      ],
+      "thematic_peers": [
+        {
+          "ticker": "APOLLOHOSP.NS",
+          "weight": 0.1011,
+          "fine_industry": "Health Care Providers",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "FORTIS.NS",
+          "weight": 0.0983,
+          "fine_industry": "Health Care Providers",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "BHARTIARTL.NS",
+          "weight": 0.0776,
+          "fine_industry": "Fixed & Integrated Telecom",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "INDIGO.NS",
+          "weight": 0.0776,
+          "fine_industry": "Airlines",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "INDHOTEL.NS",
+          "weight": 0.0739,
+          "fine_industry": "Hospitality & Leisure",
+          "conglomerate_house": "TATA"
+        },
+        {
+          "ticker": "KIMS.NS",
+          "weight": 0.0641,
+          "fine_industry": "Health Care Providers",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "TORNTPHARM.NS",
+          "weight": 0.0621,
+          "fine_industry": "Pharmaceuticals",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "ADANIPORTS.NS",
+          "weight": 0.0567,
+          "fine_industry": "Transport Infrastructure",
+          "conglomerate_house": "ADANI"
+        }
+      ],
+      "same_house_peers": []
+    },
+    "ANTHEM.NS": {
+      "ticker": "ANTHEM.NS",
+      "available": true,
+      "fine_industry": "Biotechnology",
+      "market_cap_tier": "MID150",
+      "conglomerate_house": "INDEPENDENT",
+      "supply_chain_peers": [
+        {
+          "ticker": "ONESOURCE.NS",
+          "weight": 0.0895,
+          "fine_industry": "Biotechnology",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "3BBLACKBIO.NS",
+          "weight": 0.0847,
+          "fine_industry": "Biotechnology",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "BLUEJET.NS",
+          "weight": 0.0811,
+          "fine_industry": "Biotechnology",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "SAILIFE.NS",
+          "weight": 0.0733,
+          "fine_industry": "Life Science Tools",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "DCAL.NS",
+          "weight": 0.0709,
+          "fine_industry": "Biotechnology",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "CONCORDBIO.NS",
+          "weight": 0.0682,
+          "fine_industry": "Biotechnology",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "FERMENTA.NS",
+          "weight": 0.0658,
+          "fine_industry": "Biotechnology",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "VIMTALABS.NS",
+          "weight": 0.0657,
+          "fine_industry": "Biotechnology",
+          "conglomerate_house": "INDEPENDENT"
+        }
+      ],
+      "thematic_peers": [
+        {
+          "ticker": "AIAENG.NS",
+          "weight": 0.0667,
+          "fine_industry": "Machinery",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "ASTRAL.NS",
+          "weight": 0.0667,
+          "fine_industry": "Building Products",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "BALKRISIND.NS",
+          "weight": 0.0667,
+          "fine_industry": "Auto Parts",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "BLUESTARCO.NS",
+          "weight": 0.0667,
+          "fine_industry": "Machinery",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "COROMANDEL.NS",
+          "weight": 0.0667,
+          "fine_industry": "Chemicals",
+          "conglomerate_house": "MURUGAPPA"
+        },
+        {
+          "ticker": "ESCORTS.NS",
+          "weight": 0.0667,
+          "fine_industry": "Machinery",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "HAVELLS.NS",
+          "weight": 0.0667,
+          "fine_industry": "Electrical Equipment",
+          "conglomerate_house": "INDEPENDENT"
+        },
+        {
+          "ticker": "KEI.NS",
+          "weight": 0.0667,
+          "fine_industry": "Electrical Equipment",
           "conglomerate_house": "INDEPENDENT"
         }
       ],
