@@ -625,8 +625,9 @@ def get_daily_docket(
         d["bulk_deal_summary"] = str(b_info.get("bulk_deal_summary", ""))
         eb = fetch_earnings_blackout_days(d["ticker"])
         d["earnings_blackout_days"] = eb
-        if eb is not None and 0 <= float(eb) <= 3:
-            logger.info(f"[Docket] Skipped {d['ticker']} due to earnings blackout ({eb}d away).")
+        max_blackout = 2 if horizon_mode == "SWING_5D" else 3
+        if eb is not None and 0 <= float(eb) <= max_blackout:
+            logger.info(f"[Docket] Skipped {d['ticker']} ({horizon_mode}) due to earnings blackout ({eb}d <= {max_blackout}d).")
             continue
         filtered_docket.append(d)
 

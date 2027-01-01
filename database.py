@@ -996,6 +996,9 @@ def get_top_actionable_rules(limit: int = 5, market_regime: Optional[str] = None
         return _deduplicate_rules(raw_rules, limit=limit, threshold=0.65)
 
 
+OPPORTUNITY_POLARITIES = {"OPPORTUNITY_LEEWAY", "OPPORTUNITY_UNLOCK"}
+
+
 def _deduplicate_rule_records(records: List[Dict[str, Any]], limit: int, threshold: float = 0.65) -> List[Dict[str, Any]]:
     """Deduplicates rule dicts ({id, actionable_rule}) via Jaccard token similarity."""
     unique: List[Dict[str, Any]] = []
@@ -1054,11 +1057,14 @@ def get_regime_balanced_rule_records(sector: str, market_regime: str, limit: int
         if has_active:
             q3 += " AND (is_active = 1 OR is_active IS NULL)"
         if has_polarity:
-            q3 += " AND (rule_polarity IN ('OPPORTUNITY_LEEWAY', 'OPPORTUNITY_UNLOCK') OR outcome IN ('WIN', 'MISSED_WINNER', 'MISSED_OPPORTUNITY') OR rule_type IN ('RELAXATION_RULE', 'OPPORTUNITY_UNLOCK'))"
+            pol_in = ",".join("?" for _ in OPPORTUNITY_POLARITIES)
+            q3 += f" AND (rule_polarity IN ({pol_in}) OR outcome IN ('WIN', 'MISSED_WINNER', 'MISSED_OPPORTUNITY') OR rule_type IN ('RELAXATION_RULE', 'OPPORTUNITY_UNLOCK'))"
+            p3: List[Any] = list(OPPORTUNITY_POLARITIES)
         else:
             q3 += " AND (outcome IN ('WIN', 'MISSED_WINNER', 'MISSED_OPPORTUNITY') OR rule_type IN ('RELAXATION_RULE', 'OPPORTUNITY_UNLOCK'))"
+            p3 = []
         q3 += " ORDER BY id DESC LIMIT 15;"
-        rows3 = [dict(r) for r in conn.execute(q3).fetchall()]
+        rows3 = [dict(r) for r in conn.execute(q3, tuple(p3)).fetchall()]
         opp_recs = _deduplicate_rule_records(rows3, limit=2)
 
         combined: List[Dict[str, Any]] = []
@@ -1430,12 +1436,22 @@ def set_scheduler_meta(key: str, value: str) -> None:
 # Daily NSE Sector Rotation History Helpers
 # ---------------------------------------------------------
 
+def checkpoint_sqlite_wal() -> None:
+    """Flushes SQLite WAL sidecar files so single-file DB commits never desync on GitHub Actions."""
+    try:
+        with get_db_connection() as conn:
+            conn.execute("PRAGMA wal_checkpoint(TRUNCATE);")
+    except Exception as e:
+        logger.debug(f"[DB] WAL checkpoint skipped: {e}")
+
+
 SECTOR_SYMBOL_NAMES: Dict[str, str] = {
     "^NSEBANK": "Financials / Bank",
     "^CNXIT": "IT",
     "^CNXAUTO": "Auto",
     "^CNXPHARMA": "Pharma & Health",
-    "^CNXFMCG": "FMCG & Consumer",
+    "^CNXFMCG": "FMCG",
+    "^CNXCONSUM": "Consumer Disc",
     "^CNXMETAL": "Metals & Chem",
     "^CNXENERGY": "Energy & Power",
     "^CNXINFRA": "Infra & CapGoods",
@@ -1456,8 +1472,10 @@ def map_sector_name_to_symbol(sector_name: Optional[str]) -> str:
         return "^CNXAUTO"
     if any(k in s for k in ("pharma", "health", "hospital", "biotech")):
         return "^CNXPHARMA"
-    if any(k in s for k in ("fmcg", "consumer", "retail", "hotel", "durable", "media", "textile")):
+    if any(k in s for k in ("fmcg", "staple", "consumer defensive", "fast moving")):
         return "^CNXFMCG"
+    if any(k in s for k in ("consumer cyclical", "discretionary", "retail", "hotel", "durable", "media", "textile", "qsr", "consum")):
+        return "^CNXCONSUM"
     if any(k in s for k in ("metal", "mining", "basic material", "chemical", "steel")):
         return "^CNXMETAL"
     if any(k in s for k in ("energy", "oil", "gas", "power", "utilit")):

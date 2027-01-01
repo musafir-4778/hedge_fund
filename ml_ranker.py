@@ -75,7 +75,7 @@ NSE_SECTOR_INDEX_TICKERS: Dict[str, str] = {
     "AUTO": "^CNXAUTO",
     "PHARMA_HEALTH": "^CNXPHARMA",
     "FMCG": "^CNXFMCG",
-    "CONSUMER_DISC": "^CNXFMCG",
+    "CONSUMER_DISC": "^CNXCONSUM",
     "METALS_CHEM": "^CNXMETAL",
     "ENERGY_POWER": "^CNXENERGY",
     "INFRA_CAPGOODS": "^CNXINFRA",
@@ -2047,3 +2047,125 @@ def predict_hmm_regime(
     except Exception as e:
         logger.debug(f"[ML Ranker] HMM regime inference skipped: {e}")
         return None
+
+
+def compute_ml_drift_health(
+    models_dir: Optional[str] = None,
+    min_samples: int = 5,
+    max_age_days: int = 45,
+    historical_returns: Optional[Dict[str, float]] = None,
+    now_utc: Optional[Any] = None,
+) -> Dict[str, Any]:
+    """Monitors ML Ranker artifact age and rolling 20-day Spearman Rank IC vs realized excess returns."""
+    import json as _json
+    from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+    from database import get_db_connection, get_scheduler_meta, set_scheduler_meta
+
+    target_dir = models_dir or os.path.join(os.path.dirname(__file__), "models")
+    manifest_path = os.path.join(target_dir, MANIFEST_FILENAME)
+    ref_now = now_utc or _dt.now(_tz.utc)
+
+    age_days: Optional[int] = None
+    if os.path.exists(manifest_path):
+        try:
+            with open(manifest_path, "r", encoding="utf-8") as f:
+                manifest = _json.load(f)
+            ts_raw = manifest.get("trained_at_utc")
+            if ts_raw:
+                trained_dt = _dt.fromisoformat(str(ts_raw).replace("Z", "+00:00"))
+                if trained_dt.tzinfo is None:
+                    trained_dt = trained_dt.replace(tzinfo=_tz.utc)
+                age_days = max(0, int((ref_now - trained_dt).days))
+        except Exception as e:
+            logger.debug(f"[ML Drift] Manifest age read failed: {e}")
+
+    # Gather recent thesis snapshots that persisted ml_win_prob (last 20 trading / ~35 calendar days)
+    cutoff_date = (ref_now - _td(days=35)).strftime("%Y-%m-%d")
+    preds: List[Tuple[str, str, float]] = []
+    try:
+        with get_db_connection() as conn:
+            rows = conn.execute(
+                "SELECT ticker, opened_at, indicators_json FROM thesis_snapshots WHERE substr(opened_at, 1, 10) >= ? ORDER BY id DESC LIMIT 120;",
+                (cutoff_date,),
+            ).fetchall()
+        for r in rows:
+            ij = r["indicators_json"]
+            if not ij:
+                continue
+            parsed = _json.loads(ij) if isinstance(ij, str) else ij
+            p_val = parsed.get("ml_win_prob")
+            if p_val is not None:
+                preds.append((str(r["ticker"]), str(r["opened_at"])[:10], float(p_val)))
+    except Exception as e:
+        logger.debug(f"[ML Drift] Snapshot query failed: {e}")
+
+    rolling_ic: Optional[float] = None
+    realized_pairs: List[Tuple[float, float]] = []
+    if historical_returns is not None:
+        for tk, dt_s, prob in preds:
+            key = f"{tk}@{dt_s}"
+            if key in historical_returns:
+                realized_pairs.append((prob, float(historical_returns[key])))
+            elif tk in historical_returns:
+                realized_pairs.append((prob, float(historical_returns[tk])))
+    elif len(preds) >= min_samples:
+        try:
+            import yfinance as yf
+            from data_tools import get_yf_session
+            syms = list(dict.fromkeys([BENCHMARK_TICKER] + [p[0] for p in preds]))
+            raw = yf.download(syms, period="3mo", interval="1d", group_by="ticker", session=get_yf_session(), progress=False)
+            lvl0 = set(raw.columns.get_level_values(0)) if isinstance(raw.columns, pd.MultiIndex) else set()
+            if BENCHMARK_TICKER in lvl0:
+                bm = raw[BENCHMARK_TICKER]["Close"].dropna()
+                bm.index = bm.index.strftime("%Y-%m-%d")
+                for tk, dt_s, prob in preds:
+                    if tk not in lvl0:
+                        continue
+                    sc = raw[tk]["Close"].dropna()
+                    sc.index = sc.index.strftime("%Y-%m-%d")
+                    fwd_s = sc.loc[sc.index >= dt_s]
+                    fwd_b = bm.loc[bm.index >= dt_s]
+                    if len(fwd_s) >= 6 and len(fwd_b) >= 6 and float(fwd_s.iloc[0]) > 0 and float(fwd_b.iloc[0]) > 0:
+                        h_idx = min(20, len(fwd_s) - 1, len(fwd_b) - 1)
+                        ex_ret = ((float(fwd_s.iloc[h_idx]) / float(fwd_s.iloc[0])) - 1.0) - ((float(fwd_b.iloc[h_idx]) / float(fwd_b.iloc[0])) - 1.0)
+                        realized_pairs.append((prob, ex_ret))
+        except Exception as e:
+            logger.debug(f"[ML Drift] Forward return check failed: {e}")
+
+    if len(realized_pairs) >= min_samples:
+        try:
+            from scipy.stats import spearmanr
+            xs = [p[0] for p in realized_pairs]
+            ys = [p[1] for p in realized_pairs]
+            corr, _ = spearmanr(xs, ys)
+            if corr is not None and not np.isnan(corr):
+                rolling_ic = round(float(corr), 4)
+        except Exception:
+            rolling_ic = None
+
+    # Track consecutive negative-IC weekly checkpoints
+    neg_weeks = int(get_scheduler_meta("ml_neg_ic_weeks") or "0")
+    if historical_returns is None and rolling_ic is not None:
+        wk_key = ref_now.strftime("%Y-W%W")
+        if get_scheduler_meta("ml_last_ic_week") != wk_key:
+            neg_weeks = (neg_weeks + 1) if rolling_ic <= 0.0 else 0
+            set_scheduler_meta("ml_neg_ic_weeks", str(neg_weeks))
+            set_scheduler_meta("ml_last_ic_week", wk_key)
+
+    age_stale = (age_days is not None and age_days > max_age_days)
+    ic_decay = (rolling_ic is not None and rolling_ic <= 0.0 and neg_weeks >= 2)
+    alert_triggered = bool(age_stale or ic_decay)
+    ic_txt = f"{rolling_ic:.3f}" if rolling_ic is not None else "N/A"
+    age_txt = f"{age_days}" if age_days is not None else "N/A"
+    alert_msg = (
+        f"⚠️ ML Ranker Health Alert: Rolling 20d IC = {ic_txt} | Artifact age = {age_txt}d. "
+        f"Schedule train_ml_ranker.py retrain."
+    )
+    return {
+        "rolling_ic_20d": rolling_ic,
+        "sample_count": len(realized_pairs),
+        "artifact_age_days": age_days,
+        "neg_ic_weeks": neg_weeks,
+        "alert_triggered": alert_triggered,
+        "alert_message": alert_msg if alert_triggered else None,
+    }

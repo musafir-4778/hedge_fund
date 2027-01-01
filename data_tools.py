@@ -157,7 +157,8 @@ SECTOR_INDEX_METADATA: Dict[str, str] = {
     "^CNXIT": "IT",
     "^CNXAUTO": "Auto",
     "^CNXPHARMA": "Pharma & Health",
-    "^CNXFMCG": "FMCG & Consumer",
+    "^CNXFMCG": "FMCG",
+    "^CNXCONSUM": "Consumer Disc",
     "^CNXMETAL": "Metals & Chem",
     "^CNXENERGY": "Energy & Power",
     "^CNXINFRA": "Infra & CapGoods",
@@ -373,7 +374,8 @@ def load_nifty50_ticker_set() -> set:
 
 
 def is_circuit_or_blowoff(stock_df: pd.DataFrame, lookback: int = 5) -> bool:
-    """Detects TRUE circuit locks (|ret| >= 4.9% with locked intraday range < 0.8%) or extreme >= 14% spikes.
+    """Detects TRUE circuit locks (|ret| >= 4.9% with locked range < 0.8%), near-upper-circuit locks
+    (ret >= 4.0%, close within 1.0% of session high, range < 1.5%), or extreme >= 14% blow-off spikes.
 
     Prevents normal 5%-7% liquid F&O swings from tripping false circuit-limit warnings.
     """
@@ -386,17 +388,21 @@ def is_circuit_or_blowoff(stock_df: pd.DataFrame, lookback: int = 5) -> bool:
     tail = sub.dropna(subset=["ret"]).tail(lookback)
     has_hl = ("High" in tail.columns) and ("Low" in tail.columns)
     for _, row in tail.iterrows():
-        r = abs(float(row["ret"]))
+        raw_r = float(row["ret"])
+        r = abs(raw_r)
         if r >= 0.14:
             return True
-        if r >= 0.049:
-            if has_hl:
-                c = max(float(row["Close"]), 1e-6)
-                rng_pct = abs(float(row["High"]) - float(row["Low"])) / c
-                if rng_pct < 0.008:
-                    return True
-            else:
+        if has_hl:
+            h = float(row["High"])
+            l = float(row["Low"])
+            c = max(float(row["Close"]), 1e-6)
+            rng_pct = abs(h - l) / c
+            if r >= 0.049 and rng_pct < 0.008:
                 return True
+            if raw_r >= 0.04 and h > 0 and c >= (h * 0.99) and rng_pct < 0.015:
+                return True
+        elif r >= 0.049:
+            return True
     return False
 
 

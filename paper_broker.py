@@ -49,15 +49,29 @@ from state import TradeDecision
 logger = logging.getLogger("wealth_agent_office.broker")
 
 
-def compute_buy_charges(trade_value: float) -> float:
-    """Calculates STT, NSE turnover, SEBI, stamp duty, and slippage on buy."""
-    pct = STT_PCT + EXCHANGE_AND_SEBI_PCT + STAMP_DUTY_BUY_PCT + ESTIMATED_SLIPPAGE_PCT
+def get_tiered_slippage_pct(avg_turnover_inr: Optional[float] = None) -> float:
+    """Returns liquidity-scaled slippage percentage based on 20-day avg daily turnover (INR)."""
+    if avg_turnover_inr is None or float(avg_turnover_inr) <= 0.0:
+        return ESTIMATED_SLIPPAGE_PCT
+    turn = float(avg_turnover_inr)
+    if turn >= 5e9:      # >= ₹500 Cr (large-cap)
+        return 0.0005
+    if turn >= 5e8:      # ₹50 Cr – ₹500 Cr (mid-cap)
+        return 0.0010
+    return 0.0018        # ₹10 Cr – ₹50 Cr (smaller / less liquid)
+
+
+def compute_buy_charges(trade_value: float, avg_turnover_inr: Optional[float] = None) -> float:
+    """Calculates STT, NSE turnover, SEBI, stamp duty, and liquidity-scaled slippage on buy."""
+    slip = get_tiered_slippage_pct(avg_turnover_inr)
+    pct = STT_PCT + EXCHANGE_AND_SEBI_PCT + STAMP_DUTY_BUY_PCT + slip
     return round(trade_value * pct, 2)
 
 
-def compute_sell_charges(trade_value: float) -> float:
-    """Calculates STT, NSE turnover, SEBI, and slippage on sell (no stamp duty)."""
-    pct = STT_PCT + EXCHANGE_AND_SEBI_PCT + ESTIMATED_SLIPPAGE_PCT
+def compute_sell_charges(trade_value: float, avg_turnover_inr: Optional[float] = None) -> float:
+    """Calculates STT, NSE turnover, SEBI, and liquidity-scaled slippage on sell (no stamp duty)."""
+    slip = get_tiered_slippage_pct(avg_turnover_inr)
+    pct = STT_PCT + EXCHANGE_AND_SEBI_PCT + slip
     return round(trade_value * pct, 2)
 
 
@@ -247,8 +261,9 @@ def execute_buy_decision(
         logger.warning(f"[Broker] Computed share quantity is 0 for {ticker}. Aborting buy.")
         return None
 
+    avg_turn_inr = float(tech.get("avg_daily_turnover_inr") or 0.0) or None
     gross_value = qty * current_price
-    buy_fees = compute_buy_charges(gross_value)
+    buy_fees = compute_buy_charges(gross_value, avg_turnover_inr=avg_turn_inr)
     total_cost = gross_value + buy_fees
 
     liquid_bal = float(acc.get("liquid_fund_balance", 0.0) or 0.0)
@@ -268,7 +283,7 @@ def execute_buy_decision(
                 logger.warning(f"[Broker] Insufficient liquidity (Cash ₹{cash:,.2f} + Liquid ₹{liquid_bal:,.2f}) for {ticker}. Aborting.")
                 return None
             gross_value = qty * current_price
-            buy_fees = compute_buy_charges(gross_value)
+            buy_fees = compute_buy_charges(gross_value, avg_turnover_inr=avg_turn_inr)
             total_cost = gross_value + buy_fees
             if total_cost > cash:
                 un_sweep_liquid_fund(total_cost - cash)

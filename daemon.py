@@ -34,6 +34,7 @@ from database import (
     reset_portfolio_account,
     log_vetoed_candidate,
     get_same_day_vetoed_tickers,
+    checkpoint_sqlite_wal,
     get_scheduler_meta,
     set_scheduler_meta,
 )
@@ -235,16 +236,37 @@ def job_daily_close():
         except Exception as e:
             logger.warning(f"[EOD Post-Mortem] Reflection/audit step failed: {e}")
         generate_scorecard_report()
-        from notifier import notify_evening_summary
-        from database import get_portfolio_account, get_all_positions, get_top_actionable_rules
-        from config import INITIAL_CAPITAL_INR
+        from notifier import notify_evening_summary, notify_ml_drift_alert
+        from database import get_portfolio_account, get_all_positions, get_top_actionable_rules, get_db_connection
+        from config import GOOGLE_API_KEY
+        ml_age_days = None
+        try:
+            from ml_ranker import compute_ml_drift_health
+            drift = compute_ml_drift_health()
+            ml_age_days = drift.get("artifact_age_days")
+            if drift.get("alert_triggered"):
+                logger.warning(drift.get("alert_message"))
+                notify_ml_drift_alert(drift.get("rolling_ic_20d"), ml_age_days, drift.get("alert_message"))
+        except Exception as e:
+            logger.warning(f"[ML Drift] Health check failed: {e}")
+
         acc = get_portfolio_account()
         positions = get_all_positions()
         rules = get_top_actionable_rules(limit=3)
+        with get_db_connection() as conn:
+            active_rules_cnt = conn.execute(
+                "SELECT COUNT(*) FROM trade_post_mortems WHERE COALESCE(is_active, 1) = 1;"
+            ).fetchone()[0]
+        init_cap = float(acc.get("initial_capital") or 10000.0)
         liquid_bal = float(acc.get("liquid_fund_balance", 0.0) or 0.0)
         total_nav = acc["cash"] + liquid_bal + sum(p["qty"] * p["avg_price"] for p in positions)
-        ret_pct = ((total_nav - INITIAL_CAPITAL_INR) / INITIAL_CAPITAL_INR) * 100.0
-        notify_evening_summary(total_nav, ret_pct, acc["cash"], positions, rules)
+        ret_pct = ((total_nav - init_cap) / init_cap) * 100.0
+        llm_mode = "LIVE" if GOOGLE_API_KEY else "MOCK"
+        notify_evening_summary(
+            total_nav, ret_pct, acc["cash"], positions, rules,
+            llm_mode=llm_mode, ml_artifact_age_days=ml_age_days, active_rules_count=active_rules_cnt,
+        )
+        checkpoint_sqlite_wal()
     except Exception as e:
         logger.error(f"Daily close job failed: {e}")
 
@@ -472,6 +494,7 @@ def handle_hourly_run(force: bool = False, horizon_mode: str = "SWING_5D", skip_
 
     set_scheduler_meta("last_hourly_slot", slot_key)
     set_scheduler_meta("last_hourly_completed_at_ist", datetime.now(ist).isoformat())
+    checkpoint_sqlite_wal()
 
 
 def run_daemon():

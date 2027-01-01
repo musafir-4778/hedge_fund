@@ -1494,8 +1494,8 @@ class TestWealthAgentOffice(unittest.TestCase):
         day2_data = {"^NSEI": pd.Series(np.linspace(24000, 24600, 70), index=idx)}
         slopes = {
             "^CNXAUTO": 0.14, "^CNXPHARMA": 0.11, "^CNXIT": 0.09,
-            "^NSEBANK": 0.05, "^CNXENERGY": 0.03, "^CNXINFRA": 0.02,
-            "^CNXFMCG": -0.01, "^CNXMETAL": -0.03, "^CNXREALTY": -0.05,
+            "^NSEBANK": 0.05, "^CNXCONSUM": 0.04, "^CNXENERGY": 0.03,
+            "^CNXINFRA": 0.02, "^CNXFMCG": -0.01, "^CNXMETAL": -0.03, "^CNXREALTY": -0.05,
         }
         for s in syms:
             sl = slopes[s]
@@ -1506,11 +1506,11 @@ class TestWealthAgentOffice(unittest.TestCase):
 
         r1 = record_daily_sector_snapshot("2026-12-30", historical_data=day1_data, catalyst_summary="Test day 1")
         r1_dup = record_daily_sector_snapshot("2026-12-30", historical_data=day1_data, catalyst_summary="Test day 1 dup")
-        self.assertEqual(len(r1), 9)
-        self.assertEqual(len(r1_dup), 9)
+        self.assertEqual(len(r1), 10)
+        self.assertEqual(len(r1_dup), 10)
         with get_db_connection() as conn:
             cnt = conn.execute("SELECT COUNT(*) FROM daily_sector_history WHERE date = '2026-12-30';").fetchone()[0]
-        self.assertEqual(cnt, 9)  # Strict upsert idempotency
+        self.assertEqual(cnt, 10)  # Strict upsert idempotency
 
         r2 = record_daily_sector_snapshot("2026-12-31", historical_data=day2_data, catalyst_summary="Auto & Pharma lead")
         auto_rec = next(x for x in r2 if x["sector_symbol"] == "^CNXAUTO")
@@ -1524,12 +1524,78 @@ class TestWealthAgentOffice(unittest.TestCase):
         self.assertEqual(lb["top"][0]["sector_symbol"], "^CNXAUTO")
         block = format_sector_leaderboard_block(lb, candidate_sector="Automobile")
         self.assertIn("LIVE NSE SECTOR ROTATION LEADERBOARD (as of 2026-12-31):", block)
-        self.assertIn("Candidate Sector: Auto (Rank #1/9)", block)
+        self.assertIn("Candidate Sector: Auto (Rank #1/10)", block)
 
         win = get_sector_window_comparison("2026-12-30", "2026-12-31", "^CNXAUTO")
         self.assertEqual(win["source"], "daily_sector_history")
         self.assertAlmostEqual(win["target_sector_ret"], 2.0, places=1)
         self.assertEqual(win["top"][0]["sector_symbol"], "^CNXAUTO")
+
+    def test_35_production_hardening_slippage_drift_and_polarity(self):
+        """Validates ^CNXCONSUM proxy, OPPORTUNITY_UNLOCK normalization, tiered slippage, near-upper-lock, ML drift & WAL."""
+        import json
+        import tempfile
+        from datetime import datetime, timezone
+        from data_tools import SECTOR_INDEX_METADATA, is_circuit_or_blowoff
+        from database import (
+            OPPORTUNITY_POLARITIES,
+            checkpoint_sqlite_wal,
+            get_db_connection,
+            map_sector_name_to_symbol,
+            save_thesis_snapshot,
+        )
+        from ml_ranker import NSE_SECTOR_INDEX_TICKERS, compute_ml_drift_health
+        from paper_broker import compute_buy_charges, get_tiered_slippage_pct
+
+        # 1. CONSUMER_DISC proxy mapped to ^CNXCONSUM (separate from ^CNXFMCG staples)
+        self.assertEqual(NSE_SECTOR_INDEX_TICKERS["CONSUMER_DISC"], "^CNXCONSUM")
+        self.assertIn("^CNXCONSUM", SECTOR_INDEX_METADATA)
+        self.assertEqual(map_sector_name_to_symbol("Consumer Cyclical"), "^CNXCONSUM")
+        self.assertEqual(map_sector_name_to_symbol("Consumer Defensive"), "^CNXFMCG")
+
+        # 2. Polarity normalization constant includes both labels
+        self.assertEqual(OPPORTUNITY_POLARITIES, {"OPPORTUNITY_LEEWAY", "OPPORTUNITY_UNLOCK"})
+
+        # 3. Tiered liquidity-scaled slippage
+        self.assertAlmostEqual(get_tiered_slippage_pct(6e9), 0.0005, places=6)   # >= ₹500 Cr
+        self.assertAlmostEqual(get_tiered_slippage_pct(1e9), 0.0010, places=6)   # ₹50–₹500 Cr
+        self.assertAlmostEqual(get_tiered_slippage_pct(2e8), 0.0018, places=6)   # ₹10–₹50 Cr
+        self.assertGreater(compute_buy_charges(10000.0, 2e8), compute_buy_charges(10000.0, 6e9))
+
+        # 4. Near-upper-circuit lock (+4.5%, close within 1% of high, tight range < 1.5%)
+        dates = pd.date_range("2026-12-20", periods=4, freq="B")
+        near_uc = pd.DataFrame({
+            "Open": [100.0, 100.0, 100.0, 104.0],
+            "High": [101.0, 101.0, 101.0, 104.8],
+            "Low": [99.0, 99.0, 99.0, 103.7],
+            "Close": [100.0, 100.0, 100.0, 104.6],
+        }, index=dates)
+        self.assertTrue(is_circuit_or_blowoff(near_uc))
+
+        # 5. ML drift monitor flags stale manifest (> 45d) & computes Spearman IC cleanly
+        with tempfile.TemporaryDirectory() as td:
+            with open(os.path.join(td, "feature_manifest.json"), "w", encoding="utf-8") as f:
+                json.dump({"trained_at_utc": "2026-10-01T00:00:00+00:00"}, f)
+            for i in range(5):
+                save_thesis_snapshot(
+                    f"TEST_DRIFT_{i}.NS", "IT", 100.0, 90.0, 125.0,
+                    {"ml_win_prob": 0.30 + i * 0.1}, "", "", "", "", "", "drift"
+                )
+            ret_map = {f"TEST_DRIFT_{i}.NS": 0.08 - i * 0.03 for i in range(5)}  # negative IC
+            health = compute_ml_drift_health(
+                models_dir=td,
+                min_samples=5,
+                max_age_days=45,
+                historical_returns=ret_map,
+                now_utc=datetime(2027, 1, 1, tzinfo=timezone.utc),
+            )
+            self.assertTrue(health["alert_triggered"])
+            self.assertGreater(health["artifact_age_days"], 45)
+            self.assertLess(health["rolling_ic_20d"], 0.0)
+            self.assertIn("ML Ranker Health Alert", health["alert_message"])
+
+        # 6. WAL checkpoint helper runs without error
+        checkpoint_sqlite_wal()
 
 
 if __name__ == "__main__":

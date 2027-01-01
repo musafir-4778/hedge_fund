@@ -117,8 +117,25 @@ def notify_trade_exit(ticker: str, exit_price: float, reason: str, pnl_pct: floa
     send_telegram_message(msg)
 
 
-def notify_evening_summary(nav: float, return_pct: float, cash: float, active_positions: List[Dict[str, Any]], new_rules_today: List[str]):
-    """Sends 03:45 PM market close portfolio report."""
+def notify_ml_drift_alert(rolling_ic: Optional[float], age_days: Optional[int], message: Optional[str] = None) -> bool:
+    """Dispatches Telegram warning when ML Ranker IC decays or artifact age exceeds 45 days."""
+    ic_txt = f"{rolling_ic:.3f}" if rolling_ic is not None else "N/A"
+    age_txt = f"{age_days}" if age_days is not None else "N/A"
+    body = message or f"⚠️ ML Ranker Health Alert: Rolling 20d IC = {ic_txt} | Artifact age = {age_txt}d. Schedule train_ml_ranker.py retrain."
+    return send_telegram_message(body)
+
+
+def notify_evening_summary(
+    nav: float,
+    return_pct: float,
+    cash: float,
+    active_positions: List[Dict[str, Any]],
+    new_rules_today: List[str],
+    llm_mode: Optional[str] = None,
+    ml_artifact_age_days: Optional[int] = None,
+    active_rules_count: Optional[int] = None,
+):
+    """Sends 03:45 PM market close portfolio report with daily System Heartbeat line."""
     ret_sign = "+" if return_pct >= 0 else ""
     holdings_str = "\n".join([
         f"  • <b>{p.get('ticker')}</b>: {p.get('qty')} shs @ avg ₹{p.get('avg_price', 0):,.2f} (Stop: ₹{p.get('stop_loss', 0):,.2f})"
@@ -126,6 +143,17 @@ def notify_evening_summary(nav: float, return_pct: float, cash: float, active_po
     ]) if active_positions else "  • <i>100% Cash / No open equity risk.</i>"
 
     rules_str = "\n".join([f"  • <i>\"{r}\"</i>" for r in new_rules_today]) if new_rules_today else "  • <i>No new failures. Existing guardrails enforced.</i>"
+
+    eff_llm = llm_mode
+    if not eff_llm:
+        try:
+            from config import GOOGLE_API_KEY
+            eff_llm = "LIVE" if GOOGLE_API_KEY else "MOCK"
+        except Exception:
+            eff_llm = "UNKNOWN"
+    eff_age = f"{ml_artifact_age_days}d" if ml_artifact_age_days is not None else "N/Ad"
+    eff_rules = active_rules_count if active_rules_count is not None else len(new_rules_today or [])
+    heartbeat = f"System: LLM={eff_llm} | ML Artifact Age={eff_age} | Active Rules={eff_rules}"
 
     msg = (
         f"📊 <b>MARKET CLOSE EXECUTIVE BRIEFING</b>\n"
@@ -136,7 +164,7 @@ def notify_evening_summary(nav: float, return_pct: float, cash: float, active_po
         f"<b>Active Portfolio Holdings:</b>\n{holdings_str}\n\n"
         f"<b>Institutional Memory Updates:</b>\n{rules_str}\n"
         f"━━━━━━━━━━━━━━━━━━━━━━\n"
-        f"<i>Unattended daemon sleeping until 08:30 AM IST.</i>"
+        f"<code>{heartbeat}</code>"
     )
     send_telegram_message(msg)
 
