@@ -1,49 +1,49 @@
 {
-  "generated_at_ist": "2027-01-01T14:14:03.322141+05:30",
+  "generated_at_ist": "2027-01-01T15:18:06.591036+05:30",
   "source_meta": {
     "active_source": "local",
-    "local_latest_date": "2026-12-31",
+    "local_latest_date": "2027-01-01",
     "cloud_latest_date": "2026-12-31",
     "cloud_ahead": false,
-    "origin_commit": "cb1d26a"
+    "origin_commit": "b4ef931"
   },
   "summary": {
     "initial_capital": 10000.0,
-    "live_nav": 9655.54,
-    "cash": 640.89,
-    "liquid_fund_balance": 3401.1,
-    "invested_value": 5613.55,
-    "cost_value": 5573.2,
-    "day_pnl": -13.55,
-    "day_return_pct": -0.14,
-    "unrealized_pnl": 40.35,
-    "total_return_inr": -344.46,
-    "total_return_pct": -3.44,
-    "alpha_pct": 0.41,
-    "excess_return_pct": 1.52,
-    "beta": 0.57,
-    "sharpe_ratio": -2.51,
-    "max_drawdown_pct": -1.38,
-    "open_positions_count": 5,
-    "total_trades_count": 29,
-    "active_rules_count": 18,
+    "live_nav": 9646.86,
+    "cash": 960.61,
+    "liquid_fund_balance": 5573.55,
+    "invested_value": 3112.7,
+    "cost_value": 3072.95,
+    "day_pnl": -15.6,
+    "day_return_pct": -0.16,
+    "unrealized_pnl": 39.75,
+    "total_return_inr": -353.14,
+    "total_return_pct": -3.53,
+    "alpha_pct": -0.19,
+    "excess_return_pct": 0.98,
+    "beta": 0.55,
+    "sharpe_ratio": -3.67,
+    "max_drawdown_pct": -1.85,
+    "open_positions_count": 3,
+    "total_trades_count": 31,
+    "active_rules_count": 16,
     "vetoes_count": 100,
-    "quotes_fetched_at": "2027-01-01T14:14:03.309239+05:30"
+    "quotes_fetched_at": "2027-01-01T15:18:06.576671+05:30"
   },
   "benchmarks": {
     "nifty50": {
-      "price": 25250.3,
-      "change_pct": -0.24,
+      "price": 25308.35,
+      "change_pct": -0.01,
       "last_date": "2027-01-01"
     },
     "nifty500": {
-      "price": 23602.4,
-      "change_pct": -0.17,
+      "price": 23635.0,
+      "change_pct": -0.03,
       "last_date": "2027-01-01"
     },
     "india_vix": {
-      "price": 13.36,
-      "change_pct": -0.07
+      "price": 13.27,
+      "change_pct": -0.75
     },
     "deterministic_regime": "BULL_STAGE2",
     "hmm": {
@@ -63,18 +63,18 @@
       "opened_at": "2026-12-29T17:12:39.219123+05:30",
       "max_hold_until": "2027-01-03T11:42:39.219111",
       "snapshot_id": 385,
-      "last_price": 387.0,
+      "last_price": 387.35,
       "prev_close": 385.6,
       "last_quote_date": "2027-01-01",
-      "market_value": 1161.0,
+      "market_value": 1162.05,
       "cost_value": 1122.0,
-      "day_pnl": 4.2,
-      "day_pct": 0.36,
-      "total_pnl": 39.0,
-      "total_pct": 3.48,
-      "dist_to_stop_pct": 4.68,
-      "dist_to_target_pct": 14.94,
-      "range_progress_pct": 23.9,
+      "day_pnl": 5.25,
+      "day_pct": 0.45,
+      "total_pnl": 40.05,
+      "total_pct": 3.57,
+      "dist_to_stop_pct": 4.77,
+      "dist_to_target_pct": 14.83,
+      "range_progress_pct": 24.3,
       "days_held": 3,
       "fine_industry": "General & Online Retail",
       "conglomerate_house": "INDEPENDENT",
@@ -98,50 +98,6 @@
       }
     },
     {
-      "ticker": "GROWW.NS",
-      "sector": "Financial Services",
-      "qty": 5,
-      "avg_price": 249.29,
-      "stop_loss": 226.64,
-      "target_price": 305.91,
-      "opened_at": "2026-12-31T09:15:48.971275+05:30",
-      "max_hold_until": "2027-01-05T03:45:48.971264",
-      "snapshot_id": 388,
-      "last_price": 249.9,
-      "prev_close": 249.0,
-      "last_quote_date": "2027-01-01",
-      "market_value": 1249.5,
-      "cost_value": 1246.45,
-      "day_pnl": 4.5,
-      "day_pct": 0.36,
-      "total_pnl": 3.05,
-      "total_pct": 0.24,
-      "dist_to_stop_pct": 9.31,
-      "dist_to_target_pct": 22.41,
-      "range_progress_pct": 29.3,
-      "days_held": 1,
-      "fine_industry": "Capital Markets",
-      "conglomerate_house": "INDEPENDENT",
-      "has_thesis": true,
-      "thesis": {
-        "id": 388,
-        "ticker": "GROWW.NS",
-        "sector": "Financial Services",
-        "opened_at": "2026-12-31T09:15:48.970950+05:30",
-        "entry_price": 249.29,
-        "stop_loss": 226.64,
-        "target_price": 305.91,
-        "indicators_json": "{\"ticker\": \"GROWW.NS\", \"latest_close\": 249.29, \"sma_20\": 239.24, \"sma_50\": 221.97, \"sma_150\": 204.28, \"sma_200\": 199.77, \"rsi_14\": 63.59, \"rsi_2\": 54.56, \"atr_14\": 7.55, \"volume_ratio_20d\": 1.48, \"volume_is_prev_completed\": true, \"avg_daily_turnover_inr\": 5503463065.8, \"high_52w\": 253.88, \"low_52w\": 146.0, \"dist_52w_high\": 0.9819, \"dist_52w_high_pct\": -1.81, \"return_5d\": 0.0272, \"rs_alpha_21d\": 0.1244, \"rs_alpha_63d\": 0.2532, \"circuit_limit_warning\": false, \"stage2_uptrend\": true, \"hard_stop_price\": 226.64, \"min_valid_target\": 305.91, \"risk_per_share\": 22.65, \"stop_multiplier\": 3.0, \"risk_based_max_shares\": 6, \"cap_based_max_shares\": 5, \"recommended_max_qty\": 5, \"risk_reward_ratio\": 2.5, \"horizon_mode\": \"SWING_5D\", \"ml_win_prob\": 0.5098, \"ml_rank_percentile\": 0.9288, \"timemachine_prob_target\": 0.0, \"timemachine_gap_prob\": 0.0015, \"injected_rule_ids\": [311, 307, 306, 308]}",
-        "technical_report": "**Technical Audit: GROWW.NS (Next Billion Technology)**\n\n*   **Regime-Adjusted Trend Structure:** The stock is in a confirmed **Minervini Stage-2 Uptrend**, with price (\u20b9249.29) trading cleanly above the SMA_50 (\u20b9221.97), SMA_150 (\u20b9204.28), and SMA_200 (\u20b9199.77). With the Nifty 50 trading above its own 50-SMA and 200-SMA, the broader regime is \"Risk-On,\" validating the stock\u2019s alignment with the benchmark. The price is currently 12.3% above the 50-SMA, well within the 25-30% threshold for structural momentum leaders.\n*   **Volume, Alpha, and Momentum:** The 20-day Volume Ratio of **1.48x** significantly exceeds the 1.15x breakout hurdle, confirming robust institutional participation. The 63-day RS Alpha of **0.2532** indicates substantial outperformance against the Nifty 50. The Wilder RSI at **63.59** sits firmly within the \"momentum sweet spot\" (50\u201368), suggesting sustained buying pressure without immediate signs of overbought exhaustion.\n*   **Volatility and Risk Boundary:** The ATR (14) of **\u20b97.55** indicates moderate volatility; a standard 2x ATR stop-loss placement suggests a risk boundary near \u20b9234.19. The stock is trading only 1.81% below its 52-week high, indicating high proximity to price discovery. No circuit limit warnings are present, and the 51.0% ML Win Probability places the asset in the top 7% of the Nifty 500, supporting a constructive outlook.",
-        "fundamental_report": "### **Investment Memorandum: GROWW.NS (Financial Services)**\n**To:** Investment Committee  \n**From:** Lead Fundamental Analyst  \n**Subject:** Fundamental Audit & Risk Assessment\n\n---\n\n#### **1. Fundamental Health Audit**\n*   **Profitability & Efficiency:** The firm demonstrates elite operational efficiency with an **ROE of 28.33%**, significantly exceeding our 14% threshold. This indicates superior capital allocation and high-margin scalability.\n*   **Growth Trajectory:** With **Revenue Growth (44.9%)** and **Earnings Growth (49.4%)** both well above the 15% target, the firm is in a high-growth phase.\n*   **Valuation & Leverage:** \n    *   **Forward PE Compression:** The drop from 55.89 (Trailing) to 38.57 (Forward) represents a **-31.0% compression**, signaling strong positive operating leverage.\n    *   **PEG Ratio:** At **1.13**, the stock is reasonably valued relative to its growth rate, suggesting the market has not yet fully priced in the forward earnings expansion.\n*   **Solvency & Governance:** \n    *   **Debt-to-Equity (0.66%):** Negligible debt levels ensure high solvency.\n    *   **Promoter Holding (41.06%):** Well above our 25% minimum, indicating strong alignment of interest.\n\n*Audit Note: Per the Financial Institution Accounting Exemption, the negative Operating Cash Flow (\u20b9-6.95B) is disregarded as a red flag, as it is consistent with aggressive customer acquisition and capital deployment typical of a high-growth fintech firm.*\n\n---\n\n#### **2. Risk Guardrails & Tactical Conviction**\nApplying the firm\u2019s mandatory \"BULL_STAGE2\" risk protocols to the current profile:\n\n| Risk Scenario | Tactical Adjustment |\n| :--- | :--- |\n| **RS Alpha > +0.10** | Utilize **2.5x ATR volatility buffer** for stop-loss. Avoid fixed moving average floors to prevent premature liquidation during consolidation. |\n| **Low Volume (< 1.0x)** | If entry occurs on low volume, **cap allocation at 5%** and widen stop-loss to **3.5x ATR** to absorb low-conviction whipsaws. |\n| **Volume < 0.8x** | If breakout volume is < 0.8x, reduce allocation to **4-5%** and widen stop-loss to **2.5x ATR** (unless RS63 > 0.50). |\n| **Trend Reversal** | If the asset exhibits negative relative strength against the index for **3 consecutive sessions**, rotate capital into assets with a positive 20-day MA slope. |\n\n---\n\n#### **3. Analyst Conclusion**\n**Verdict: OVERWEIGHT (Subject to Tactical Guardrails)**\n\nGROWW.NS exhibits the classic profile of a high-growth financial services firm: **high ROE, aggressive earnings expansion, and clean balance sheet.** The forward earnings trajectory is highly favorable, and the valuation is supported by the PEG ratio.\n\n**Strategic Directive:**\n1.  **Primary Focus:** Monitor the 63-day RS Alpha. If the stock maintains elite RS, prioritize the 2.5x ATR stop-loss to allow for volatility.\n2.  **Execution:** Given the high growth, ensure tactical allocation is scaled based on the Volume Ratio at the point of entry. \n3.  **Exit Discipline:** The \"3-session negative relative strength\" rule is the primary circuit breaker. Do not hold through trend reversals; rotate capital immediately if the relative strength against the index breaks down.\n\n**Risk Flag Status:** No fundamental red flags detected. The firm meets all solvency and growth criteria.",
-        "news_macro_report": "### **Macro Catalyst Audit: GROWW.NS (Billionbrains Garage Ventures Ltd)**\n**Date:** December 31, 2026\n**Analyst:** Wealth Management Macro Desk\n\n---\n\n#### **1. Nuanced Regime Classification**\n*   **Status:** **CONFIRMED_BULL_STAGE2**\n*   **Rationale:** Nifty 50 (\u20b925,106.35) is trading comfortably above both the 50-day SMA (\u20b924,933.57) and 200-day SMA (\u20b924,032.36). The 63-day trend remains robust at +10.5%, and the India VIX at 13.5 indicates a low-volatility, risk-on environment.\n*   **Deployment Strategy:** Full risk-on deployment (80\u201396% equity). Focus on high-beta financial services and fintech leaders.\n\n---\n\n#### **2. Global Macro Telemetry & Spillover Audit**\n*   **US Fed & Yields (The \"Higher-for-Longer\" Headwind):** The US 10Y yield at 5.06% and Fed signals of further rate hikes in 2027 create a restrictive global liquidity environment. For a retail-heavy brokerage like GROWW, this is a double-edged sword: higher rates generally dampen retail equity participation over time, but the current \"AI-fixated\" market keeps trading volumes elevated.\n*   **Currency (USD/INR at 93.84):** The 1.07% depreciation of the INR over 5 days is a structural concern. While it benefits IT exporters, it increases the cost of imported capital and may force the RBI to maintain a hawkish stance, potentially cooling domestic retail liquidity.\n*   **Risk Tone (S&P 500/Nasdaq):** The recent decline in US tech indices (-0.83% to -1.20%) suggests a cooling of the AI-hype cycle. As GROWW is a proxy for retail participation, a sustained US tech correction could trigger a \"risk-off\" sentiment among Indian retail investors, leading to lower F&O volumes.\n*   **Energy (Brent at $86.97):** The 4.06% drop in Brent over 5 days is a net positive for India\u2019s Current Account Deficit and inflation, providing a buffer against the hawkish Fed.\n\n---\n\n#### **3. GROWW.NS Specific Analysis**\n*   **F&O Segment Catalyst:** The inclusion of GROWW in the NSE F&O segment is a major institutional validation. While the stock saw a 2% dip post-debut (typical \"sell the news\" profit-taking), the ability to hedge and trade derivatives on the stock increases institutional liquidity and price discovery.\n*   **Operational Tailwinds:**\n    *   **AI Integration:** Strategic focus on AI (as noted in Q1 2027 earnings) positions the firm to capture the \"AI-fixated\" market trend mentioned in global reports.\n    *   **AUM Growth:** Consistent reporting of soaring AUM and market share gains indicates that GROWW is successfully capturing the \"financialization of savings\" trend in India.\n*   **Earnings Blackout Check:** No immediate earnings blackout. The company is currently in a post-Q1 2027 reporting phase. No immediate volatility expected from earnings-related news.\n\n---\n\n#### **Analyst Summary & Recommendation**\n**Verdict:** **ACCUMULATE on Dips.**\nGROWW is currently benefiting from the structural shift of Indian household savings into capital markets. While global macro headwinds (US Fed hikes, USD/INR weakness) pose a risk to overall market liquidity, GROWW\u2019s entry into the F&O segment provides a new layer of institutional support. \n\n**Risk Warning:** Monitor the USD/INR closely. If the currency breaches 94.50, expect a contraction in retail risk appetite, which would directly impact GROWW\u2019s brokerage revenue. Maintain a defensive hedge on the broader portfolio if the Nifty 50 closes below the 50-day SMA (\u20b924,933).",
-        "debate_summary": "### **Executive Synthesis: GROWW.NS (Next Billion Technology)**\n\n#### **1. Final Conviction Score Calculation**\n*   **Base Score:** 50\n*   **+20 pts:** 63-day RS Alpha is **+0.2532** (> +0.02 threshold).\n*   **+15 pts:** Asset is in a confirmed **Minervini Stage-2** trajectory.\n*   **+15 pts:** ROE is **28.33%** (> 14% for Financials). *Note: OCF is negative, but the ROE/Growth trajectory is strong enough to qualify for the score.*\n*   **+10 pts:** 63-day RS Alpha is **+0.2532** (> +0.15) AND 20d Volume Ratio is **1.48x** (> 1.2x).\n*   **+6 pts:** ML Win Probability is **51.0%** (Neutral adjustment; no penalty as it is > 45%).\n*   **Final Score: 116**\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish edge significantly outweighs the red-team risks. While the Red-Team correctly identifies the **negative Operating Cash Flow (OCF)** as a structural vulnerability, the current market regime is rewarding **Growth-at-a-Reasonable-Price (GARP)**. \n\nThe \"Regulatory Squeeze\" risk is a valid macro-concern, but it is currently being priced out by institutional accumulation (1.48x Volume Ratio). The guardrail rules regarding **BULL_STAGE2** are satisfied: the stock exhibits elite RS Alpha (>0.10), allowing us to utilize the **2.5x ATR volatility buffer** rather than a fixed moving average floor. This provides the necessary \"breathing room\" to avoid premature liquidation during standard consolidation, effectively mitigating the \"whipsaw\" risk highlighted in the guardrails.\n\n---\n\n#### **3. Decisive Catalyst & Vulnerability**\n*   **Decisive Catalyst:** **Operating Leverage Inflection.** The -31% Forward PE compression combined with 49.4% earnings growth creates a powerful fundamental tailwind that is currently being validated by institutional volume. The stock is decoupling from the broader market, as evidenced by the elite RS Alpha.\n*   **Decisive Vulnerability:** **Negative Operating Cash Flow (\u20b9-6.95B).** This is the \"Achilles' Heel.\" If the 20-day Volume Ratio drops below 0.8x, it signals that institutional conviction in the growth narrative has evaporated, leaving the stock exposed to a liquidity-driven repricing due to its lack of internal cash generation.\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n\n**Verdict: PROCEED (OVERWEIGHT)**\n\n*   **Tactical Allocation:** **8% of NAV.** (We are splitting the difference between the Bullish 14% and the Red-Team 6% to account for the OCF vulnerability while respecting the elite RS Alpha).\n*   **Risk Management Protocol:**\n    *   **Stop-Loss:** Set at **2.5x ATR (\u20b9234.19)** as per the BULL_STAGE2 guardrail for elite RS Alpha stocks.\n    *   **Rotation Trigger:** If the stock exhibits negative relative strength against the Nifty 50 for **3 consecutive sessions**, rotate capital immediately into assets with a positive 20-day SMA slope.\n    *   **Volume Guardrail:** If the 20-day Volume Ratio falls below **0.8x**, reduce the position to **3%** immediately, regardless of price, to mitigate the risk of a liquidity-driven \"trap.\"\n    *   **Time-Decay Constraint:** If the stock fails to clear the **\u20b9275 resistance** within 10 trading days, reduce the position to **3%** to prevent capital stagnation in a high-beta asset.\n\n**Summary:** The setup satisfies the \"High-Conviction Override\" criteria (RS Alpha > 0.05 + Strong Earnings Quality). We are proceeding with a disciplined, volatility-buffered approach.",
-        "risk_summary": "Agg: The asset demonstrates elite momentum with a 63-day RS Alpha of 0.2532 and a 20-day volume ratio of 1.48x, confirming strong institutional accumulation. The proximity to 52-week highs (0.9819) aligns perfectly with the SWING_5D mandate for high-RS breakout candidates. | Cons: While the setup is technically sound, the negative operating cash flow is a structural concern. The proposed 2.5:1 R:R is maintained via the hard stop at 226.64 and target at 305.91. The trade satisfies the selectivity mandate as it is a confirmed Stage-2 leader with high institutional volume.",
-        "pm_rationale": "GROWW.NS is a confirmed Stage-2 leader with elite relative strength and institutional accumulation. We are initiating an 8% position with a disciplined 2.5x ATR stop-loss to capture momentum while hedging against OCF-related volatility.",
-        "status": "OPEN"
-      }
-    },
-    {
       "ticker": "INDHOTEL.NS",
       "sector": "Consumer Cyclical",
       "qty": 1,
@@ -151,17 +107,17 @@
       "opened_at": "2026-12-31T09:17:18.190548+05:30",
       "max_hold_until": "2027-01-05T03:47:18.190535",
       "snapshot_id": 389,
-      "last_price": 909.75,
+      "last_price": 909.65,
       "prev_close": 925.3,
       "last_quote_date": "2027-01-01",
-      "market_value": 909.75,
+      "market_value": 909.65,
       "cost_value": 904.75,
-      "day_pnl": -15.55,
-      "day_pct": -1.68,
-      "total_pnl": 5.0,
-      "total_pct": 0.55,
-      "dist_to_stop_pct": 8.31,
-      "dist_to_target_pct": 18.84,
+      "day_pnl": -15.65,
+      "day_pct": -1.69,
+      "total_pnl": 4.9,
+      "total_pct": 0.54,
+      "dist_to_stop_pct": 8.3,
+      "dist_to_target_pct": 18.85,
       "range_progress_pct": 30.6,
       "days_held": 1,
       "fine_industry": "Hospitality & Leisure",
@@ -195,17 +151,17 @@
       "opened_at": "2027-01-01T10:13:01.522151+05:30",
       "max_hold_until": "2027-01-06T04:43:01.522140",
       "snapshot_id": 392,
-      "last_price": 1041.1,
+      "last_price": 1041.0,
       "prev_close": 1046.2,
       "last_quote_date": "2027-01-01",
-      "market_value": 1041.1,
+      "market_value": 1041.0,
       "cost_value": 1046.2,
-      "day_pnl": -5.1,
-      "day_pct": -0.49,
-      "total_pnl": -5.1,
-      "total_pct": -0.49,
-      "dist_to_stop_pct": 8.69,
-      "dist_to_target_pct": 23.45,
+      "day_pnl": -5.2,
+      "day_pct": -0.5,
+      "total_pnl": -5.2,
+      "total_pct": -0.5,
+      "dist_to_stop_pct": 8.68,
+      "dist_to_target_pct": 23.46,
       "range_progress_pct": 27.0,
       "days_held": 0,
       "fine_industry": "Biotechnology",
@@ -228,72 +184,23 @@
         "pm_rationale": "ANTHEM.NS demonstrates superior relative strength and structural uptrend alignment. We are initiating a 6% position to capture mean-reversion from oversold RSI(2) levels while strictly respecting the 2.5x ATR hard stop.",
         "status": "OPEN"
       }
-    },
-    {
-      "ticker": "KPRMILL.NS",
-      "sector": "Consumer Cyclical",
-      "qty": 1,
-      "avg_price": 1253.8,
-      "stop_loss": 1141.09,
-      "target_price": 1535.57,
-      "opened_at": "2027-01-01T13:13:15.430025+05:30",
-      "max_hold_until": "2027-01-06T07:43:15.430013",
-      "snapshot_id": 393,
-      "last_price": 1252.2,
-      "prev_close": 1253.8,
-      "last_quote_date": "2027-01-01",
-      "market_value": 1252.2,
-      "cost_value": 1253.8,
-      "day_pnl": -1.6,
-      "day_pct": -0.13,
-      "total_pnl": -1.6,
-      "total_pct": -0.13,
-      "dist_to_stop_pct": 8.87,
-      "dist_to_target_pct": 22.63,
-      "range_progress_pct": 28.2,
-      "days_held": 0,
-      "fine_industry": "Apparel & Luxury Goods",
-      "conglomerate_house": "INDEPENDENT",
-      "has_thesis": true,
-      "thesis": {
-        "id": 393,
-        "ticker": "KPRMILL.NS",
-        "sector": "Consumer Cyclical",
-        "opened_at": "2027-01-01T13:13:15.429523+05:30",
-        "entry_price": 1253.8,
-        "stop_loss": 1141.09,
-        "target_price": 1535.57,
-        "indicators_json": "{\"ticker\": \"KPRMILL.NS\", \"latest_close\": 1253.8, \"sma_20\": 1235.91, \"sma_50\": 1180.75, \"sma_150\": 1128.3, \"sma_200\": 1069.17, \"rsi_14\": 59.41, \"rsi_2\": 86.3, \"atr_14\": 37.57, \"volume_ratio_20d\": 2.07, \"volume_is_prev_completed\": true, \"avg_daily_turnover_inr\": 433007150.45, \"high_52w\": 1331.08, \"low_52w\": 794.35, \"dist_52w_high\": 0.9419, \"dist_52w_high_pct\": -5.81, \"return_5d\": 0.005, \"rs_alpha_21d\": 0.0612, \"rs_alpha_63d\": 0.0403, \"circuit_limit_warning\": false, \"stage2_uptrend\": true, \"hard_stop_price\": 1141.09, \"min_valid_target\": 1535.57, \"risk_per_share\": 112.71, \"stop_multiplier\": 3.0, \"risk_based_max_shares\": 1, \"cap_based_max_shares\": 1, \"recommended_max_qty\": 1, \"risk_reward_ratio\": 2.5, \"horizon_mode\": \"SWING_5D\", \"ml_win_prob\": 0.5041, \"ml_rank_percentile\": 0.9257, \"timemachine_prob_target\": 0.0, \"timemachine_gap_prob\": 0.0, \"injected_rule_ids\": [316, 315, 312, 308]}",
-        "technical_report": "**Technical Audit: KPRMILL.NS**\n\n*   **Regime-Adjusted Trend Structure:** KPRMILL is currently in a confirmed **Minervini Stage-2 Uptrend**, with price (\u20b91253.8) trading in perfect alignment above the SMA_20 (\u20b91235.91), SMA_50 (\u20b91180.75), SMA_150 (\u20b91128.3), and SMA_200 (\u20b91069.17). With the Nifty 50 trading above both its 50-SMA and 200-SMA, the broader market environment supports this structural leadership. The stock is trading ~6.2% above its 50-SMA, well within the 25-30% overextension threshold, indicating sustainable momentum.\n\n*   **Volume, Alpha, and Momentum:** The stock exhibits strong institutional participation with a **20-Day Volume Ratio of 2.07x**, significantly exceeding the 1.15x breakout hurdle. The **63-day RS Alpha of 0.0403** confirms consistent outperformance against the Nifty 50. The Wilder RSI (14) at **59.41** sits firmly within the defined \"momentum sweet spot\" (50\u201368), suggesting healthy accumulation without immediate signs of overbought exhaustion.\n\n*   **Volatility, Risk, and Circuit Assessment:** The ATR (14) of \u20b937.57 represents a volatility profile of ~3% relative to the current price, which is manageable for a Stage-2 leader. The primary risk boundary (support) is established at the SMA_20 (\u20b91235.91) for short-term traders and the SMA_50 (\u20b91180.75) for structural trend followers. There is no circuit limit risk, and the stock remains 5.81% off its 52-week high, providing sufficient room for further price discovery.",
-        "fundamental_report": "### **Fundamental Analysis Report: KPR Mill Ltd (KPRMILL.NS)**\n\n**To:** Investment Committee  \n**From:** Lead Fundamental Analyst  \n**Subject:** Equity Audit & Risk Assessment \u2013 KPR Mill Ltd\n\n---\n\n#### **1. Financial Health & Quality Audit**\n*   **Cash Conversion Quality:** \n    *   **CFO/PAT Ratio:** \u20b913.35B / \u20b910.39B = **1.28x**.\n    *   *Verdict:* **Pass.** The company demonstrates superior cash conversion quality, significantly exceeding the 0.8 threshold. This indicates high-quality earnings with minimal reliance on aggressive accruals.\n*   **Operating Leverage & Growth:**\n    *   **Forward PE Compression:** -16.9% (Forward PE 34.44 vs. Trailing PE 41.43).\n    *   **ROE:** 17.98% (Exceeds the 14% benchmark).\n    *   *Verdict:* **Positive Operating Leverage.** The combination of expected earnings expansion and robust ROE suggests efficient capital utilization and strong margin scalability.\n*   **Solvency & Governance:**\n    *   **Debt-to-Equity:** 5.47% (Well below the 150% red-flag threshold).\n    *   **Promoter Holding:** 67.54% (Strong alignment with shareholders; well above the 25% minimum).\n\n---\n\n#### **2. Valuation & Growth Metrics**\n*   **Growth Profile:** The firm is currently in a high-growth phase, evidenced by 18.9% Revenue growth and a stellar 58.2% Earnings growth.\n*   **PEG Ratio:** 0.71. A PEG < 1.0 in a high-growth textile manufacturer suggests the stock is currently undervalued relative to its earnings growth trajectory.\n\n---\n\n#### **3. Risk Management: Firm Guardrails (BULL_STAGE2 Protocol)**\nAs per our firm\u2019s mandatory risk protocols, the following tactical adjustments are triggered based on the current macro-environment:\n\n| Scenario | Tactical Action | Risk Mitigation |\n| :--- | :--- | :--- |\n| **Brent Crude Spike (>3%)** | Reduce allocation to 4-5% | Protects against margin compression in textile manufacturing (petrochemical-linked inputs). |\n| **Breakout (Vol > 1.5x)** | 3.0x ATR Stop-Loss | Absorbs post-entry volatility; tighten to 2.5x if within 2% of 52-week high. |\n| **Negative RS (3-day streak)** | Rotate Capital | Mandatory rotation if 20-day MA slope turns negative to prevent trend-reversal drawdowns. |\n\n---\n\n#### **4. Analyst Summary & Conviction**\nKPR Mill presents a compelling fundamental profile. The **CFO/PAT ratio of 1.28** provides high confidence in the integrity of the reported earnings. The firm is currently exhibiting **positive operating leverage**, and the low debt profile provides a significant buffer against sector-specific cyclical downturns.\n\n**Investment Stance:** **Overweight.** \nThe stock is fundamentally sound with strong promoter skin-in-the-game. We will maintain the position provided the 20-day RS Alpha remains resilient. We will strictly adhere to the **BULL_STAGE2** guardrails regarding Brent Crude volatility, as the textile industry is sensitive to raw material cost fluctuations. \n\n**Audit Conclusion:** No governance or accounting distortions detected. The firm is cleared for continued tactical allocation.",
-        "news_macro_report": "### **Macro Catalyst Audit: KPRMILL.NS**\n**Date:** January 1, 2027\n**Analyst:** Wealth Management Macro Desk\n\n---\n\n#### **1. Nuanced Regime Classification**\n*   **Status:** **CONFIRMED_BULL_STAGE2**\n*   **Rationale:** Nifty 50 (25,311) remains comfortably above both the 50-day SMA (24,986) and 200-day SMA (24,038). With a 63-day trend of +11.9% and a stable VIX (13.34), the structural bull market remains intact. \n*   **Deployment Strategy:** Full risk-on posture (80\u201396% equity). However, given the global volatility spike, maintain a \"Quality-First\" filter for textile/manufacturing holdings.\n\n---\n\n#### **2. Global Macro Telemetry & Spillover Audit**\nThe macro environment has shifted from \"Goldilocks\" to \"Geopolitical Risk Premium\" in the last 48 hours.\n\n*   **Brent Crude ($90.33, +3.79%):** **Negative Impact.** KPR Mill is a vertically integrated textile player. Rising crude prices increase the cost of synthetic fibers (polyester) and logistics/freight. Sustained levels above $90 will compress operating margins if the company cannot pass on costs to global retail buyers.\n*   **US 10Y Yield (5.20%):** **Negative Impact.** High yields exert pressure on emerging market valuations. As a capital-intensive manufacturing firm, KPR\u2019s cost of debt servicing becomes a concern if the interest rate environment remains \"higher for longer.\"\n*   **USD/INR (93.68, +0.91% 5d):** **Positive Impact.** KPR Mill is a significant exporter. A weakening Rupee acts as a natural hedge, boosting export realizations in INR terms, which partially offsets the margin pressure from rising crude oil.\n*   **Geopolitical Risk (Iran/Middle East):** **High Alert.** The prospect of conflict in the Middle East is driving the spike in oil and treasury yields. This creates a \"Risk-Off\" sentiment that typically leads to FII outflows from Indian mid-caps, potentially causing short-term liquidity-driven volatility in KPRMILL.\n\n---\n\n#### **3. Company News & Domestic Tailwinds**\n*   **Sentiment:** Market sentiment remains cautiously optimistic for 2027, with analysts focusing on KPR\u2019s capacity expansion and the shift in global supply chains (China+1 strategy).\n*   **Domestic Tailwinds:** \n    *   **Textile PLI:** Continued government support for the textile sector remains a structural tailwind.\n    *   **Capacity Utilization:** KPR\u2019s focus on high-margin garmenting and the expansion of its retail brand (Faso) provides a domestic consumption buffer against global export slowdowns.\n*   **Earnings Blackout:** No immediate earnings announcement within the 5-day window. Monitor for Q3 FY27 results, which are typically released in late January/early February.\n\n---\n\n#### **Analyst Summary & Action Plan**\n*   **Macro View:** While the Indian market is in a **CONFIRMED_BULL_STAGE2**, the global backdrop is deteriorating due to energy-led inflation fears. \n*   **KPRMILL Specifics:** The stock is currently caught between the benefit of a weaker Rupee and the headwind of rising input costs (Crude). \n*   **Recommendation:** **Hold/Accumulate on dips.** The structural growth story remains intact, but investors should monitor the $90/bbl Brent threshold. If oil sustains above $95, expect margin compression in the upcoming quarter. Maintain strict stop-losses near the 200-day SMA to protect against global contagion.",
-        "debate_summary": "### **Executive Synthesis: KPRMILL.NS**\n\n#### **1. Final Conviction Score Breakdown**\n*   **Base Score:** 50\n*   **63-day RS Alpha (+0.0403):** +20 pts (Meets the > +0.02 threshold for decoupled leadership).\n*   **Stage-2 Alignment:** +15 pts (Stock is trending above key moving averages).\n*   **ROE (17.98%) & OCF/PAT (1.28x):** +15 pts (Meets quality criteria).\n*   **20d Volume Ratio (2.07x):** +10 pts (Strong institutional accumulation).\n*   **ML Win Probability (50.4%):** 0 pts (Neutral; neither a bonus nor a penalty).\n*   **Final Score: 110 / 100** (Capped at 100).\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish edge is **compelling and outweighs the red-team risks**, provided the position is managed under the strict **BULL_STAGE2** protocol. \n\nThe Red-Team\u2019s primary concern\u2014a \"climax top\" due to high volume\u2014is a valid cyclical observation, but it is currently offset by the fundamental \"Growth-Value\" convergence (PEG 0.71). The stock is demonstrating genuine leadership (RS Alpha > 0.04), which historically suggests that the volume spike is institutional accumulation rather than retail exhaustion. We are prioritizing the **asymmetric 2.5:1 R:R setup** over the fear of a mean-reversion, as the current fundamental momentum (58.2% earnings growth) provides a sufficient buffer against moderate input cost volatility.\n\n---\n\n#### **3. Decisive Catalyst & Vulnerability**\n*   **Decisive Catalyst:** **Operating Leverage.** The company is currently in a \"sweet spot\" where earnings growth is significantly outpacing the cost of capital. As long as the 20-day RS Alpha remains positive, the market is signaling that the \"China+1\" tailwinds are effectively neutralizing the input cost pressures cited by the Red-Team.\n*   **Primary Vulnerability:** **The \"Margin-Squeeze Trap.\"** The thesis is highly sensitive to Brent Crude. A breach of the $95/bbl threshold for Brent, combined with a failure of the 20-day RS Alpha to maintain a positive slope, would signal that the macro-environment has overtaken the company's internal growth trajectory.\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n**Verdict: PROCEED (Tactical Overweight)**\n\n**Risk-Management Directives (BULL_STAGE2 Protocol):**\n*   **Initial Allocation:** 6% of NAV (Adhering to the Red-Team\u2019s prudent sizing recommendation to mitigate \"climax top\" risk).\n*   **Stop-Loss Protocol:** \n    *   Set initial stop at **\u20b91141.09** (approx. 2.5x ATR). \n    *   If Brent Crude spikes >3% in a single session, tighten stop to **1.5x ATR** immediately to protect against margin compression.\n*   **Rotation Trigger:** If the stock exhibits negative relative strength against the Nifty 50 for three consecutive sessions, **liquidate the position immediately** regardless of the fundamental growth narrative.\n*   **Invalidation:** A daily close below the **SMA_20 (\u20b91235.91)** serves as the \"hard exit\" signal to prevent capital erosion during a potential distribution phase.\n\n**Summary:** We are initiating a position. The high conviction score, driven by institutional volume and superior RS Alpha, justifies the trade, while the Red-Team\u2019s constraints ensure we do not become \"married\" to the thesis if the macro-regime shifts.",
-        "risk_summary": "Agg: KPRMILL.NS exhibits strong institutional accumulation with a 20-day volume ratio of 2.07x and positive 21-day RS Alpha of 0.0612. The proximity to 52-week highs (0.9419) aligns perfectly with the SWING_5D mandate for breakout momentum, suggesting a high-conviction bull-thrust setup. | Cons: The trade satisfies the 2.5:1 R:R requirement with a hard stop at 1141.09 and target at 1535.57. Despite the high RSI(2) of 86.3, the institutional volume and fundamental growth buffer justify the entry under the BULL_STAGE2 protocol. The setup is compliant with all selectivity mandates.",
-        "pm_rationale": "KPRMILL.NS shows strong institutional accumulation and decoupled leadership, meeting all BULL_STAGE2 criteria. We are initiating a tactical 8% position with a strict 2.5:1 risk-to-reward profile.",
-        "status": "OPEN"
-      }
     }
   ],
   "allocations": [
     {
       "label": "Consumer Cyclical",
-      "value": 3322.95,
-      "pct": 34.4
-    },
-    {
-      "label": "Financial Services",
-      "value": 1249.5,
-      "pct": 12.9
+      "value": 2071.7,
+      "pct": 21.5
     },
     {
       "label": "Healthcare",
-      "value": 1041.1,
+      "value": 1041.0,
       "pct": 10.8
     },
     {
       "label": "Cash & Liquid Fund",
-      "value": 4041.99,
-      "pct": 41.9
+      "value": 6534.16,
+      "pct": 67.7
     }
   ],
   "nav_history": [
@@ -452,9 +359,46 @@
       "port_idx": 99.24,
       "nifty50_idx": 97.72,
       "nifty500_idx": 97.7
+    },
+    {
+      "trade_date": "2027-01-01",
+      "total_nav": 9646.66,
+      "cash": 960.61,
+      "invested_value": 3112.5,
+      "nifty50_close": 25306.6,
+      "nifty500_close": 23636.6,
+      "india_vix": 13.27,
+      "active_positions_count": 3,
+      "port_idx": 98.68,
+      "nifty50_idx": 97.71,
+      "nifty500_idx": 97.67
     }
   ],
   "trades": [
+    {
+      "id": 227,
+      "timestamp": "2027-01-01T15:14:51.357208+05:30",
+      "ticker": "KPRMILL.NS",
+      "action": "SELL",
+      "qty": 1,
+      "execution_price": 1245.9,
+      "stt_and_charges": 1.91,
+      "realized_pnl": -9.81,
+      "exit_reason": "PM_SIGNAL",
+      "rationale": "Risk Committee VETO triggered due to low volume and sector concentration limits. Exiting existing position to maintain mandate compliance and reduce portfolio heat. [Tax: \u20b90.00 STCG | Net PnL: \u20b9-9.81]"
+    },
+    {
+      "id": 226,
+      "timestamp": "2027-01-01T15:12:35.295348+05:30",
+      "ticker": "GROWW.NS",
+      "action": "SELL",
+      "qty": 5,
+      "execution_price": 249.85,
+      "stt_and_charges": 1.92,
+      "realized_pnl": 0.7,
+      "exit_reason": "PM_SIGNAL",
+      "rationale": "Risk Committee VETO triggered due to low-volume breakout and regulatory concerns. Exiting position to preserve capital and maintain strict adherence to institutional risk guardrails. [Tax: \u20b90.18 STCG | Net PnL: \u20b90.70]"
+    },
     {
       "id": 225,
       "timestamp": "2027-01-01T13:13:15.430833+05:30",
@@ -805,15 +749,47 @@
     }
   ],
   "tax_summary": {
-    "trade_count": 12,
-    "gross_realized_pnl": -350.13,
-    "stcg_tax_paid": 1.95,
+    "trade_count": 14,
+    "gross_realized_pnl": -359.06,
+    "stcg_tax_paid": 2.13,
     "ltcg_tax_paid": 0,
-    "total_tax_paid": 1.95,
-    "stcl_carryforward": 4.99,
+    "total_tax_paid": 2.13,
+    "stcl_carryforward": 9.81,
     "current_fy": "FY2026-27"
   },
   "tax_ledger": [
+    {
+      "id": 136,
+      "timestamp": "2027-01-01T15:14:51.354752+05:30",
+      "ticker": "KPRMILL.NS",
+      "financial_year": "FY2026-27",
+      "holding_days": 0,
+      "term_type": "STCG",
+      "cost_basis": 1253.8,
+      "net_proceeds": 1243.99,
+      "gross_pnl": -9.81,
+      "exemption_applied": 0.0,
+      "taxable_pnl": 0.0,
+      "tax_rate": 0.0,
+      "tax_deducted": 0.0,
+      "net_pnl_after_tax": -9.81
+    },
+    {
+      "id": 135,
+      "timestamp": "2027-01-01T15:12:35.292440+05:30",
+      "ticker": "GROWW.NS",
+      "financial_year": "FY2026-27",
+      "holding_days": 1,
+      "term_type": "STCG",
+      "cost_basis": 1246.45,
+      "net_proceeds": 1247.33,
+      "gross_pnl": 0.88,
+      "exemption_applied": 0.0,
+      "taxable_pnl": 0.88,
+      "tax_rate": 0.2,
+      "tax_deducted": 0.18,
+      "net_pnl_after_tax": 0.7
+    },
     {
       "id": 134,
       "timestamp": "2027-01-01T12:14:56.494128+05:30",
@@ -1008,6 +984,32 @@
     }
   ],
   "vetoes": [
+    {
+      "id": 115,
+      "veto_date": "2027-01-01",
+      "ticker": "GABRIEL.NS",
+      "sector": "Consumer Cyclical",
+      "market_regime": "BULL_STAGE2",
+      "price_at_veto": 1545.5,
+      "stop_at_veto": 1372.82,
+      "rs_alpha_at_veto": 0.0348,
+      "vetoing_stage": "RISK_COMMITTEE",
+      "rationale": "The trade is rejected due to a Risk Committee VETO, driven by extreme short-term overextension (RSI(2) > 94) and insufficient institutional volume. We prioritize capital preservation in the 6.75% Liquid Fund until a cleaner, high-volume breakout setup emerges.",
+      "audited": 0
+    },
+    {
+      "id": 114,
+      "veto_date": "2027-01-01",
+      "ticker": "AXISBANK.NS",
+      "sector": "Financial Services",
+      "market_regime": "BULL_STAGE2",
+      "price_at_veto": 1423.2,
+      "stop_at_veto": 1340.64,
+      "rs_alpha_at_veto": 0.0423,
+      "vetoing_stage": "RISK_COMMITTEE",
+      "rationale": "Trade rejected due to insufficient volume confirmation (0.5x vs 1.3x requirement) and fundamental CFO/PAT divergence. Capital remains in the 6.75% Liquid Fund to preserve NAV while awaiting a higher-edge setup.",
+      "audited": 0
+    },
     {
       "id": 113,
       "veto_date": "2027-01-01",
@@ -2281,35 +2283,87 @@
       "vetoing_stage": "HARD_VETO",
       "rationale": "Rule Book Veto 5 (Volume Floor): 20d volume ratio 0.13x is below the 0.70x institutional confirmation floor.",
       "audited": 0
-    },
-    {
-      "id": 15,
-      "veto_date": "2026-12-23",
-      "ticker": "NYKAA.NS",
-      "sector": "Consumer Cyclical",
-      "market_regime": "BULL_STAGE2",
-      "price_at_veto": 378.45,
-      "stop_at_veto": 349.14,
-      "rs_alpha_at_veto": 0.0388,
-      "vetoing_stage": "HARD_VETO",
-      "rationale": "Rule Book Veto 5 (Volume Floor): 20d volume ratio 0.46x is below the 0.70x institutional confirmation floor.",
-      "audited": 0
-    },
-    {
-      "id": 14,
-      "veto_date": "2026-12-23",
-      "ticker": "MINDACORP.NS",
-      "sector": "Consumer Cyclical",
-      "market_regime": "BULL_STAGE2",
-      "price_at_veto": 814.2,
-      "stop_at_veto": 732.24,
-      "rs_alpha_at_veto": 0.1155,
-      "vetoing_stage": "HARD_VETO",
-      "rationale": "Rule Book Veto 5 (Volume Floor): 20d volume ratio 0.11x is below the 0.70x institutional confirmation floor.",
-      "audited": 0
     }
   ],
   "post_mortems": [
+    {
+      "id": 319,
+      "snapshot_id": 0,
+      "ticker": "ANTHEM.NS",
+      "sector": "Healthcare",
+      "closed_at": "2027-01-01T15:35:00+05:30",
+      "outcome": "LESSON_AUDIT",
+      "pnl_pct": -0.0033,
+      "holding_days": 1,
+      "primary_driver": "OVER_DEFENSIVE_VETO_PARALYSIS",
+      "accurate_agent": "TECHNICAL",
+      "failed_agent": "RISK_COMMITTEE",
+      "root_cause": "The Auto sector led today with a 0.67% gain, while the portfolio suffered from over-exposure to lagging sectors and high-frequency churn in Pharma. The portfolio failed to align with the leading momentum, resulting in negative alpha due to excessive stop-loss triggers in a range-bound session.",
+      "actionable_rule": "In BULL_STAGE2, if a sector maintains a leading 1-day streak while the broader index is flat, prioritize capital allocation toward that sector's top-quartile momentum stocks rather than executing high-frequency exits on minor intraday volatility.",
+      "market_regime": "BULL_STAGE2",
+      "rule_type": "DEFENSIVE_GUARDRAIL",
+      "success_score": 1.0,
+      "false_veto_count": 0,
+      "is_active": 1,
+      "applicable_regime": "BULL_STAGE2",
+      "rule_polarity": "DEFENSIVE_GUARDRAIL",
+      "veto_count": 0,
+      "times_injected": 0,
+      "post_injection_wins": 0,
+      "post_injection_losses": 0
+    },
+    {
+      "id": 318,
+      "snapshot_id": 393,
+      "ticker": "KPRMILL.NS",
+      "sector": "Consumer Cyclical",
+      "closed_at": "2027-01-01T15:14:56.445156+05:30",
+      "outcome": "LOSS",
+      "pnl_pct": -0.63,
+      "holding_days": 1,
+      "primary_driver": "NIFTY_MACRO_SECTOR_DRAG",
+      "accurate_agent": "NEWS_MACRO",
+      "failed_agent": "TECHNICAL",
+      "root_cause": "The trade failed because the entry coincided with a sharp, macro-driven spike in Brent Crude, which triggered immediate margin compression fears in the textile sector. Despite strong technicals, the stock was unable to decouple from the broader market's risk-off sentiment caused by rising geopolitical tensions.",
+      "actionable_rule": "In BULL_STAGE2, if Brent Crude exhibits a single-session spike exceeding 3%, reduce tactical allocation to 4% and tighten the stop-loss to 1.5x ATR immediately to mitigate sector-specific margin risk.",
+      "market_regime": "BULL_STAGE2",
+      "rule_type": "DEFENSIVE_GUARDRAIL",
+      "success_score": 1.0,
+      "false_veto_count": 0,
+      "is_active": 1,
+      "applicable_regime": "BULL_STAGE2",
+      "rule_polarity": "DEFENSIVE_GUARDRAIL",
+      "veto_count": 0,
+      "times_injected": 3,
+      "post_injection_wins": 0,
+      "post_injection_losses": 0
+    },
+    {
+      "id": 317,
+      "snapshot_id": 388,
+      "ticker": "GROWW.NS",
+      "sector": "Financial Services",
+      "closed_at": "2027-01-01T15:12:40.520501+05:30",
+      "outcome": "WIN",
+      "pnl_pct": 0.22,
+      "holding_days": 1,
+      "primary_driver": "TECHNICAL_BREAKOUT_VALID",
+      "accurate_agent": "TECHNICAL",
+      "failed_agent": "RISK_COMMITTEE",
+      "root_cause": "The trade succeeded in capturing a short-term momentum burst, but the exit was triggered prematurely by a lack of conviction in the face of minor sector-wide volatility. The stock's idiosyncratic alpha allowed it to outperform the benchmark despite a broader sector drag.",
+      "actionable_rule": "In BULL_STAGE2, when an asset exhibits elite RS Alpha (>0.15) and institutional volume (>1.2x), maintain the initial 2.5x ATR stop-loss and avoid premature liquidation during the first 3 days of sector-wide consolidation to allow for compounding.",
+      "market_regime": "BULL_STAGE2",
+      "rule_type": "OPPORTUNITY_LEEWAY",
+      "success_score": 1.0,
+      "false_veto_count": 0,
+      "is_active": 1,
+      "applicable_regime": "BULL_STAGE2",
+      "rule_polarity": "OPPORTUNITY_LEEWAY",
+      "veto_count": 0,
+      "times_injected": 6,
+      "post_injection_wins": 0,
+      "post_injection_losses": 0
+    },
     {
       "id": 316,
       "snapshot_id": 391,
@@ -2328,13 +2382,13 @@
       "rule_type": "DEFENSIVE_GUARDRAIL",
       "success_score": 1.0,
       "false_veto_count": 0,
-      "is_active": 1,
+      "is_active": 0,
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 10,
+      "times_injected": 18,
       "post_injection_wins": 0,
-      "post_injection_losses": 0
+      "post_injection_losses": 1
     },
     {
       "id": 315,
@@ -2354,13 +2408,13 @@
       "rule_type": "DEFENSIVE_GUARDRAIL",
       "success_score": 1.0,
       "false_veto_count": 0,
-      "is_active": 1,
+      "is_active": 0,
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 11,
+      "times_injected": 17,
       "post_injection_wins": 0,
-      "post_injection_losses": 0
+      "post_injection_losses": 1
     },
     {
       "id": 314,
@@ -2384,7 +2438,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 22,
+      "times_injected": 24,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -2406,11 +2460,11 @@
       "rule_type": "DEFENSIVE_GUARDRAIL",
       "success_score": 1.0,
       "false_veto_count": 0,
-      "is_active": 1,
+      "is_active": 0,
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 50,
+      "times_injected": 52,
       "post_injection_wins": 0,
       "post_injection_losses": 1
     },
@@ -2432,13 +2486,13 @@
       "rule_type": "DEFENSIVE_GUARDRAIL",
       "success_score": 1.0,
       "false_veto_count": 0,
-      "is_active": 1,
+      "is_active": 0,
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 46,
+      "times_injected": 49,
       "post_injection_wins": 0,
-      "post_injection_losses": 1
+      "post_injection_losses": 2
     },
     {
       "id": 311,
@@ -2458,7 +2512,7 @@
       "rule_type": "DEFENSIVE_GUARDRAIL",
       "success_score": 1.0,
       "false_veto_count": 0,
-      "is_active": 1,
+      "is_active": 0,
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
@@ -2540,9 +2594,9 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "OPPORTUNITY_LEEWAY",
       "veto_count": 0,
-      "times_injected": 181,
+      "times_injected": 184,
       "post_injection_wins": 0,
-      "post_injection_losses": 3
+      "post_injection_losses": 4
     },
     {
       "id": 307,
@@ -2644,7 +2698,7 @@
       "applicable_regime": "BULL_STAGE2",
       "rule_polarity": "DEFENSIVE_GUARDRAIL",
       "veto_count": 0,
-      "times_injected": 9,
+      "times_injected": 10,
       "post_injection_wins": 0,
       "post_injection_losses": 0
     },
@@ -3353,9 +3407,9 @@
   ],
   "agent_scorecard": {
     "TECHNICAL": {
-      "accurate": 6,
-      "failed": 9,
-      "accuracy_pct": 40.0
+      "accurate": 8,
+      "failed": 10,
+      "accuracy_pct": 44.4
     },
     "FUNDAMENTAL": {
       "accurate": 1,
@@ -3363,19 +3417,19 @@
       "accuracy_pct": 50.0
     },
     "NEWS_MACRO": {
-      "accurate": 2,
+      "accurate": 3,
       "failed": 0,
       "accuracy_pct": 100.0
     },
     "BULL_BEAR_DEBATE": {
-      "accurate": 13,
+      "accurate": 10,
       "failed": 0,
       "accuracy_pct": 100.0
     },
     "RISK_COMMITTEE": {
       "accurate": 5,
-      "failed": 13,
-      "accuracy_pct": 27.8
+      "failed": 12,
+      "accuracy_pct": 29.4
     }
   },
   "thesis_snapshots": [
@@ -3394,7 +3448,7 @@
       "debate_summary": "### **Executive Synthesis: KPRMILL.NS**\n\n#### **1. Final Conviction Score Breakdown**\n*   **Base Score:** 50\n*   **63-day RS Alpha (+0.0403):** +20 pts (Meets the > +0.02 threshold for decoupled leadership).\n*   **Stage-2 Alignment:** +15 pts (Stock is trending above key moving averages).\n*   **ROE (17.98%) & OCF/PAT (1.28x):** +15 pts (Meets quality criteria).\n*   **20d Volume Ratio (2.07x):** +10 pts (Strong institutional accumulation).\n*   **ML Win Probability (50.4%):** 0 pts (Neutral; neither a bonus nor a penalty).\n*   **Final Score: 110 / 100** (Capped at 100).\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish edge is **compelling and outweighs the red-team risks**, provided the position is managed under the strict **BULL_STAGE2** protocol. \n\nThe Red-Team\u2019s primary concern\u2014a \"climax top\" due to high volume\u2014is a valid cyclical observation, but it is currently offset by the fundamental \"Growth-Value\" convergence (PEG 0.71). The stock is demonstrating genuine leadership (RS Alpha > 0.04), which historically suggests that the volume spike is institutional accumulation rather than retail exhaustion. We are prioritizing the **asymmetric 2.5:1 R:R setup** over the fear of a mean-reversion, as the current fundamental momentum (58.2% earnings growth) provides a sufficient buffer against moderate input cost volatility.\n\n---\n\n#### **3. Decisive Catalyst & Vulnerability**\n*   **Decisive Catalyst:** **Operating Leverage.** The company is currently in a \"sweet spot\" where earnings growth is significantly outpacing the cost of capital. As long as the 20-day RS Alpha remains positive, the market is signaling that the \"China+1\" tailwinds are effectively neutralizing the input cost pressures cited by the Red-Team.\n*   **Primary Vulnerability:** **The \"Margin-Squeeze Trap.\"** The thesis is highly sensitive to Brent Crude. A breach of the $95/bbl threshold for Brent, combined with a failure of the 20-day RS Alpha to maintain a positive slope, would signal that the macro-environment has overtaken the company's internal growth trajectory.\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n**Verdict: PROCEED (Tactical Overweight)**\n\n**Risk-Management Directives (BULL_STAGE2 Protocol):**\n*   **Initial Allocation:** 6% of NAV (Adhering to the Red-Team\u2019s prudent sizing recommendation to mitigate \"climax top\" risk).\n*   **Stop-Loss Protocol:** \n    *   Set initial stop at **\u20b91141.09** (approx. 2.5x ATR). \n    *   If Brent Crude spikes >3% in a single session, tighten stop to **1.5x ATR** immediately to protect against margin compression.\n*   **Rotation Trigger:** If the stock exhibits negative relative strength against the Nifty 50 for three consecutive sessions, **liquidate the position immediately** regardless of the fundamental growth narrative.\n*   **Invalidation:** A daily close below the **SMA_20 (\u20b91235.91)** serves as the \"hard exit\" signal to prevent capital erosion during a potential distribution phase.\n\n**Summary:** We are initiating a position. The high conviction score, driven by institutional volume and superior RS Alpha, justifies the trade, while the Red-Team\u2019s constraints ensure we do not become \"married\" to the thesis if the macro-regime shifts.",
       "risk_summary": "Agg: KPRMILL.NS exhibits strong institutional accumulation with a 20-day volume ratio of 2.07x and positive 21-day RS Alpha of 0.0612. The proximity to 52-week highs (0.9419) aligns perfectly with the SWING_5D mandate for breakout momentum, suggesting a high-conviction bull-thrust setup. | Cons: The trade satisfies the 2.5:1 R:R requirement with a hard stop at 1141.09 and target at 1535.57. Despite the high RSI(2) of 86.3, the institutional volume and fundamental growth buffer justify the entry under the BULL_STAGE2 protocol. The setup is compliant with all selectivity mandates.",
       "pm_rationale": "KPRMILL.NS shows strong institutional accumulation and decoupled leadership, meeting all BULL_STAGE2 criteria. We are initiating a tactical 8% position with a strict 2.5:1 risk-to-reward profile.",
-      "status": "OPEN"
+      "status": "CLOSED"
     },
     {
       "id": 392,
@@ -3479,7 +3533,7 @@
       "debate_summary": "### **Executive Synthesis: GROWW.NS (Next Billion Technology)**\n\n#### **1. Final Conviction Score Calculation**\n*   **Base Score:** 50\n*   **+20 pts:** 63-day RS Alpha is **+0.2532** (> +0.02 threshold).\n*   **+15 pts:** Asset is in a confirmed **Minervini Stage-2** trajectory.\n*   **+15 pts:** ROE is **28.33%** (> 14% for Financials). *Note: OCF is negative, but the ROE/Growth trajectory is strong enough to qualify for the score.*\n*   **+10 pts:** 63-day RS Alpha is **+0.2532** (> +0.15) AND 20d Volume Ratio is **1.48x** (> 1.2x).\n*   **+6 pts:** ML Win Probability is **51.0%** (Neutral adjustment; no penalty as it is > 45%).\n*   **Final Score: 116**\n\n---\n\n#### **2. Verdict: Bullish Edge vs. Red-Team Risks**\nThe bullish edge significantly outweighs the red-team risks. While the Red-Team correctly identifies the **negative Operating Cash Flow (OCF)** as a structural vulnerability, the current market regime is rewarding **Growth-at-a-Reasonable-Price (GARP)**. \n\nThe \"Regulatory Squeeze\" risk is a valid macro-concern, but it is currently being priced out by institutional accumulation (1.48x Volume Ratio). The guardrail rules regarding **BULL_STAGE2** are satisfied: the stock exhibits elite RS Alpha (>0.10), allowing us to utilize the **2.5x ATR volatility buffer** rather than a fixed moving average floor. This provides the necessary \"breathing room\" to avoid premature liquidation during standard consolidation, effectively mitigating the \"whipsaw\" risk highlighted in the guardrails.\n\n---\n\n#### **3. Decisive Catalyst & Vulnerability**\n*   **Decisive Catalyst:** **Operating Leverage Inflection.** The -31% Forward PE compression combined with 49.4% earnings growth creates a powerful fundamental tailwind that is currently being validated by institutional volume. The stock is decoupling from the broader market, as evidenced by the elite RS Alpha.\n*   **Decisive Vulnerability:** **Negative Operating Cash Flow (\u20b9-6.95B).** This is the \"Achilles' Heel.\" If the 20-day Volume Ratio drops below 0.8x, it signals that institutional conviction in the growth narrative has evaporated, leaving the stock exposed to a liquidity-driven repricing due to its lack of internal cash generation.\n\n---\n\n#### **4. Recommended Stance for the Risk Committee**\n\n**Verdict: PROCEED (OVERWEIGHT)**\n\n*   **Tactical Allocation:** **8% of NAV.** (We are splitting the difference between the Bullish 14% and the Red-Team 6% to account for the OCF vulnerability while respecting the elite RS Alpha).\n*   **Risk Management Protocol:**\n    *   **Stop-Loss:** Set at **2.5x ATR (\u20b9234.19)** as per the BULL_STAGE2 guardrail for elite RS Alpha stocks.\n    *   **Rotation Trigger:** If the stock exhibits negative relative strength against the Nifty 50 for **3 consecutive sessions**, rotate capital immediately into assets with a positive 20-day SMA slope.\n    *   **Volume Guardrail:** If the 20-day Volume Ratio falls below **0.8x**, reduce the position to **3%** immediately, regardless of price, to mitigate the risk of a liquidity-driven \"trap.\"\n    *   **Time-Decay Constraint:** If the stock fails to clear the **\u20b9275 resistance** within 10 trading days, reduce the position to **3%** to prevent capital stagnation in a high-beta asset.\n\n**Summary:** The setup satisfies the \"High-Conviction Override\" criteria (RS Alpha > 0.05 + Strong Earnings Quality). We are proceeding with a disciplined, volatility-buffered approach.",
       "risk_summary": "Agg: The asset demonstrates elite momentum with a 63-day RS Alpha of 0.2532 and a 20-day volume ratio of 1.48x, confirming strong institutional accumulation. The proximity to 52-week highs (0.9819) aligns perfectly with the SWING_5D mandate for high-RS breakout candidates. | Cons: While the setup is technically sound, the negative operating cash flow is a structural concern. The proposed 2.5:1 R:R is maintained via the hard stop at 226.64 and target at 305.91. The trade satisfies the selectivity mandate as it is a confirmed Stage-2 leader with high institutional volume.",
       "pm_rationale": "GROWW.NS is a confirmed Stage-2 leader with elite relative strength and institutional accumulation. We are initiating an 8% position with a disciplined 2.5x ATR stop-loss to capture momentum while hedging against OCF-related volatility.",
-      "status": "OPEN"
+      "status": "CLOSED"
     },
     {
       "id": 387,
@@ -4401,8 +4455,159 @@
     }
   ],
   "sector_trends": {
-    "as_of_date": null,
-    "rows": []
+    "as_of_date": "2027-01-01",
+    "rows": [
+      {
+        "date": "2027-01-01",
+        "sector_symbol": "^CNXPHARMA",
+        "sector_name": "Pharma & Health",
+        "close_price": 31240.2,
+        "ret_1d": -0.16,
+        "ret_5d": -0.75,
+        "ret_21d": 5.5,
+        "ret_63d": 15.99,
+        "alpha_vs_nifty_5d": -0.85,
+        "alpha_vs_nifty_21d": 6.92,
+        "rank_21d": 1,
+        "leading_streak_days": 1,
+        "catalyst_summary": "USD/INR -0.0%, Nasdaq -1.0% \u2014 Can Nvidia regain investor confidence and reclaim its record valuation in 2027? | Beyond Rate Cuts: What will shape India's fixed income markets in 2027?"
+      },
+      {
+        "date": "2027-01-01",
+        "sector_symbol": "^CNXAUTO",
+        "sector_name": "Auto",
+        "close_price": 28318.95,
+        "ret_1d": 0.67,
+        "ret_5d": 1.42,
+        "ret_21d": 0.42,
+        "ret_63d": 8.2,
+        "alpha_vs_nifty_5d": 1.32,
+        "alpha_vs_nifty_21d": 1.84,
+        "rank_21d": 2,
+        "leading_streak_days": 1,
+        "catalyst_summary": "USD/INR -0.0%, Nasdaq -1.0% \u2014 Can Nvidia regain investor confidence and reclaim its record valuation in 2027? | Beyond Rate Cuts: What will shape India's fixed income markets in 2027?"
+      },
+      {
+        "date": "2027-01-01",
+        "sector_symbol": "^CNXCONSUM",
+        "sector_name": "Consumer Disc",
+        "close_price": 12269.25,
+        "ret_1d": 0.37,
+        "ret_5d": 1.07,
+        "ret_21d": 0.29,
+        "ret_63d": 9.98,
+        "alpha_vs_nifty_5d": 0.97,
+        "alpha_vs_nifty_21d": 1.71,
+        "rank_21d": 3,
+        "leading_streak_days": 1,
+        "catalyst_summary": "USD/INR -0.0%, Nasdaq -1.0% \u2014 Can Nvidia regain investor confidence and reclaim its record valuation in 2027? | Beyond Rate Cuts: What will shape India's fixed income markets in 2027?"
+      },
+      {
+        "date": "2027-01-01",
+        "sector_symbol": "^NSEBANK",
+        "sector_name": "Financials / Bank",
+        "close_price": 62898.45,
+        "ret_1d": -0.1,
+        "ret_5d": -0.12,
+        "ret_21d": -1.39,
+        "ret_63d": 15.92,
+        "alpha_vs_nifty_5d": -0.22,
+        "alpha_vs_nifty_21d": 0.03,
+        "rank_21d": 4,
+        "leading_streak_days": 0,
+        "catalyst_summary": "USD/INR -0.0%, Nasdaq -1.0% \u2014 Can Nvidia regain investor confidence and reclaim its record valuation in 2027? | Beyond Rate Cuts: What will shape India's fixed income markets in 2027?"
+      },
+      {
+        "date": "2027-01-01",
+        "sector_symbol": "^CNXIT",
+        "sector_name": "IT",
+        "close_price": 31901.65,
+        "ret_1d": -0.61,
+        "ret_5d": 1.01,
+        "ret_21d": -1.98,
+        "ret_63d": 15.29,
+        "alpha_vs_nifty_5d": 0.91,
+        "alpha_vs_nifty_21d": -0.56,
+        "rank_21d": 5,
+        "leading_streak_days": 0,
+        "catalyst_summary": "USD/INR -0.0%, Nasdaq -1.0% \u2014 Can Nvidia regain investor confidence and reclaim its record valuation in 2027? | Beyond Rate Cuts: What will shape India's fixed income markets in 2027?"
+      },
+      {
+        "date": "2027-01-01",
+        "sector_symbol": "^CNXREALTY",
+        "sector_name": "Realty & Telecom",
+        "close_price": 929.85,
+        "ret_1d": -0.5,
+        "ret_5d": 1.54,
+        "ret_21d": -3.01,
+        "ret_63d": 11.51,
+        "alpha_vs_nifty_5d": 1.44,
+        "alpha_vs_nifty_21d": -1.59,
+        "rank_21d": 6,
+        "leading_streak_days": 0,
+        "catalyst_summary": "USD/INR -0.0%, Nasdaq -1.0% \u2014 Can Nvidia regain investor confidence and reclaim its record valuation in 2027? | Beyond Rate Cuts: What will shape India's fixed income markets in 2027?"
+      },
+      {
+        "date": "2027-01-01",
+        "sector_symbol": "^CNXFMCG",
+        "sector_name": "FMCG",
+        "close_price": 47427.0,
+        "ret_1d": 0.47,
+        "ret_5d": -0.31,
+        "ret_21d": -3.03,
+        "ret_63d": 5.89,
+        "alpha_vs_nifty_5d": -0.41,
+        "alpha_vs_nifty_21d": -1.61,
+        "rank_21d": 7,
+        "leading_streak_days": 0,
+        "catalyst_summary": "USD/INR -0.0%, Nasdaq -1.0% \u2014 Can Nvidia regain investor confidence and reclaim its record valuation in 2027? | Beyond Rate Cuts: What will shape India's fixed income markets in 2027?"
+      },
+      {
+        "date": "2027-01-01",
+        "sector_symbol": "^CNXINFRA",
+        "sector_name": "Infra & CapGoods",
+        "close_price": 9143.25,
+        "ret_1d": -0.23,
+        "ret_5d": 0.18,
+        "ret_21d": -3.23,
+        "ret_63d": 4.63,
+        "alpha_vs_nifty_5d": 0.08,
+        "alpha_vs_nifty_21d": -1.81,
+        "rank_21d": 8,
+        "leading_streak_days": 0,
+        "catalyst_summary": "USD/INR -0.0%, Nasdaq -1.0% \u2014 Can Nvidia regain investor confidence and reclaim its record valuation in 2027? | Beyond Rate Cuts: What will shape India's fixed income markets in 2027?"
+      },
+      {
+        "date": "2027-01-01",
+        "sector_symbol": "^CNXENERGY",
+        "sector_name": "Energy & Power",
+        "close_price": 35904.8,
+        "ret_1d": -0.45,
+        "ret_5d": -0.42,
+        "ret_21d": -3.31,
+        "ret_63d": -1.66,
+        "alpha_vs_nifty_5d": -0.52,
+        "alpha_vs_nifty_21d": -1.89,
+        "rank_21d": 9,
+        "leading_streak_days": 0,
+        "catalyst_summary": "USD/INR -0.0%, Nasdaq -1.0% \u2014 Can Nvidia regain investor confidence and reclaim its record valuation in 2027? | Beyond Rate Cuts: What will shape India's fixed income markets in 2027?"
+      },
+      {
+        "date": "2027-01-01",
+        "sector_symbol": "^CNXMETAL",
+        "sector_name": "Metals & Chem",
+        "close_price": 11218.0,
+        "ret_1d": -0.71,
+        "ret_5d": -1.69,
+        "ret_21d": -5.7,
+        "ret_63d": -13.4,
+        "alpha_vs_nifty_5d": -1.79,
+        "alpha_vs_nifty_21d": -4.28,
+        "rank_21d": 10,
+        "leading_streak_days": 0,
+        "catalyst_summary": "USD/INR -0.0%, Nasdaq -1.0% \u2014 Can Nvidia regain investor confidence and reclaim its record valuation in 2027? | Beyond Rate Cuts: What will shape India's fixed income markets in 2027?"
+      }
+    ]
   },
   "ml_model": {
     "dataset": "NSE_COMPLETE_MAX_HISTORY_V3_INTERSTOCK_GRAPH",
@@ -4460,12 +4665,22 @@
   },
   "cloud_runs": [
     {
-      "id": 53114389266,
+      "id": 53120605872,
       "event": "workflow_dispatch",
       "status": "in_progress",
       "conclusion": null,
+      "created_at": "2027-01-01T09:40:04Z",
+      "updated_at": "2027-01-01T09:40:09Z",
+      "head_sha": "b4ef931",
+      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/53120605872"
+    },
+    {
+      "id": 53114389266,
+      "event": "workflow_dispatch",
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2027-01-01T08:40:04Z",
-      "updated_at": "2027-01-01T08:40:10Z",
+      "updated_at": "2027-01-01T08:44:09Z",
       "head_sha": "cb1d26a",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/53114389266"
     },
@@ -4528,16 +4743,6 @@
       "updated_at": "2026-12-31T11:39:31Z",
       "head_sha": "bb8145f",
       "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52957351437"
-    },
-    {
-      "id": 52941374468,
-      "event": "workflow_dispatch",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-31T09:40:04Z",
-      "updated_at": "2026-12-31T09:46:37Z",
-      "head_sha": "1278b7e",
-      "html_url": "https://github.com/musafir-4778/hedge_fund/actions/runs/52941374468"
     }
   ],
   "source_label": "local",
@@ -4646,114 +4851,6 @@
           "weight": 0.0667,
           "fine_industry": "Consumer Lending",
           "conglomerate_house": "MAHINDRA"
-        }
-      ],
-      "same_house_peers": []
-    },
-    "GROWW.NS": {
-      "ticker": "GROWW.NS",
-      "available": true,
-      "fine_industry": "Capital Markets",
-      "market_cap_tier": "MID150",
-      "conglomerate_house": "INDEPENDENT",
-      "supply_chain_peers": [
-        {
-          "ticker": "MERCANTILE.NS",
-          "weight": 0.0765,
-          "fine_industry": "Capital Markets",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "PRISMX.NS",
-          "weight": 0.0724,
-          "fine_industry": "Capital Markets",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "5PAISA.NS",
-          "weight": 0.0711,
-          "fine_industry": "Capital Markets",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "ARYAMAN.NS",
-          "weight": 0.0678,
-          "fine_industry": "Capital Markets",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "BIRLAMONEY.NS",
-          "weight": 0.0675,
-          "fine_industry": "Capital Markets",
-          "conglomerate_house": "BIRLA"
-        },
-        {
-          "ticker": "ANGELONE.NS",
-          "weight": 0.0666,
-          "fine_industry": "Capital Markets",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "IIFLCAPS.NS",
-          "weight": 0.0664,
-          "fine_industry": "Capital Markets",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "ANANDRATHI.NS",
-          "weight": 0.0657,
-          "fine_industry": "Capital Markets",
-          "conglomerate_house": "INDEPENDENT"
-        }
-      ],
-      "thematic_peers": [
-        {
-          "ticker": "ABCAPITAL.NS",
-          "weight": 0.0667,
-          "fine_industry": "Capital Markets",
-          "conglomerate_house": "BIRLA"
-        },
-        {
-          "ticker": "IRCTC.NS",
-          "weight": 0.0667,
-          "fine_industry": "Hospitality & Leisure",
-          "conglomerate_house": "PSU_SOVEREIGN"
-        },
-        {
-          "ticker": "IREDA.NS",
-          "weight": 0.0667,
-          "fine_industry": "Consumer Lending",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "ITCHOTELS.NS",
-          "weight": 0.0667,
-          "fine_industry": "Hospitality & Leisure",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "JUBLFOOD.NS",
-          "weight": 0.0667,
-          "fine_industry": "Hospitality & Leisure",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "KALYANKJIL.NS",
-          "weight": 0.0667,
-          "fine_industry": "Apparel & Luxury Goods",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "LTF.NS",
-          "weight": 0.0667,
-          "fine_industry": "Consumer Lending",
-          "conglomerate_house": "LT_GROUP"
-        },
-        {
-          "ticker": "MEESHO.NS",
-          "weight": 0.0667,
-          "fine_industry": "General & Online Retail",
-          "conglomerate_house": "INDEPENDENT"
         }
       ],
       "same_house_peers": []
@@ -4976,114 +5073,6 @@
         },
         {
           "ticker": "KEI.NS",
-          "weight": 0.0667,
-          "fine_industry": "Electrical Equipment",
-          "conglomerate_house": "INDEPENDENT"
-        }
-      ],
-      "same_house_peers": []
-    },
-    "KPRMILL.NS": {
-      "ticker": "KPRMILL.NS",
-      "available": true,
-      "fine_industry": "Apparel & Luxury Goods",
-      "market_cap_tier": "MID150",
-      "conglomerate_house": "INDEPENDENT",
-      "supply_chain_peers": [
-        {
-          "ticker": "BASML.NS",
-          "weight": 0.0941,
-          "fine_industry": "Apparel & Luxury Goods",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "KITEX.NS",
-          "weight": 0.0735,
-          "fine_industry": "Apparel & Luxury Goods",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "VISHAL.NS",
-          "weight": 0.0708,
-          "fine_industry": "Apparel & Luxury Goods",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "CAMPUS.NS",
-          "weight": 0.0677,
-          "fine_industry": "Apparel & Luxury Goods",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "LAMBODHARA.NS",
-          "weight": 0.0669,
-          "fine_industry": "Apparel & Luxury Goods",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "SANGAMIND.NS",
-          "weight": 0.0654,
-          "fine_industry": "Apparel & Luxury Goods",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "DOLLAR.NS",
-          "weight": 0.0642,
-          "fine_industry": "Apparel & Luxury Goods",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "JAIPURKURT.NS",
-          "weight": 0.0635,
-          "fine_industry": "Apparel & Luxury Goods",
-          "conglomerate_house": "INDEPENDENT"
-        }
-      ],
-      "thematic_peers": [
-        {
-          "ticker": "AIAENG.NS",
-          "weight": 0.0667,
-          "fine_industry": "Machinery",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "ANTHEM.NS",
-          "weight": 0.0667,
-          "fine_industry": "Biotechnology",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "ASTRAL.NS",
-          "weight": 0.0667,
-          "fine_industry": "Building Products",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "BALKRISIND.NS",
-          "weight": 0.0667,
-          "fine_industry": "Auto Parts",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "BLUESTARCO.NS",
-          "weight": 0.0667,
-          "fine_industry": "Machinery",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "COROMANDEL.NS",
-          "weight": 0.0667,
-          "fine_industry": "Chemicals",
-          "conglomerate_house": "MURUGAPPA"
-        },
-        {
-          "ticker": "ESCORTS.NS",
-          "weight": 0.0667,
-          "fine_industry": "Machinery",
-          "conglomerate_house": "INDEPENDENT"
-        },
-        {
-          "ticker": "HAVELLS.NS",
           "weight": 0.0667,
           "fine_industry": "Electrical Equipment",
           "conglomerate_house": "INDEPENDENT"
